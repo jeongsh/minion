@@ -39,9 +39,10 @@ function FanReviewComment({ rating, meta, href }: FanReviewItem) {
   );
 }
 
-export function FanReviewList({ initialPage, playerSlug, segment }: {
+export function FanReviewList({ initialPage, playerSlug, season, segment }: {
   initialPage: FanReviewPage;
   playerSlug: string;
+  season: number;
   segment: string;
 }) {
   const [items, setItems] = useState(initialPage.items);
@@ -60,7 +61,7 @@ export function FanReviewList({ initialPage, playerSlug, segment }: {
     setLoading(true);
     setError(false);
     try {
-      const query = new URLSearchParams({ segment, cursor: JSON.stringify(nextCursor) });
+      const query = new URLSearchParams({ season: String(season), segment, cursor: JSON.stringify(nextCursor) });
       const response = await fetch(`/api/players/${encodeURIComponent(playerSlug)}/reviews?${query}`, { signal: controller.signal });
       if (!response.ok) throw new Error("Player reviews request failed");
       const page: FanReviewPage = await response.json();
@@ -76,7 +77,7 @@ export function FanReviewList({ initialPage, playerSlug, segment }: {
       requestRef.current = null;
       if (!controller.signal.aborted) setLoading(false);
     }
-  }, [nextCursor, playerSlug, segment]);
+  }, [nextCursor, playerSlug, season, segment]);
 
   useEffect(() => {
     const sentinel = sentinelRef.current;

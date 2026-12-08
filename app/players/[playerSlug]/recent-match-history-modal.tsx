@@ -174,11 +174,13 @@ export function RecentMatchSetRows({
 export function RecentMatchHistoryModal({
   player,
   teams,
+  season,
   segment,
   champions,
 }: {
   player: Player;
   teams: Team[];
+  season: number;
   segment: string;
   champions: ChampionLike[];
 }) {
@@ -201,7 +203,7 @@ export function RecentMatchHistoryModal({
     setLoading(true);
     setError(null);
     try {
-      const next = await loadPlayerHistory(player.slug, segment, append && page.nextCursor ? JSON.stringify(page.nextCursor) : null);
+      const next = await loadPlayerHistory(player.slug, segment, append && page.nextCursor ? JSON.stringify(page.nextCursor) : null, season);
       if (version !== versionRef.current) return;
       setPage(current => append ? { ...next, rows: [...current.rows, ...next.rows.filter(row => !current.rows.some(old => old.match.id === row.match.id))], spellsByVersion: { ...current.spellsByVersion, ...next.spellsByVersion }, runeCatalogByVersion: { ...current.runeCatalogByVersion, ...next.runeCatalogByVersion } } : next);
     } catch (caught) {

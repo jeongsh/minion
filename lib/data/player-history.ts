@@ -10,10 +10,10 @@ import { fetchRuneCatalog } from "@/lib/runes";
 import { toMobilePlayerLoadout, toMobileTeam } from "@/lib/mobile/api-response";
 import type { MobilePlayerRecentMatch } from "@/packages/contracts/src/mobile-v1";
 
-export async function getPlayerHistoryPage(playerSlug: string, segment: string, cursor: PlayerReviewCursor | null = null, pageSize = 3) {
+export async function getPlayerHistoryPage(playerSlug: string, segment: string, cursor: PlayerReviewCursor | null = null, pageSize = 3, season?: number) {
   const [player, tournaments] = await Promise.all([getPlayerBySlug(playerSlug), getTournaments()]);
   if (!player) return null;
-  const tournamentIds = tournamentsInSegment(tournaments, segment === "all" ? "all" : parseSeasonSegment(segment)).map(item => item.id);
+  const tournamentIds = tournamentsInSegment(tournaments, parseSeasonSegment(segment), season).map(item => item.id);
   const result = canQuerySupabase() && tournamentIds.length
     ? await createSupabaseServerClient().rpc("read_player_history_matches", {
       p_player_id: player.id, p_tournament_ids: tournamentIds, p_after_date: cursor?.createdAt ?? null, p_after_id: cursor?.id ?? null, p_limit: pageSize,
