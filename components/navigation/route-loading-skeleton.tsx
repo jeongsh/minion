@@ -471,8 +471,16 @@ export function PlayerDetailLoadingSkeleton() {
           <div className="flex items-center justify-between gap-3 pt-0.5"><Skeleton className="h-6 w-20" /><Skeleton className="h-8 w-20 rounded-full" /></div>
         </div>
       </div>
-      <div className="hidden md:block"><Skeleton className="h-8 w-52 max-w-full" /></div>
-      <Skeleton className="h-10 w-full rounded-xl md:hidden" />
+      <div className="flex min-w-0 flex-col md:flex-row md:items-end md:justify-between md:gap-3">
+        <div className="hidden flex-col gap-3 md:flex">
+          <Skeleton className="h-5 w-32" />
+          <Skeleton className="h-[30px] w-40" />
+        </div>
+        <div className="grid grid-cols-2 gap-1.5 md:grid-cols-[8rem_11rem]">
+          <Skeleton className="h-10 w-full rounded-lg" />
+          <Skeleton className="h-10 w-full rounded-lg" />
+        </div>
+      </div>
       <div className="flex min-h-[76px] flex-wrap items-center gap-4 rounded-2xl border border-[var(--ui-border)] px-5 py-3.5">
         <Skeleton className="h-[30px] w-20" /><Skeleton className="h-5 w-14" /><Skeleton className="h-5 w-32" />
       </div>

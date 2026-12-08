@@ -26,7 +26,7 @@ export default async function FanPlayerDetailPage({
   searchParams,
 }: {
   params: Promise<{ teamSlug: string; playerSlug: string }>;
-  searchParams: Promise<{ segment?: string }>;
+  searchParams: Promise<{ season?: string; segment?: string }>;
 }) {
   const [{ teamSlug, playerSlug }, query] = await Promise.all([params, searchParams]);
   const team = (await getTeamByFanSiteHost(teamSlug)) ?? (await getTeamBySlug(teamSlug));
@@ -40,8 +40,8 @@ export default async function FanPlayerDetailPage({
   return (
     <PlayerDetailView
       playerSlug={playerSlug}
+      season={query.season}
       segment={query.segment}
-      linkBase={playersBase}
       breadcrumbLead={[
         { label: team.shortName, href: `/fan/${teamSlug}` },
         { label: "선수", href: playersBase },

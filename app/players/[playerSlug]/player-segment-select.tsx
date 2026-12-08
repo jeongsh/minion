@@ -1,24 +1,47 @@
 "use client";
-import { FilterDropdown } from "@/components/match-filter-dropdown";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { FilterDropdown, type FilterOption } from "@/components/match-filter-dropdown";
 
 export function PlayerSegmentSelect({
+  seasons,
+  activeSeason,
   activeSegment,
-  options,
+  tournaments,
 }: {
+  seasons: number[];
+  activeSeason: number;
   activeSegment: string;
-  options: Array<{ href: string; label: string; value: string }>;
+  tournaments: FilterOption[];
 }) {
+  const pathname = usePathname();
   const router = useRouter();
-  const [selected, setSelected] = useState(activeSegment);
-  const [serverSegment, setServerSegment] = useState(activeSegment);
-  if (serverSegment !== activeSegment) {
-    setServerSegment(activeSegment);
-    setSelected(activeSegment);
+  const searchParams = useSearchParams();
+
+  function select(season: string, segment: string) {
+    const next = new URLSearchParams(searchParams.toString());
+    next.set("season", season);
+    if (segment === "all") next.delete("segment");
+    else next.set("segment", segment);
+    router.push(`${pathname}?${next}`, { scroll: false });
   }
-  return <div className="md:hidden"><FilterDropdown ariaLabel="대회 구간" mobileSheet={{ title: "대회 구간", rows: "check" }} selected={selected} options={options} onSelect={value=>{
-    const next=options.find(option=>option.value===value);
-    if(next) { setSelected(value); router.push(next.href, { scroll: false }); }
-  }} triggerClassName="w-full" /></div>;
+
+  return (
+    <div className="grid w-full min-w-0 grid-cols-2 gap-1.5 md:w-auto md:grid-cols-[8rem_11rem]" role="group" aria-label="선수 통계 범위">
+      <FilterDropdown
+        ariaLabel="시즌 선택"
+        options={seasons.map(season => ({ value: String(season), label: `${season} 시즌` }))}
+        selected={String(activeSeason)}
+        onSelect={value => { if (value !== String(activeSeason)) select(value, "all"); }}
+        triggerClassName="w-full"
+      />
+      <FilterDropdown
+        ariaLabel="대회 선택"
+        options={tournaments}
+        selected={activeSegment}
+        onSelect={value => { if (value !== activeSegment) select(String(activeSeason), value); }}
+        triggerClassName="w-full"
+      />
+    </div>
+  );
 }

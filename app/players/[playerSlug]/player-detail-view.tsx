@@ -32,6 +32,7 @@ import {
   type SeasonSegmentKey,
   tournamentsInSegment,
 } from "@/lib/tournament-filters";
+import { DEFAULT_SEASON_YEAR, isSupportedSeasonYear, segmentForTournament } from "@/lib/tournaments/season-2026";
 import { playerReviewItems } from "@/lib/player-reviews";
 import { ChampionUsageTable } from "./champion-usage-table";
 import { FanReviewList } from "./fan-review-list";
@@ -39,8 +40,7 @@ import { RecentMatchHistoryModal, RecentMatchSetRows } from "./recent-match-hist
 import { PlayerSegmentSelect } from "./player-segment-select";
 import type { Crumb } from "@/components/layout/breadcrumb";
 
-const PLAYER_PAGE_SEGMENTS: Array<SeasonSegmentKey | "all"> = [
-  "all",
+const PLAYER_PAGE_SEGMENTS: SeasonSegmentKey[] = [
   "lck-cup",
   "lck",
   "first-stand",
@@ -52,23 +52,24 @@ const PLAYER_PAGE_SEGMENTS: Array<SeasonSegmentKey | "all"> = [
   "kespa-cup",
 ];
 
-function playerSegmentLabel(segment: SeasonSegmentKey | "all") {
-  if (segment === "all") return "2026 전체";
-  if (segment === "lck") return "2026 LCK 통합";
-  return segmentLabel(segment);
-}
-
-/** playerLines 는 이미 해당 선수 본인의 스탯라인만 담고 있으므로 setId 소속만 확인한다. */
-function segmentHasPlayerData(
-  segment: SeasonSegmentKey | "all",
+function getPlayerSeasonSegments(
   playerLines: PlayerStatLine[],
   matches: Match[],
   tournaments: Tournament[],
   sets: SetResult[],
 ) {
-  const segmentMatches = filterMatchesBySegment(matches, tournaments, segment);
-  const segmentSetIds = new Set(filterSetsByMatches(sets, segmentMatches).filter((set) => set.winnerTeamId).map((set) => set.id));
-  return playerLines.some((line) => segmentSetIds.has(line.setId));
+  const playedSetIds = new Set(playerLines.map(line => line.setId));
+  const playedMatchIds = new Set(sets.filter(set => set.winnerTeamId && playedSetIds.has(set.id)).map(set => set.matchId));
+  const playedTournamentIds = new Set(matches.filter(match => playedMatchIds.has(match.id)).map(match => match.tournamentId));
+  const seasons = new Map<number, Set<SeasonSegmentKey>>();
+  for (const tournament of tournaments) {
+    if (!isSupportedSeasonYear(tournament.season) || !playedTournamentIds.has(tournament.id)) continue;
+    const segments = seasons.get(tournament.season) ?? new Set<SeasonSegmentKey>();
+    const segment = segmentForTournament(tournament);
+    if (segment) segments.add(segment);
+    seasons.set(tournament.season, segments);
+  }
+  return seasons;
 }
 
 type EnrichedLine = PlayerStatLine & {
@@ -195,56 +196,19 @@ function StatsOverview({
   );
 }
 
-function PlayerSegmentChips({
-  playerSlug,
-  activeSegment,
-  visibleSegments,
-  linkBase = "/players",
-  className = "",
-}: {
-  playerSlug: string;
-  activeSegment: SeasonSegmentKey | "all";
-  visibleSegments: Array<SeasonSegmentKey | "all">;
-  linkBase?: string;
-  className?: string;
-}) {
-  const basePath = `${linkBase}/${playerSlug}`;
-  return (
-    <div className={`flex gap-1.5 ${className}`} aria-label="대회 구간">
-      {visibleSegments.map((segment) => {
-        const active = activeSegment === segment;
-        return (
-          <Link
-            key={segment}
-            href={segment === "all" ? `${basePath}?segment=all` : `${basePath}?segment=${segment}`}
-            className={`inline-flex h-10 items-center whitespace-nowrap rounded-full px-3 text-sm font-medium transition-colors ${
-              active
-                ? "bg-[var(--tp)] text-white"
-                : "border border-[var(--ui-border)] bg-[var(--ui-surface)] text-[var(--ui-text)] hover:bg-[var(--ui-card-hover)]"
-            }`}
-          >
-            {playerSegmentLabel(segment)}
-          </Link>
-        );
-      })}
-    </div>
-  );
-}
-
 export async function PlayerDetailView({
   playerSlug,
+  season,
   segment,
-  linkBase = "/players",
   breadcrumbLead: _breadcrumbLead = [{ label: "???", href: "/players" }],
   showPosition: _showPosition = false,
 }: {
   playerSlug: string;
+  season?: string;
   segment?: string;
-  linkBase?: string;
   breadcrumbLead?: Crumb[];
   showPosition?: boolean;
 }) {
-  const query = { segment };
   const player = await getPlayerBySlug(playerSlug);
 
   if (!player) {
@@ -253,39 +217,42 @@ export async function PlayerDetailView({
 
   const [sharedData, playerOwnLines] = await Promise.all([
     getPlayerPageSharedData(player.id),
-    // 이 선수 본인의 전체 스탯라인. 구간 탭 표시 여부 판단 + 아래 구간 필터의 소스로 재사용한다.
+    // 선수 본인의 전체 스탯라인으로 선택 가능한 시즌과 대회를 찾는다.
     getPlayerMetricStatLines(player.id),
   ]);
   const { teams, players, matches, sets, tournaments, champions, standings } = sharedData;
-  const visibleSegments = PLAYER_PAGE_SEGMENTS.filter((segment) =>
-    segmentHasPlayerData(segment, playerOwnLines, matches, tournaments, sets),
-  );
-  const requestedSegment = query.segment == null ? "all" : parseSeasonSegment(query.segment);
-  const activeSegment = visibleSegments.includes(requestedSegment)
-    ? requestedSegment
-    : (visibleSegments[0] ?? "all");
-  const segmentMatches = filterMatchesBySegment(matches, tournaments, activeSegment);
+  const seasonSegments = getPlayerSeasonSegments(playerOwnLines, matches, tournaments, sets);
+  const seasons = [...seasonSegments.keys()].sort((a, b) => b - a);
+  const requestedSeason = season == null && segment != null ? DEFAULT_SEASON_YEAR : Number(season);
+  const activeSeason = seasonSegments.has(requestedSeason) ? requestedSeason : (seasons[0] ?? DEFAULT_SEASON_YEAR);
+  const availableSegments = seasonSegments.get(activeSeason);
+  const requestedSegment = parseSeasonSegment(segment);
+  const activeSegment = requestedSegment !== "all" && availableSegments?.has(requestedSegment) ? requestedSegment : "all";
+  const scopeLabel = activeSegment === "lck" ? `${activeSeason} LCK 통합` : segmentLabel(activeSegment, activeSeason);
+  const tournamentIds = tournamentsInSegment(tournaments, activeSegment, activeSeason).map(tournament => tournament.id);
+  const segmentMatches = filterMatchesBySegment(matches, tournaments, activeSegment, activeSeason);
   const segmentSets = filterSetsByMatches(sets, segmentMatches).filter((set) => set.winnerTeamId);
   const pomCount = segmentMatches.filter((match) => match.status === "completed" && match.officialPomPlayerId === player.id).length;
-  const segmentSetIds = await getCompletedSetIdsForTournaments(tournamentsInSegment(tournaments, activeSegment).map(tournament => tournament.id));
+  const segmentSetIds = await getCompletedSetIdsForTournaments(tournamentIds);
   // 이 선수의 구간 스탯라인은 이미 받아온 playerOwnLines 에서 걸러 쓴다(중복 쿼리 제거).
   const segmentSetIdSet = new Set(segmentSetIds);
   const playerSegmentLines = playerOwnLines.filter((line) => segmentSetIdSet.has(line.setId));
   const playerLines = enrichLines(playerSegmentLines, segmentSets, segmentMatches);
   // Catalogs depend on the selected games, not on the league benchmark query.
   const playerSetIds = playerLines.map((line) => line.setId);
-  const [segmentData, historyPage, playerRatings, fanPogSetIds, reviewPage] = await Promise.all([
+  const [segmentData, historyPage, playerRatings, fanPogSetIds, reviewPage, teamRecent] = await Promise.all([
     getPlayerPageSegmentData(segmentSetIds, player.position),
-    getPlayerHistoryPage(player.slug, activeSegment, null, 1),
+    getPlayerHistoryPage(player.slug, activeSegment, null, 1, activeSeason),
     getPlayerSetRatingMetrics(player.id, playerSetIds),
     getPlayerFanPogSetIds(player.id, playerSetIds),
     getPlayerReviewPage(player.id, playerSetIds),
+    getTeamRecentResults(player.teamId, tournamentIds),
   ]);
   const radarBenchmark = segmentData.radarBenchmarkByPosition[player.position];
   const aggregateStats = aggregateLines(playerLines, radarBenchmark);
   const playerTeam = teams.find((team) => team.id === player.teamId);
-  const teamStanding = standings.find((standing) => standing.teamId === player.teamId);
-  const teamRecent = await getTeamRecentResults(player.teamId, tournamentsInSegment(tournaments, activeSegment).map(tournament => tournament.id));
+  const seasonTournamentIds = new Set(tournamentsInSegment(tournaments, "all", activeSeason).map(tournament => tournament.id));
+  const teamStanding = standings.find((standing) => standing.teamId === player.teamId && seasonTournamentIds.has(standing.tournamentId));
 
   const playerFanPogSetIds = new Set(fanPogSetIds);
   const completedPlayerMatches = [...new Map(playerLines.map((line) => [line.match.id, line.match])).values()]
@@ -341,11 +308,13 @@ export async function PlayerDetailView({
 
   const fanRatingValue = averageRating(playerRatings);
   const reviewItems = playerReviewItems(reviewPage.ratings, matches, sets);
-  const segmentOptions = visibleSegments.map((segment) => ({
-    href: segment === "all" ? `${linkBase}/${player.slug}?segment=all` : `${linkBase}/${player.slug}?segment=${segment}`,
-    label: playerSegmentLabel(segment),
-    value: segment,
-  }));
+  const tournamentOptions = [
+    { value: "all", label: "전체 대회" },
+    ...PLAYER_PAGE_SEGMENTS.filter(segment => availableSegments?.has(segment)).map(segment => ({
+      value: segment,
+      label: segment === "lck" ? "LCK 통합" : segmentLabel(segment),
+    })),
+  ];
 
   return (
     <main
@@ -362,46 +331,40 @@ export async function PlayerDetailView({
       }
     >
       <div className="layout-wide flex flex-col gap-7 pb-16 pt-6 sm:pt-8 md:gap-12">
-        {/* 1. 모바일 프로필 — 로딩 스켈레톤과 같은 80px 포트레이트를 가장 먼저 표시 */}
-        <section className="flex min-w-0 items-start gap-4 md:hidden" aria-label={`${player.name} 프로필`}>
-          <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-[var(--ui-card-bg)]">
-            <PlayerImage src={player.profileImageUrl} alt={player.name} className="h-full w-full object-cover object-top" />
-            <span className="absolute bottom-1.5 left-1.5 rounded-md px-1.5 py-0.5 text-xs font-medium leading-4 text-white" style={{ background: "var(--tp)" }}>
-              {player.position}
-            </span>
-          </div>
-          <div className="min-w-0 flex-1">
-            <h1 className="home-section-title font-paperozi truncate text-[20px] leading-tight text-[var(--ui-ink)]">{player.name}</h1>
-            {player.realName ? <p className="mt-1 truncate text-sm text-[var(--ui-muted)]">{player.realName}</p> : null}
-            <div className="mt-2 flex min-w-0 items-center justify-between gap-2">
-              <div className="flex min-w-0 items-center gap-2">
-                {playerTeam?.logoUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={playerTeam.logoUrl} alt={playerTeam.name} className="h-6 w-6 shrink-0 object-contain" />
-                ) : null}
-                <span className="truncate text-[13px] font-bold text-[var(--ui-ink)]">{playerTeam?.shortName ?? "FA"}</span>
-              </div>
-              <PlayerSocialLinks player={player} className="shrink-0 [&_a]:h-8 [&_a]:w-8" />
+        <div className="flex min-w-0 flex-col gap-7 md:flex-row md:items-end md:justify-between md:gap-3">
+          {/* 모바일 프로필 — 로딩 스켈레톤과 같은 80px 포트레이트를 가장 먼저 표시 */}
+          <section className="flex min-w-0 items-start gap-4 md:hidden" aria-label={`${player.name} 프로필`}>
+            <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-[var(--ui-card-bg)]">
+              <PlayerImage src={player.profileImageUrl} alt={player.name} className="h-full w-full object-cover object-top" />
+              <span className="absolute bottom-1.5 left-1.5 rounded-md px-1.5 py-0.5 text-xs font-medium leading-4 text-white" style={{ background: "var(--tp)" }}>
+                {player.position}
+              </span>
             </div>
-          </div>
-        </section>
+            <div className="min-w-0 flex-1">
+              <h1 className="home-section-title font-paperozi truncate text-[20px] leading-tight text-[var(--ui-ink)]">{player.name}</h1>
+              {player.realName ? <p className="mt-1 truncate text-sm text-[var(--ui-muted)]">{player.realName}</p> : null}
+              <div className="mt-2 flex min-w-0 items-center justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-2">
+                  {playerTeam?.logoUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={playerTeam.logoUrl} alt={playerTeam.name} className="h-6 w-6 shrink-0 object-contain" />
+                  ) : null}
+                  <span className="truncate text-[13px] font-bold text-[var(--ui-ink)]">{playerTeam?.shortName ?? "FA"}</span>
+                </div>
+                <PlayerSocialLinks player={player} className="shrink-0 [&_a]:h-8 [&_a]:w-8" />
+              </div>
+            </div>
+          </section>
 
-        {/* 2. 데스크톱 제목·세그먼트 / 모바일 단일 선택 컨트롤 */}
-        <PageHeader
-          className="hidden md:flex"
-          title={player.name}
-          breadcrumbs={[{ label: "선수단", href: "/players" }, { label: player.position }, { label: player.name }]}
-          action={
-            <PlayerSegmentChips
-              playerSlug={player.slug}
-              activeSegment={activeSegment}
-              visibleSegments={visibleSegments}
-              linkBase={linkBase}
-              className="hidden flex-wrap md:flex"
-            />
-          }
-        />
-        {segmentOptions.length > 0 ? <PlayerSegmentSelect activeSegment={activeSegment} options={segmentOptions} /> : null}
+          <PageHeader
+            className="hidden md:flex"
+            title={player.name}
+            breadcrumbs={[{ label: "선수단", href: "/players" }, { label: player.position }, { label: player.name }]}
+          />
+          {seasons.length > 0 ? (
+            <PlayerSegmentSelect seasons={seasons} activeSeason={activeSeason} activeSegment={activeSegment} tournaments={tournamentOptions} />
+          ) : null}
+        </div>
 
         {/* 3. 팀 메타 스트립 */}
         <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-[var(--ui-border)] bg-[var(--ui-surface)] px-5 py-3.5">
@@ -472,7 +435,7 @@ export async function PlayerDetailView({
               <div className="rounded-2xl border border-[var(--ui-border)] bg-[var(--ui-card-bg)] p-6">
                 <h2 className="font-paperozi text-[20px] text-[var(--ui-ink)]">경기 기록 안내</h2>
                 <p className="mt-3 text-[16px] font-normal leading-7 text-[var(--ui-muted)]">
-                  MINION에 등록된 {playerSegmentLabel(activeSegment)} 경기 기록이 없습니다.
+                  MINION에 등록된 {scopeLabel} 경기 기록이 없습니다.
                   선수 프로필과 소속팀 정보는 이 페이지에서 확인할 수 있습니다.
                 </p>
                 <div className="mt-4 flex flex-wrap gap-4 text-[14px] font-medium">
@@ -487,7 +450,7 @@ export async function PlayerDetailView({
         {playerLines.length > 0 ? <>
         {/* 5. 시즌 요약 */}
         <section>
-          <SectionHeading caption={playerSegmentLabel(activeSegment)}>시즌 요약</SectionHeading>
+          <SectionHeading caption={scopeLabel}>시즌 요약</SectionHeading>
             <Table><TableHeader><TableRow><TableHead scope="col" className="text-center">출전 세트</TableHead><TableHead scope="col" className="text-center">승률</TableHead><TableHead scope="col" className="text-center">KDA</TableHead><TableHead scope="col" className="text-center">최근 폼</TableHead><TableHead scope="col" className="text-center">공식 POM</TableHead></TableRow></TableHeader><TableBody><TableRow><TableCell className="text-center whitespace-nowrap"><strong className="px-1 text-base tabular-nums text-[var(--ui-ink)] sm:text-lg">{playerLines.length}</strong></TableCell><TableCell className="text-center whitespace-nowrap"><div className="min-w-0 px-1">
                   <strong className="text-base tabular-nums text-[var(--ui-ink)] sm:text-lg">{percentValue(playerLines.length ? (wins / playerLines.length) * 100 : null)}</strong>
                   <span className="ml-1.5 hidden whitespace-nowrap text-[13px] text-[var(--ui-muted)] lg:inline">{wins}W {losses}L</span>
@@ -510,8 +473,10 @@ export async function PlayerDetailView({
           <SectionHeading
             aside={
               <RecentMatchHistoryModal
+                key={`${activeSeason}:${activeSegment}`}
                 player={player}
                 teams={teams}
+                season={activeSeason}
                 segment={activeSegment}
                 champions={champions}
               />
@@ -555,7 +520,7 @@ export async function PlayerDetailView({
           </div>
 
           {reviewItems.length > 0 ? (
-            <FanReviewList key={`${player.id}:${activeSegment}`} playerSlug={player.slug} segment={activeSegment}
+            <FanReviewList key={`${player.id}:${activeSeason}:${activeSegment}`} playerSlug={player.slug} season={activeSeason} segment={activeSegment}
               initialPage={{ items: reviewItems, nextCursor: reviewPage.nextCursor }} />
           ) : (
             <div className="rounded-xl bg-[var(--ui-card-bg)] p-4 text-base leading-7 text-[var(--ui-muted)]">

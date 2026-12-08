@@ -27,15 +27,15 @@ export default async function PlayerDetailPage({
   searchParams,
 }: {
   params: Promise<{ playerSlug: string }>;
-  searchParams: Promise<{ segment?: string }>;
+  searchParams: Promise<{ season?: string; segment?: string }>;
 }) {
   const [{ playerSlug }, query] = await Promise.all([params, searchParams]);
 
   return (
     <PlayerDetailView
       playerSlug={playerSlug}
+      season={query.season}
       segment={query.segment}
-      linkBase="/players"
       breadcrumbLead={[{ label: "선수단", href: "/players" }]}
       showPosition
     />
