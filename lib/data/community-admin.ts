@@ -312,10 +312,10 @@ export async function setCommentBlinded(commentId: string, blinded: boolean): Pr
   if (error) throw error;
 }
 
-export async function setPostNotice(postId: string, isNotice: boolean): Promise<void> {
+export async function setPostNotice(postId: string, isNotice: boolean, isGlobalNotice = false): Promise<void> {
   const { error } = await createSupabaseAdminClient()
     .from("community_posts")
-    .update({ is_notice: isNotice })
+    .update({ is_notice: isNotice, is_global_notice: isNotice && isGlobalNotice })
     .eq("id", postId);
   if (error) throw error;
 }

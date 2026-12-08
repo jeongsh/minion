@@ -4,7 +4,11 @@ import { getTeamById } from "@/lib/data/lck";
 
 export const HOME_COMMUNITY_TAG = "home-community-posts";
 
-export function revalidateCommunityHome({ scope, teamSlug }: { scope: BoardScope; teamSlug?: string | null }) {
+export function revalidateCommunityHome({ scope, teamSlug, isGlobalNotice }: { scope: BoardScope; teamSlug?: string | null; isGlobalNotice?: boolean }) {
+  if (isGlobalNotice) {
+    revalidatePath("/fan/[teamSlug]/community", "page");
+    revalidatePath("/community");
+  }
   if (scope === "team" && teamSlug) {
     revalidatePath(`/fan/${teamSlug}/community`);
     revalidatePath(`/fan/${teamSlug}`);
@@ -15,8 +19,8 @@ export function revalidateCommunityHome({ scope, teamSlug }: { scope: BoardScope
   revalidateTag(HOME_COMMUNITY_TAG, { expire: 0 });
 }
 
-export async function revalidateCommunityHomeByTeamId(teamId?: string | null) {
-  if (!teamId) return revalidateCommunityHome({ scope: "hub" });
+export async function revalidateCommunityHomeByTeamId(teamId?: string | null, isGlobalNotice?: boolean) {
+  if (!teamId) return revalidateCommunityHome({ scope: "hub", isGlobalNotice });
   const team = await getTeamById(teamId);
-  if (team) revalidateCommunityHome({ scope: "team", teamSlug: team.fanSiteHost || team.slug });
+  if (team) revalidateCommunityHome({ scope: "team", teamSlug: team.fanSiteHost || team.slug, isGlobalNotice });
 }

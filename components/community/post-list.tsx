@@ -14,6 +14,7 @@ import { KitschEmptyState } from "@/components/ui/kitsch-empty-state";
 export function PostList({
   posts,
   pinned = [],
+  noticeLinks,
   scope,
   teamSlug,
   viewerId,
@@ -21,6 +22,7 @@ export function PostList({
   posts: CommunityPostDetail[];
   /** 공지 등 필터/페이징과 무관하게 최상단에 고정할 글. */
   pinned?: CommunityPostDetail[];
+  noticeLinks: Record<string, string>;
   scope: BoardScope;
   teamSlug?: string;
   viewerId?: string | null;
@@ -48,7 +50,7 @@ export function PostList({
     return (
       <li key={post.id} className={`relative border-b border-[var(--ui-border)] last:border-b-0 ${isNoticeRow ? "bg-[var(--ui-surface-muted)] sm:-mx-4 sm:px-4" : ""}`}>
         <Link
-          href={detailHref(post.id)}
+          href={noticeLinks[post.id] ?? detailHref(post.id)}
           className="absolute inset-0 z-0 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--tp)]"
           aria-label={`${blinded ? blindLabel(post.blindedSource, "post") : post.title} 게시글 보기`}
         />
@@ -58,8 +60,8 @@ export function PostList({
           <div className="min-w-0">
             <div className="flex min-w-0 items-center gap-1.5">
               {isNoticeRow ? (
-                <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-[var(--ui-ink)] px-1.5 py-0.5 text-[10.5px] font-medium leading-none text-[var(--ui-surface)] min-[390px]:gap-1 min-[390px]:text-[12px] sm:px-2">
-                  <Megaphone size={9} strokeWidth={2} className="sm:h-[11px] sm:w-[11px]" />공지
+                <span className="type-meta inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--ui-ink)] px-1.5 text-[length:var(--type-meta)] text-[var(--ui-surface)] sm:px-2">
+                  <Megaphone size={11} strokeWidth={2} />{post.isGlobalNotice ? "전체 공지" : "공지"}
                 </span>
               ) : (
                 <span className="shrink-0 text-[10.5px] font-medium text-[var(--tp)] min-[390px]:text-[12px] sm:text-[13px]">{boardLabel(scope, post.boardType)}</span>

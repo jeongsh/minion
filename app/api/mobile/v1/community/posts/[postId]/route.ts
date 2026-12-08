@@ -60,10 +60,9 @@ export async function GET(request: Request, context: Context) {
   ]);
   if (!actor || !viewerData) return mobileError("BAD_REQUEST", "비회원 ID를 확인하지 못했습니다.", 400);
   if (!post) return mobileError("NOT_FOUND", "게시글을 찾을 수 없습니다.", 404);
-  if (teamSlug) {
-    if (!team || post.siteScope !== "team" || post.teamId !== team.id) {
-      return mobileError("NOT_FOUND", "게시글을 찾을 수 없습니다.", 404);
-    }
+  const isOriginBoard = teamSlug ? post.siteScope === "team" && post.teamId === team?.id : post.siteScope === "hub";
+  if (teamSlug && (!team || (!isOriginBoard && !post.isGlobalNotice))) {
+    return mobileError("NOT_FOUND", "게시글을 찾을 수 없습니다.", 404);
   }
   const [blocked, reaction, miniconPacks] = viewerData;
   if (isMobileCommunityAuthorBlocked(post, blocked)) return mobileError("NOT_FOUND", "게시글을 찾을 수 없습니다.", 404);
@@ -86,7 +85,7 @@ export async function GET(request: Request, context: Context) {
     permissions: {
       canBlock: Boolean(actor.auth && !canManage),
       canDelete: canManage,
-      canEdit: canManage,
+      canEdit: canManage && (!post.isGlobalNotice || isOriginBoard),
       canReact: true,
       canReport: !canManage,
     },
@@ -120,7 +119,7 @@ export async function PATCH(request: Request, context: Context) {
   }
   await updatePost({ boardType, content: validated.content, postId, title: validated.title });
   scheduleMobileCommunityModeration({ postId, text: extractPlainText(validated.content, 1_000_000), title: validated.title });
-  await revalidateCommunityHomeByTeamId(post.teamId);
+  await revalidateCommunityHomeByTeamId(post.teamId, post.isGlobalNotice);
   const data: MobileCommunityPostMutationDto = { id: postId, message: "수정 완료. 문장 결 살짝 정돈했어요." };
   return mobileSuccess(data, { headers: { "Cache-Control": "private, no-store" } });
 }
@@ -135,7 +134,7 @@ export async function DELETE(request: Request, context: Context) {
     : Boolean(post?.guestKey && post.guestKey === actor.guest.key);
   if (!post || !canManage) return mobileError("FORBIDDEN", "게시글을 삭제할 권한이 없습니다.", 403);
   await deletePost(postId);
-  await revalidateCommunityHomeByTeamId(post.teamId);
+  await revalidateCommunityHomeByTeamId(post.teamId, post.isGlobalNotice);
   const data: MobileCommunityActionDto = { message: "게시글을 삭제했습니다." };
   return mobileSuccess(data, { headers: { "Cache-Control": "private, no-store" } });
 }
