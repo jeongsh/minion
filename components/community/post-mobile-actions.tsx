@@ -1,10 +1,10 @@
 "use client";
 
-import { Megaphone, MoreVertical } from "lucide-react";
+import { MoreVertical } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { PostOwnerActions } from "@/components/community/post-owner-actions";
-import { setPostNoticeInlineAction } from "@/lib/community/admin-actions";
+import { PostNoticeAction } from "@/components/community/post-notice-action";
 import type { BoardScope } from "@/lib/community/boards";
 
 export function PostMobileActions({
@@ -12,6 +12,7 @@ export function PostMobileActions({
   scope,
   teamSlug,
   isNotice,
+  isGlobalNotice,
   canSetNotice,
   canManage,
   guest = false,
@@ -20,6 +21,7 @@ export function PostMobileActions({
   scope: BoardScope;
   teamSlug?: string;
   isNotice: boolean;
+  isGlobalNotice?: boolean;
   canSetNotice: boolean;
   canManage: boolean;
   guest?: boolean;
@@ -52,18 +54,7 @@ export function PostMobileActions({
       </button>
       {open ? (
         <div role="menu" className="absolute right-1 top-11 w-40 rounded-xl border border-[var(--ui-border)] bg-[var(--ui-surface)] p-1.5 shadow-xl shadow-black/15">
-          {canSetNotice ? (
-            <form action={setPostNoticeInlineAction}>
-              <input type="hidden" name="post_id" value={postId} />
-              <input type="hidden" name="scope" value={scope} />
-              {teamSlug ? <input type="hidden" name="team_slug" value={teamSlug} /> : null}
-              <input type="hidden" name="is_notice" value={isNotice ? "false" : "true"} />
-              <button type="submit" className="flex h-10 w-full items-center gap-2.5 rounded-lg px-3 text-sm font-semibold text-[var(--ui-text)] hover:bg-[var(--ui-surface-muted)]">
-                <Megaphone size={15} strokeWidth={1.8} />
-                {isNotice ? "공지 해제" : "공지 등록"}
-              </button>
-            </form>
-          ) : null}
+          {canSetNotice ? <PostNoticeAction postId={postId} scope={scope} teamSlug={teamSlug} isNotice={isNotice} isGlobalNotice={isGlobalNotice} menu /> : null}
           {canSetNotice && canManage ? <div className="my-1 border-t border-[var(--ui-border)]" /> : null}
           {canManage ? <PostOwnerActions postId={postId} scope={scope} teamSlug={teamSlug} guest={guest} variant="menu" /> : null}
         </div>

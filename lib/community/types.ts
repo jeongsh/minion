@@ -57,6 +57,7 @@ export type CommunityPostDetail = {
   hotAt: string | null;
   /** 공지 고정 여부(운영자 설정). 목록 최상단에 고정 노출. */
   isNotice: boolean;
+  isGlobalNotice?: boolean;
   /** 신고 누적/운영자 조치로 블라인드된 시각. null 이면 정상 노출. */
   blindedAt: string | null;
   /** 블라인드 주체(문구 구분용). blindedAt 이 있을 때만 의미 있다. */

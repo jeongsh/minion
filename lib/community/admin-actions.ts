@@ -4,11 +4,9 @@ import { revalidatePath } from "next/cache";
 
 import { requireAdmin } from "@/lib/auth/admin";
 import type { BoardScope } from "@/lib/community/boards";
+import { revalidateCommunityHome } from "@/lib/community/revalidate";
+import { getPostById } from "@/lib/data/community";
 import { setPostNotice } from "@/lib/data/community-admin";
-
-function communityIndexPath(scope: BoardScope, teamSlug: string | undefined): string {
-  return scope === "team" && teamSlug ? `/fan/${teamSlug}/community` : "/community";
-}
 
 function postPath(scope: BoardScope, teamSlug: string | undefined, postId: string): string {
   return scope === "team" && teamSlug
@@ -16,17 +14,28 @@ function postPath(scope: BoardScope, teamSlug: string | undefined, postId: strin
     : `/community/post/${postId}`;
 }
 
-export async function setPostNoticeInlineAction(formData: FormData) {
+export async function setPostNoticeInlineAction({ postId, scope, teamSlug, noticeScope }: {
+  postId: string;
+  scope: BoardScope;
+  teamSlug?: string;
+  noticeScope: "board" | "global" | null;
+}): Promise<{ ok: true } | { ok: false; error: string }> {
   await requireAdmin();
 
-  const postId = formData.get("post_id") as string;
-  const scope = formData.get("scope") as BoardScope;
-  const teamSlug = (formData.get("team_slug") as string) || undefined;
-  const isNotice = formData.get("is_notice") === "true";
+  if (noticeScope !== null && noticeScope !== "board" && noticeScope !== "global") {
+    return { ok: false, error: "공지 범위를 확인해 주세요." };
+  }
+  try {
+    const post = await getPostById(postId);
+    if (!post || post.siteScope !== scope) return { ok: false, error: "게시글을 찾을 수 없습니다." };
 
-  if (!postId || (scope !== "hub" && scope !== "team")) return;
-
-  await setPostNotice(postId, isNotice);
-  revalidatePath(communityIndexPath(scope, teamSlug));
-  revalidatePath(postPath(scope, teamSlug, postId));
+    const isGlobalNotice = noticeScope === "global";
+    await setPostNotice(postId, noticeScope !== null, isGlobalNotice);
+    revalidateCommunityHome({ scope, teamSlug, isGlobalNotice: isGlobalNotice || post.isGlobalNotice });
+    revalidatePath(postPath(scope, teamSlug, postId));
+    return { ok: true };
+  } catch (error) {
+    console.error("[community] 공지 저장 실패", error);
+    return { ok: false, error: "공지를 저장하지 못했습니다. 다시 시도해 주세요." };
+  }
 }

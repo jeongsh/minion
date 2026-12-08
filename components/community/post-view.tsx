@@ -1,4 +1,4 @@
-import { Eye, ArrowLeft, Megaphone } from "lucide-react";
+import { Eye, ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
 import { BlindedContent } from "@/components/community/blinded-content";
@@ -10,10 +10,10 @@ import { PostContentViewer } from "@/components/community/editor/post-content-vi
 import { formatRelativeOrDate } from "@/components/community/format";
 import { PostOwnerActions } from "@/components/community/post-owner-actions";
 import { PostMobileActions } from "@/components/community/post-mobile-actions";
+import { PostNoticeAction } from "@/components/community/post-notice-action";
 import { ReactionButtons } from "@/components/community/reaction-buttons";
 import { ReportButton } from "@/components/community/report-button";
 import { ShareButton } from "@/components/ui/share-button";
-import { setPostNoticeInlineAction } from "@/lib/community/admin-actions";
 import type { BoardScope } from "@/lib/community/boards";
 import { blindDescription, blindLabel } from "@/lib/community/moderation-labels";
 import type { CommunityCommentItem, CommunityPostDetail, ReactionState } from "@/lib/community/types";
@@ -61,39 +61,25 @@ export async function PostView({
         scope={scope}
         teamSlug={teamSlug}
         isNotice={post.isNotice}
+        isGlobalNotice={post.isGlobalNotice}
         canSetNotice={canSetNotice}
         canManage={canManage || isGuestOwner}
         guest={isGuestOwner && !canManage}
       />
       <section className="mobile-surface-section overflow-hidden rounded-[var(--ui-card-radius)] border border-[var(--ui-border)] bg-transparent">
-        <header className="px-[14px] pb-5 pt-4 md:px-8 md:pb-6 md:pt-8">
+        <header className="px-[14px] pb-title-copy pt-4 md:px-8 md:pt-8">
           <div className="hidden items-center justify-between gap-4 md:flex">
             <Link href={boardHref} className="hidden items-center gap-1 text-sm font-normal text-[var(--tp)] hover:opacity-70 md:inline-flex"><ArrowLeft size={16} strokeWidth={2} />목록으로</Link>
             <div className="flex flex-wrap items-center justify-end gap-2">
-              {canSetNotice ? (
-                <form action={setPostNoticeInlineAction}>
-                  <input type="hidden" name="post_id" value={post.id} />
-                  <input type="hidden" name="scope" value={scope} />
-                  {teamSlug ? <input type="hidden" name="team_slug" value={teamSlug} /> : null}
-                  <input type="hidden" name="is_notice" value={post.isNotice ? "false" : "true"} />
-                  <button
-                    type="submit"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-[var(--ui-control-radius)] border border-[var(--ui-border)] text-sm font-semibold text-[var(--ui-text)] hover:bg-[var(--ui-surface-muted)] md:w-auto md:gap-1.5 md:px-3.5"
-                    aria-label={post.isNotice ? "공지 해제" : "공지 등록"}
-                  >
-                    <Megaphone size={15} strokeWidth={1.8} />
-                    <span className="hidden md:inline">{post.isNotice ? "공지 해제" : "공지 등록"}</span>
-                  </button>
-                </form>
-              ) : null}
+              {canSetNotice ? <PostNoticeAction postId={post.id} scope={scope} teamSlug={teamSlug} isNotice={post.isNotice} isGlobalNotice={post.isGlobalNotice} /> : null}
               {canManage ? <PostOwnerActions postId={post.id} scope={scope} teamSlug={teamSlug} /> : isGuestOwner ? <PostOwnerActions postId={post.id} scope={scope} teamSlug={teamSlug} guest /> : null}
             </div>
           </div>
-          <h1 className={`text-[20px] leading-[1.45] md:mt-2 md:leading-[1.35] ${blinded ? "font-medium text-[var(--ui-muted)]" : "font-bold text-[var(--ui-ink)]"}`}>
+          <h1 className={`type-post-title md:mt-title-copy ${blinded ? "font-medium text-[var(--ui-muted)]" : "text-[var(--ui-ink)]"}`}>
             {blinded ? blindLabel(post.blindedSource, "post") : post.title}
           </h1>
 
-          <div className="mt-3 flex items-center">
+          <div className="mt-title-copy flex items-center">
             <AuthorMenu
               authorId={post.authorId}
               authorName={post.authorName}
@@ -119,7 +105,7 @@ export async function PostView({
 
         <div className="mx-[14px] border-t border-[var(--ui-border)] md:mx-8" />
 
-        <div className="community-prose community-post-body min-h-[180px] px-[14px] py-6 text-[14px] leading-[1.75] text-[var(--ui-text)] md:min-h-[220px] md:px-8 md:py-9 md:text-base md:leading-7">
+        <div className="type-reading-body community-prose community-post-body min-h-[180px] px-[14px] pb-6 pt-section-content text-[var(--ui-text)] md:min-h-[220px] md:px-8 md:pb-9">
           {blinded ? (
             <BlindedContent
               label={blindLabel(post.blindedSource, "post")}

@@ -1,5 +1,7 @@
 "use client";
 
+import { NoticeScopeDialog, type NoticeScope } from "@/components/community/notice-scope-dialog";
+
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
@@ -76,7 +78,8 @@ export function PostForm({
   const [title, setTitle] = useState(initialTitle);
   const [content, setContent] = useState(initialContent);
   const [contentTextLength, setContentTextLength] = useState(() => getCommunityPostTextLength(initialContent));
-  const [isNotice, setIsNotice] = useState(false);
+  const [noticeScope, setNoticeScope] = useState<NoticeScope | null>(null);
+  const [noticeDialogOpen, setNoticeDialogOpen] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -101,7 +104,11 @@ export function PostForm({
     startTransition(async () => {
       const result = postId
         ? await updatePostAction({ postId, scope, boardType, teamSlug, title: title.trim(), content })
-        : await createPostAction({ scope, boardType, teamId, teamSlug, title: title.trim(), content, isNotice });
+        : await createPostAction({
+            scope, boardType, teamId, teamSlug, title: title.trim(), content,
+            isNotice: noticeScope !== null,
+            isGlobalNotice: noticeScope === "global",
+          });
       if (result.ok) {
         const destination = postId
           ? scope === "team" && teamSlug
@@ -130,15 +137,20 @@ export function PostForm({
         {pending ? "등록 중" : postId ? "수정" : "등록"}
       </Button>
       {!postId && canSetNotice ? (
-        <label className="flex items-center gap-2 rounded-[var(--ui-control-radius)] border border-[var(--ui-border)] bg-[var(--ui-surface-muted)] px-3 py-2 text-[14px] font-medium text-[var(--ui-text)]">
-          <input
-            type="checkbox"
-            checked={isNotice}
-            onChange={(event) => setIsNotice(event.target.checked)}
-            className="h-4 w-4 accent-[var(--ui-ink)]"
-          />
-          공지글로 등록
-        </label>
+        <Button type="button" variant="neutral" className="self-start" aria-haspopup="dialog" aria-expanded={noticeDialogOpen} disabled={pending} onClick={() => setNoticeDialogOpen(true)}>
+          {noticeScope === "global" ? "전체 팬톡 공지" : noticeScope === "board" ? "현재 게시판 공지" : "공지글로 등록"}
+        </Button>
+      ) : null}
+      {noticeDialogOpen ? (
+        <NoticeScopeDialog
+          draft
+          value={noticeScope}
+          onClose={() => setNoticeDialogOpen(false)}
+          onApply={(value) => {
+            setNoticeScope(value);
+            setNoticeDialogOpen(false);
+          }}
+        />
       ) : null}
       <div className="flex flex-col gap-2 border-b border-[var(--ui-border)] pb-3">
         <div className="w-fit">

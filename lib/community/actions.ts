@@ -254,6 +254,7 @@ export async function createPostAction(input: {
   title: string;
   content: string;
   isNotice?: boolean;
+  isGlobalNotice?: boolean;
 }): Promise<ActionResult> {
   const user = await getCurrentUser();
   if (user) {
@@ -293,6 +294,8 @@ export async function createPostAction(input: {
     }
   }
 
+  const isNotice = Boolean(user && input.isNotice === true && (await isCurrentUserAdmin()));
+  const isGlobalNotice = isNotice && input.isGlobalNotice === true;
   const { id } = await createPost({
     scope: input.scope,
     boardType: input.boardType,
@@ -301,7 +304,8 @@ export async function createPostAction(input: {
     content,
     authorId: user?.id ?? null,
     guest,
-    isNotice: Boolean(user && input.isNotice && (await isCurrentUserAdmin())),
+    isNotice,
+    isGlobalNotice,
   });
 
   if (user) await recordLpEvent({ userId: user.id, reason: "post_created", postId: id });
@@ -315,7 +319,7 @@ export async function createPostAction(input: {
     text: extractPlainText(content, 1_000_000),
   });
 
-  revalidateCommunityHome(input);
+  revalidateCommunityHome({ ...input, isGlobalNotice });
   return { ok: true, message: "글 발사 완료. 게시판에 착지했어요." };
 }
 
@@ -379,7 +383,7 @@ export async function updatePostAction(input: {
   });
 
   revalidatePath(postPath(input.scope, input.teamSlug, input.postId));
-  revalidateCommunityHome(input);
+  revalidateCommunityHome({ ...input, isGlobalNotice: post.isGlobalNotice });
   return { ok: true, message: isAiAdmin ? "AI 게시글을 수정했습니다. 남은 댓글 예약은 일시정지했습니다." : "수정 완료. 문장 결 살짝 정돈했어요." };
 }
 
@@ -399,7 +403,7 @@ export async function deletePostAction(input: {
 
   if (isAiAdmin) await stopStudioReservations(input.postId, true);
   await deletePost(input.postId);
-  revalidateCommunityHome(input);
+  revalidateCommunityHome({ ...input, isGlobalNotice: post.isGlobalNotice });
   return { ok: true, message: isAiAdmin ? "AI 게시글을 삭제하고 남은 댓글 예약을 취소했습니다." : "게시글을 조용히 치웠어요." };
 }
 

@@ -67,6 +67,7 @@ type PostRow = {
   created_at: string;
   hot_at: string | null;
   is_notice: boolean | null;
+  is_global_notice: boolean;
   blinded_at: string | null;
   blinded_source: BlindSource | null;
   deleted_at: string | null;
@@ -93,7 +94,7 @@ type CommentRow = {
 };
 
 const POST_COLUMNS =
-  "id, board_type, site_scope, team_id, title, content, author_id, guest_nickname, guest_ip_label, guest_key, like_count, dislike_count, comment_count, view_count, report_count, created_at, hot_at, is_notice, blinded_at, blinded_source, deleted_at";
+  "id, board_type, site_scope, team_id, title, content, author_id, guest_nickname, guest_ip_label, guest_key, like_count, dislike_count, comment_count, view_count, report_count, created_at, hot_at, is_notice, is_global_notice, blinded_at, blinded_source, deleted_at";
 
 const COMMENT_COLUMNS =
   "id, post_id, parent_id, author_id, guest_nickname, guest_ip_label, guest_key, content_kind, content, minicon_item_id, minicon_item_id_2, like_count, dislike_count, created_at, blinded_at, blinded_source, deleted_at";
@@ -162,6 +163,7 @@ function mapPost(
     createdAt: row.created_at,
     hotAt: row.hot_at,
     isNotice: row.is_notice ?? false,
+    isGlobalNotice: row.is_global_notice,
     blindedAt: row.blinded_at,
     blindedSource: row.blinded_source,
     deletedAt: row.deleted_at,
@@ -310,6 +312,16 @@ export const getBoardPostPage = cache(async function getBoardPostPage(params: {
     .eq("site_scope", params.scope)
     .is("deleted_at", null)
     .eq("is_notice", true)
+    .eq("is_global_notice", false)
+    .order("created_at", { ascending: false })
+    .limit(NOTICE_LIMIT);
+
+  const globalNoticesQuery = client
+    .from("community_posts")
+    .select(POST_COLUMNS)
+    .is("deleted_at", null)
+    .eq("is_notice", true)
+    .eq("is_global_notice", true)
     .order("created_at", { ascending: false })
     .limit(NOTICE_LIMIT);
 
@@ -346,19 +358,21 @@ export const getBoardPostPage = cache(async function getBoardPostPage(params: {
     postsQuery = postsQuery.or(`title.ilike.%${search}%,content.ilike.%${search}%`);
   }
 
-  const [postsResult, noticesResult, popularResult, blocked] = await Promise.all([
+  const [postsResult, noticesResult, globalNoticesResult, popularResult, blocked] = await Promise.all([
     postsQuery,
     noticesQuery,
+    globalNoticesQuery,
     popularQuery,
     blockedAuthorsForCurrentUser(),
   ]);
   if (postsResult.error) throw postsResult.error;
   if (noticesResult.error) throw noticesResult.error;
+  if (globalNoticesResult.error) throw globalNoticesResult.error;
   if (popularResult.error) throw popularResult.error;
 
   const visible = (rows: PostRow[]) => rows.filter((row) => !isBlockedAuthor(row, blocked));
   const postRows = visible((postsResult.data ?? []) as PostRow[]);
-  const noticeRows = visible((noticesResult.data ?? []) as PostRow[]);
+  const noticeRows = visible([...(globalNoticesResult.data ?? []), ...(noticesResult.data ?? [])] as PostRow[]);
   const popularRows = visible((popularResult.data ?? []) as PostRow[]);
 
   // Resolve author profiles once even when a row appears in more than one group.
@@ -590,6 +604,7 @@ export async function createPost(params: {
   authorId: string | null;
   guest?: { nickname: string; key: string; ipKey: string; ipLabel: string };
   isNotice?: boolean;
+  isGlobalNotice?: boolean;
 }): Promise<{ id: string }> {
   // 쓰기는 인증 컨텍스트(RLS)가 없는 anon 대신 service-role 로 수행한다.
   // 인가는 호출부(서버 액션)의 getCurrentUser + 본인확인으로 이미 보장된다.
@@ -607,6 +622,7 @@ export async function createPost(params: {
       guest_ip_label: null,
       guest_key: params.guest?.key ?? null,
       is_notice: params.isNotice ?? false,
+      is_global_notice: params.isNotice === true && params.isGlobalNotice === true,
     })
     .select("id")
     .single();

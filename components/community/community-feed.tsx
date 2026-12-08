@@ -18,6 +18,7 @@ import type { BoardPostPage } from "@/lib/data/community";
 
 export function CommunityFeed({
   postPage,
+  noticeLinks,
   scope,
   teamSlug,
   newPath,
@@ -27,6 +28,7 @@ export function CommunityFeed({
   hotOnly,
 }: {
   postPage: BoardPostPage;
+  noticeLinks: Record<string, string>;
   scope: BoardScope;
   teamSlug?: string;
   newPath: string;
@@ -98,7 +100,7 @@ export function CommunityFeed({
           ) : null}
         </div>
 
-        <PostList posts={postPage.posts} pinned={postPage.notices} scope={scope} teamSlug={teamSlug} viewerId={viewerId} />
+        <PostList posts={postPage.posts} pinned={postPage.notices} noticeLinks={noticeLinks} scope={scope} teamSlug={teamSlug} viewerId={viewerId} />
 
         <div className="border-t border-[var(--ui-border)] px-3 py-2 sm:px-4">
           <Pagination page={postPage.page} totalPages={postPage.totalPages} getHref={(page) => hrefWith({ page: page > 1 ? String(page) : null })} />
