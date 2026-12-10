@@ -1,5 +1,6 @@
 @import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css");
 @import "tailwindcss" source(none);
+@import "./design-tokens.css";
 /* Only web sources should invalidate the web stylesheet during development. */
 @source "./";
 @source "../components";
@@ -79,16 +80,6 @@ select.minion-native-select {
   --layout-form: 672px;
   --layout-capture: 576px;
   --layout-gutter: 16px;
-  /* CHZZK-inspired type hierarchy: badge 12, meta 13, UI 14, card 15,
-     body 16, section 20, page 28. */
-  --type-badge: 12px;
-  --type-meta: 13px;
-  --type-ui: 14px;
-  --type-card: 15px;
-  --type-body: 16px;
-  --type-subheading: 18px;
-  --type-section: 20px;
-  --type-page: 28px;
   --page-background: #fff;
   --background: #fff;
   --foreground: #111827;
@@ -158,13 +149,8 @@ body {
   margin: 0;
   color: var(--foreground);
   background: var(--page-background);
-  font-family:
-    "Pretendard",
-    -apple-system,
-    BlinkMacSystemFont,
-    system-ui,
-    "Segoe UI",
-    sans-serif;
+  font-family: var(--minion-font-body);
+  font-size: var(--type-body);
 }
 
 html[data-navigation-pending="true"] body {
@@ -313,21 +299,23 @@ html[class~="dark"] .navigation-progress-bar {
 }
 
 .home-section-title {
-  font-family: "Paperozi", "Pretendard", sans-serif;
+  font-family: var(--minion-font-display);
   font-weight: normal;
   line-height: 1.35;
 }
 /* 모바일 홈은 섹션 제목을 한 단계 줄이고, 전체보기 터치 영역(44px)이 제목 줄 높이를 늘리지 않게 한다. */
-@media (max-width: 639px) {
+@media (width < 640px) {
   .hub-home {
-    --ui-title-size: 18px;
+    --ui-title-size: var(--type-home-section);
+    --type-section: var(--type-home-section);
+    --type-section-line-height: var(--type-home-section-line-height);
   }
   .hub-home .section-heading-more {
     margin-block: -8.5px;
   }
 }
 .font-paperozi{
-  font-family: "Paperozi", "Pretendard", sans-serif;
+  font-family: var(--minion-font-display);
   font-weight: normal;
 }
 
@@ -418,17 +406,14 @@ html[class~="dark"] .navigation-progress-bar {
 }
 
 .dialog-body {
-  font-size: 14px;
-  padding: 8px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  font-size: var(--type-dialog-copy);
+  padding: var(--space-dialog-top) var(--space-dialog-inline)
+    calc(var(--space-dialog-bottom) + env(safe-area-inset-bottom, 0px));
 }
 
 .adaptive-dialog-panel .dialog-body .home-match-calendar .rdp-month_caption {
   font-size: 14px;
   font-weight: 500;
-}
-
-@media (min-width: 640px) {
-  .dialog-body { padding: 20px; }
 }
 
 /* 알림은 넓은 화면에서 기존 헤더 팝오버 동작을 유지한다. */
@@ -1740,13 +1725,20 @@ html[class~="dark"] .hub-home .home-calendar-shell {
   }
 }
 
-@media (max-width: 767px) {
-  .community-post-body,
-  .community-post-body :is(p, li) {
-    font-size: 14px;
+.community-post-body {
+  font-size: var(--type-reading-body);
+  line-height: var(--type-reading-body-line-height);
+}
+
+.community-post-body :is(p, li) {
+  font-size: var(--type-reading-body);
+  line-height: var(--type-reading-body-line-height);
+}
+
+@media (width < 768px) {
+  .community-post-body :is(h1, h2, h3) {
     line-height: 1.75;
   }
-
   .community-editor .community-prose,
   .community-editor .community-prose :is(p, li) {
     font-size: 14px;

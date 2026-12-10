@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Animated, Easing, StyleSheet, Text, View, type StyleProp, type TextStyle } from 'react-native';
 
+import { minionType } from '@/constants/minion-design';
 import { useMinionTheme } from '@/hooks/use-minion-theme';
 
 const CHARACTER_IMAGES = {
@@ -59,7 +60,7 @@ export function KitschEmptyState({
         <Image contentFit="contain" source={CHARACTER_IMAGES[character]} style={compact ? styles.compactCharacter : styles.character} />
       </Animated.View>
       <Text style={[compact ? styles.compactTitle : styles.title, { color: theme.ink, ...fonts.display }, titleStyle]}>{title}</Text>
-      {body ? <Text style={[styles.body, { color: theme.muted, ...fonts.regular }, bodyStyle]}>{body}</Text> : null}
+      {body ? <Text style={[styles.body, { color: theme.muted }, bodyStyle, minionType('body', fonts, 'compact')]}>{body}</Text> : null}
       {action ? <View style={styles.action}>{action}</View> : null}
     </View>
   );
@@ -67,7 +68,7 @@ export function KitschEmptyState({
 
 const styles = StyleSheet.create({
   action: { marginTop: 16 },
-  body: { fontSize: 14, lineHeight: 24, marginTop: 6, maxWidth: 384, textAlign: 'center' },
+  body: { marginTop: 6, maxWidth: 384, textAlign: 'center' },
   character: { height: 80, width: 80 },
   compact: { minHeight: 112, paddingHorizontal: 20, paddingVertical: 20 },
   compactCharacter: { height: 56, width: 56 },

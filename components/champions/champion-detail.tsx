@@ -187,7 +187,7 @@ function ChampionHeader({
           <img src={championImage(champion)} alt="" className="h-16 w-16 shrink-0 rounded-xl bg-[var(--ui-card-bg)] object-cover sm:h-20 sm:w-20 sm:rounded-2xl" />
           <div className="min-w-0">
             <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
-              <h1 className="truncate font-paperozi text-[28px] leading-tight text-[var(--ui-ink)]">{champion.name}</h1>
+              <h1 className="type-page truncate text-[var(--ui-ink)]">{champion.name}</h1>
               <ChampionPicker champions={pickerOptions} currentChampionId={champion.id} preservedQuery={pickerQuery} compact />
             </div>
             <div className="mt-0.5 flex items-center gap-1 text-[13px] font-normal text-[var(--ui-muted)] sm:mt-1 sm:text-[14px]">

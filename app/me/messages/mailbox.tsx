@@ -54,7 +54,7 @@ export function Mailbox({ box, messages, recipient }: { box: "inbox" | "sent"; m
   }, [box, messages, router, showToast]);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3">
       {draftRecipient ? (
         <form className="space-y-3 rounded-xl bg-[var(--ui-card-bg)] p-4 sm:p-5" onSubmit={(event) => {
           event.preventDefault();
@@ -73,7 +73,7 @@ export function Mailbox({ box, messages, recipient }: { box: "inbox" | "sent"; m
           <p className="break-words text-base font-bold text-[var(--ui-ink)]">{draftRecipient.nickname}님에게</p>
           <label htmlFor="message-body" className="sr-only">쪽지 내용</label>
           <textarea id="message-body" autoFocus required maxLength={2000} value={body} disabled={pending} onChange={(event) => setBody(event.target.value)} placeholder="쪽지 내용을 입력해주세요." aria-describedby={error ? "message-error" : undefined} aria-invalid={!!error} className={`${formControlClassName} !h-40 w-full resize-y p-3 text-base font-normal text-[var(--ui-ink)]`} />
-          {error ? <p id="message-error" role="alert" className="text-base text-red-600">{error}</p> : null}
+          {error ? <p id="message-error" role="alert" className="type-body text-red-600">{error}</p> : null}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="text-[13px] font-normal text-[var(--ui-muted)]">{body.length.toLocaleString("ko-KR")} / 2,000</span>
             <div className="flex gap-2">
@@ -88,18 +88,17 @@ export function Mailbox({ box, messages, recipient }: { box: "inbox" | "sent"; m
           {messages.map((message) => {
             const person = box === "inbox" ? message.sender : message.recipient;
             const personId = box === "inbox" ? message.sender_id : message.recipient_id;
+            const isUnread = box === "inbox" && !message.read_at;
             return (
-              <li key={message.id} data-message-id={message.id} data-unread={box === "inbox" && !message.read_at ? "" : undefined} className="min-w-0 space-y-3 py-5">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="break-all text-base font-bold text-[var(--ui-ink)]">{person?.nickname ?? "알 수 없는 사용자"}</p>
-                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-normal text-[var(--ui-muted)]">
-                      <time dateTime={message.created_at}>{date(message.created_at)}</time>
-                      {box === "inbox" && !message.read_at ? <span className="text-[var(--accent)]">안 읽음</span> : null}
-                    </div>
+              <li key={message.id} data-message-id={message.id} data-unread={isUnread ? "" : undefined} className="min-w-0 px-3 py-2.5 first:rounded-t-lg last:rounded-b-lg data-unread:bg-[var(--ui-card-bg)]">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                    <h2 className="min-w-0 max-w-full text-[length:var(--type-ui)] font-medium leading-snug text-[var(--ui-ink)] [overflow-wrap:anywhere] sm:text-base sm:font-bold">{person?.nickname ?? "알 수 없는 사용자"}</h2>
+                    <time dateTime={message.created_at} className="text-[length:var(--type-meta)] font-normal leading-[18px] text-[color-mix(in_srgb,var(--ui-muted)_85%,var(--ui-ink))] tabular-nums">{date(message.created_at)}</time>
+                    {isUnread ? <span className="text-[length:var(--type-meta)] font-medium leading-[18px] text-[var(--ui-ink)] dark:text-[var(--accent)]">안 읽음</span> : null}
                   </div>
                   <div className="flex shrink-0 items-center">
-                    <button type="button" className={`${iconActionClassName} text-[var(--accent)]`} aria-label={box === "inbox" ? "답장" : "쪽지 보내기"} title={box === "inbox" ? "답장" : "쪽지 보내기"} disabled={pending} onClick={() => { setDraftRecipient({ id: personId, nickname: person?.nickname ?? "사용자" }); setBody(""); setError(null); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
+                    <button type="button" className={`${iconActionClassName} text-[var(--ui-ink)] dark:text-[var(--accent)]`} aria-label={box === "inbox" ? "답장" : "쪽지 보내기"} title={box === "inbox" ? "답장" : "쪽지 보내기"} disabled={pending} onClick={() => { setDraftRecipient({ id: personId, nickname: person?.nickname ?? "사용자" }); setBody(""); setError(null); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
                       {box === "inbox" ? <Reply size={16} aria-hidden="true" /> : <Send size={16} aria-hidden="true" />}
                     </button>
                     <Link href={`/community/user/${personId}`} aria-label="프로필 보기" title="프로필 보기" className={`${iconActionClassName} text-[var(--ui-muted)]`}><UserRound size={16} aria-hidden="true" /></Link>
@@ -117,7 +116,7 @@ export function Mailbox({ box, messages, recipient }: { box: "inbox" | "sent"; m
                     }}><Trash2 size={18} aria-hidden="true" /></button>
                   </div>
                 </div>
-                <p className="whitespace-pre-wrap break-words text-base font-normal leading-relaxed text-[var(--ui-ink)] [overflow-wrap:anywhere]">{message.body}</p>
+                <p className="mt-0.5 max-w-prose whitespace-pre-wrap type-reading-body text-[var(--ui-ink)] [overflow-wrap:anywhere]">{message.body}</p>
               </li>
             );
           })}

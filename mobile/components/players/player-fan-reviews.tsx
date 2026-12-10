@@ -5,6 +5,7 @@ import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useSta
 import { ActivityIndicator, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { RankAvatar } from '@/components/rank-avatar';
+import { minionType } from '@/constants/minion-design';
 import { useMinionTheme } from '@/hooks/use-minion-theme';
 import { fetchMobileQuery, type MobilePlayerReview, type MobilePlayerReviewPage } from '@/lib/api-client';
 import { formatStoredFanRating as formatFanRating } from '@/lib/fan-rating-display';
@@ -94,7 +95,7 @@ export const PlayerFanReviews = forwardRef<PlayerFanReviewsHandle, {
       </View>
       {items.length === 0 ? (
         <View style={[styles.empty, { backgroundColor: theme.card }]}>
-          <Text style={{ color: theme.muted, ...fonts.regular, fontSize: 16, lineHeight: 28 }}>작성된 선수 리뷰가 아직 없습니다.</Text>
+          <Text style={{ color: theme.muted, ...minionType('body', fonts, 'compact') }}>작성된 선수 리뷰가 아직 없습니다.</Text>
         </View>
       ) : (
         <View style={styles.list}>
@@ -110,7 +111,7 @@ export const PlayerFanReviews = forwardRef<PlayerFanReviewsHandle, {
                   <Text style={{ color: theme.ink, ...fonts.medium, fontSize: 16, lineHeight: 24 }}>{formatFanRating(review.rating)}</Text>
                 </View>
               </View>
-              <Text style={{ color: theme.text, ...fonts.regular, fontSize: 16, lineHeight: 28, marginTop: 8 }}>{review.review}</Text>
+              <Text style={{ color: theme.text, ...minionType('reading-body', fonts, 'compact'), marginTop: 8 }}>{review.review}</Text>
               <Pressable disabled={!review.href} accessibilityRole="link" accessibilityLabel={review.meta} style={styles.reviewMeta} onPress={() => review.href ? router.push(review.href as never) : undefined}>
                 {(review.metaParts ?? [review.meta]).map((part, index) => <Text key={index} style={{ color: theme.muted, ...fonts.medium, fontSize: 13, lineHeight: 19.5 }}>{part}</Text>)}
               </Pressable>

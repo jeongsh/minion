@@ -12,6 +12,12 @@ const fix = process.argv.includes("--fix");
 const strict = process.argv.includes("--strict");
 const targets = process.argv.slice(2).filter((argument) => !argument.startsWith("--"));
 const weightSizeLimit = strict ? 14 : 12;
+const { typography } = JSON.parse(await readFile(new URL("../packages/design/tokens.json", import.meta.url), "utf8"));
+
+function typographyToken(className) {
+  const role = className.split(":").at(-1).match(/^!?type-([a-z-]+)$/)?.[1];
+  return role && Object.hasOwn(typography, role) ? typography[role] : undefined;
+}
 
 async function collectFiles(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -27,6 +33,8 @@ async function collectFiles(directory) {
 }
 
 function isSmallClass(token) {
+  const type = typographyToken(token);
+  if (type) return Math.min(type.size, type.compact?.size ?? type.size) <= weightSizeLimit;
   if (strict && /^(?:[^\s]+:)*!?text-sm$/.test(token)) return true;
   const match = token.match(SMALL_CLASS);
   if (!match) return false;
@@ -175,19 +183,27 @@ function findStrictJsxViolations(source, file) {
       const element = ts.isJsxElement(node) ? node.openingElement : node;
       for (const classes of classesOf(element)) {
         if (/\bsr-only\b/.test(classes)) continue;
-        const textClasses = classes.match(/(?:^|\s)(?:[\w-]+:)*!?text-(?:xs|sm|base|lg|xl|\[\d+(?:\.\d+)?px\])(?=\s|$)/g);
-        const inheritedSizes = inherited.match(/(?:^|\s)(?:[\w-]+:)*!?text-(?:xs|sm|\[\d+(?:\.\d+)?px\])(?=\s|$)/g)?.join(" ") ?? "";
+        const classTokens = classes.split(/\s+/);
+        const ownRoles = classTokens.map(typographyToken).filter(Boolean);
+        const textClasses = ownRoles.length || classes.match(/(?:^|\s)(?:[\w-]+:)*!?text-(?:xs|sm|base|lg|xl|\[\d+(?:\.\d+)?px\])(?=\s|$)/g);
+        const inheritedSizes = inherited.split(/\s+/).filter((token) => (
+          typographyToken(token) || /^(?:[\w-]+:)*!?text-(?:xs|sm|\[\d+(?:\.\d+)?px\])$/.test(token)
+        )).join(" ");
         const ownWeight = /(?:^|\s)(?:[\w-]+:)*!?font-(?:normal|medium|semibold|bold|extrabold|black)(?=\s|$)/.test(classes);
-        const inheritedWeight = inherited.match(/(?:^|\s)(?:[\w-]+:)*!?font-(?:normal|medium|semibold|bold|extrabold|black)(?=\s|$)/g)?.join(" ") ?? "";
-        const effective = `${classes} ${textClasses ? "" : inheritedSizes} ${ownWeight ? "" : inheritedWeight}`;
+        const inheritedWeight = inherited.split(/\s+/).flatMap((token) => {
+          const type = typographyToken(token);
+          if (type) return type.weight >= 600 ? [`font-[${type.weight}]`] : [];
+          return /^(?:[\w-]+:)*!?font-(?:normal|medium|semibold|bold|extrabold|black)$/.test(token) ? [token] : [];
+        }).join(" ");
+        const effective = `${classes} ${textClasses ? "" : inheritedSizes} ${ownWeight || ownRoles.length ? "" : inheritedWeight}`;
         const minimum = [...effective.matchAll(/(?:^|\s)(?:[\w-]+:)*!?text-\[(\d+(?:\.\d+)?)px\]/g)].map((match) => Number(match[1]));
         const report = (kind) => results.push({ index: element.getStart(tree), kind });
         if (minimum.some((size) => size < 12)) report("Visible text must be at least 12px");
         const ownText = ts.isJsxElement(node) ? node.children.map((child) => ts.isJsxText(child) ? child.text : ts.isJsxExpression(child) && child.expression && ts.isStringLiteralLike(child.expression) ? child.expression.text : "").join("") : "";
-        if (/[\uAC00-\uD7A3]/.test(ownText) && (/\btext-xs\b/.test(effective) || minimum.some((size) => size < 13))) report("Korean text must be at least 13px");
+        if (/[\uAC00-\uD7A3]/.test(ownText) && (/\b(?:text-xs|type-badge)\b/.test(effective) || minimum.some((size) => size < 13))) report("Korean text must be at least 13px");
         const tokens = effective.split(/\s+/);
         if (tokens.some(isSmallClass) && tokens.some((token) => HEAVY_CLASS.test(token))) report("Inherited text at 14px or below must use weight 500 or lower");
-        if (/\bfont-paperozi\b/.test(classes) && /^(button|input|select|textarea|th|td|label|a|Link|nav|p|span)$/.test(element.tagName.getText(tree))) report("UI controls and supporting text must use Pretendard");
+        if ((ownRoles.some((role) => role.font === "display") || /\bfont-paperozi\b/.test(classes)) && /^(button|input|select|textarea|th|td|label|a|Link|nav|p|span)$/.test(element.tagName.getText(tree))) report("UI controls and supporting text must use Pretendard");
         if (ts.isJsxElement(node)) node.children.forEach((child) => visit(child, effective));
       }
       return;

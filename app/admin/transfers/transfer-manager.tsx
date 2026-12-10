@@ -16,7 +16,7 @@ import { importTransferPlayerAction, removeTransferOverrideAction, saveTransferE
 
 const buttonClass = "min-h-10 rounded-lg bg-[var(--ui-card-bg)] px-3 py-2 text-sm font-medium disabled:opacity-50";
 
-type TransferPlayerOption = Pick<Player, "name" | "position"> & { keywords: string[] };
+type TransferPlayerOption = Pick<Player, "name" | "position"> & { teamId: string | null; keywords: string[] };
 
 export function TransferManager({ market, season, teams, players }: { market: TransferMarket | null; season: number; teams: TransferTeam[]; players: TransferPlayerOption[] }) {
   const router = useRouter();
@@ -94,21 +94,21 @@ function RosterTagSettings({ market, pending, run }: {
         <Button variant="secondary" disabled={pending || tags.every((tag) => !tag.hidden)} onClick={() => changeVisibility(null, true)}>전체 표시</Button>
       </div>
       <details className="mt-2">
-        <summary className="text-sm font-medium min-h-10 cursor-pointer py-2.5">선수별 태그 설정</summary>
+        <summary className="type-ui min-h-10 cursor-pointer py-2.5">선수별 태그 설정</summary>
         <SearchInput aria-label="로스터 태그 검색" placeholder="선수 이름 또는 팀 검색" value={search} onChange={(event) => setSearch(event.target.value)} containerClassName="my-2 sm:max-w-xs" />
         <ul className="divide-y divide-[var(--ui-card-divider)]">
           {matches.map(({ key, label, team, person, hidden }) => <li key={key}>
             <label className="flex min-h-11 cursor-pointer items-center gap-3 py-2">
               <input type="checkbox" checked={!hidden} disabled={pending} onChange={(event) => changeVisibility(key, event.target.checked)} className="size-4 shrink-0 accent-[var(--accent)]" />
-              <span className="text-[15px] font-bold min-w-0 break-words">{person.name}</span>
-              <span className="text-[13px] leading-5 text-[var(--ui-muted)]">{team}</span>
-              <span className="text-[13px] leading-5 shrink-0 text-[var(--ui-muted)]">{label}</span>
+              <span className="type-card min-w-0 break-words">{person.name}</span>
+              <span className="type-meta text-[var(--ui-muted)]">{team}</span>
+              <span className="type-meta shrink-0 text-[var(--ui-muted)]">{label}</span>
             </label>
           </li>)}
         </ul>
-        {!matches.length && <p className="text-sm leading-6 md:text-base py-2 text-[var(--ui-muted)]">검색 결과가 없습니다.</p>}
+        {!matches.length && <p className="type-body py-2 text-[var(--ui-muted)]">검색 결과가 없습니다.</p>}
       </details>
-    </> : <p className="text-sm leading-6 md:text-base text-[var(--ui-muted)]">설정할 로스터 태그가 없습니다.</p>}
+    </> : <p className="type-body text-[var(--ui-muted)]">설정할 로스터 태그가 없습니다.</p>}
   </section>;
 }
 
@@ -153,9 +153,15 @@ function TransferEventForm({ editing = null, season, teams, players, onSaved }: 
     ...availablePlayers.filter((player) => player.position === role).map((player) => ({ value: player.name, label: player.name, keywords: player.keywords })),
   ];
 
+  function selectPlayer(name: string, teamId: string | null = availablePlayers.find((player) => player.name === name)?.teamId ?? null) {
+    setPlayerName(name);
+    setFromTeamId(teams.find((team) => team.id === teamId)?.id ?? "");
+    setCustomFrom("");
+  }
+
   function selectRole(next: string) {
     setRole(next);
-    if (next !== role) setPlayerName("");
+    if (next !== role) selectPlayer("");
     setAddingPlayer(false);
   }
 
@@ -191,7 +197,7 @@ function TransferEventForm({ editing = null, season, teams, players, onSaved }: 
             {role === "COACH" ? <label>감독 / 코치 이름<Input aria-label="감독 / 코치 이름" value={playerName} onChange={(event) => setPlayerName(event.target.value)} required maxLength={50} disabled={pending} className="mt-1" /></label> : <>
               <span>선수 닉네임</span>
               <div className="mt-1 flex items-center gap-2">
-                <FilterDropdown ariaLabel="선수 선택" selected={playerName} onSelect={setPlayerName} options={playerOptions} searchable searchPlaceholder="닉네임 또는 이름 검색" disabled={pending} triggerTypography="ui" rootClassName="min-w-0 flex-1" triggerClassName="w-full justify-between bg-[var(--ui-surface)] px-3 py-2" />
+                <FilterDropdown ariaLabel="선수 선택" selected={playerName} onSelect={(name) => { if (name !== playerName) selectPlayer(name); }} options={playerOptions} searchable searchPlaceholder="닉네임 또는 이름 검색" disabled={pending} triggerTypography="ui" rootClassName="min-w-0 flex-1" triggerClassName="w-full justify-between bg-[var(--ui-surface)] px-3 py-2" />
                 <button type="button" aria-expanded={addingPlayer} aria-controls={importId} disabled={pending} onClick={() => setAddingPlayer(!addingPlayer)} className="min-h-10 shrink-0 text-sm font-medium underline underline-offset-4">{addingPlayer ? "추가 취소" : "새 선수 추가"}</button>
               </div>
               {addingPlayer && <div id={importId} className="mt-3 space-y-2">
@@ -201,14 +207,14 @@ function TransferEventForm({ editing = null, season, teams, players, onSaved }: 
                   if (!result.player) throw new Error(result.error);
                   const player = result.player;
                   setAddedPlayers((previous) => [...previous.filter((entry) => normalizeTransferName(entry.name) !== normalizeTransferName(player.name)), player]);
-                  setRole(player.position); setPlayerName(player.name); setAddingPlayer(false); setLeaguepediaInput("");
+                  setRole(player.position); selectPlayer(player.name, player.teamId); setAddingPlayer(false); setLeaguepediaInput("");
                   return `${player.name} 선수 정보를 가져왔습니다.`;
                 })}>{pending ? "가져오는 중…" : "가져와 추가"}</Button>
               </div>}
             </>}
           </div>
           <label className="text-sm font-medium">발표일<input name="date" type="date" required defaultValue={editing?.date ?? new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date())} className={inputClass} /></label>
-          <div className="min-w-0 text-sm font-medium"><span>{kind === "return" ? "이전 팀 (선택)" : "이전 팀"}</span><FilterDropdown ariaLabel="이전 팀" selected={fromTeamId} onSelect={setFromTeamId} options={fromOptions} searchable searchPlaceholder="팀 검색" disabled={pending} triggerTypography="ui" rootClassName="mt-1" triggerClassName="w-full justify-between bg-[var(--ui-surface)] px-3 py-2" />{fromTeamId === "custom" && <input name="from" aria-label="이전 팀 직접 입력" required maxLength={100} placeholder="팀명 또는 FA" value={customFrom} onChange={(event) => setCustomFrom(event.target.value)} disabled={pending} className={inputClass} />}</div>
+          <div className="min-w-0 text-sm font-medium"><span>이전 팀 (선택)</span><FilterDropdown ariaLabel="이전 팀" selected={fromTeamId} onSelect={setFromTeamId} options={fromOptions} searchable searchPlaceholder="팀 검색" disabled={pending} triggerTypography="ui" rootClassName="mt-1" triggerClassName="w-full justify-between bg-[var(--ui-surface)] px-3 py-2" />{fromTeamId === "custom" && <input name="from" aria-label="이전 팀 직접 입력" maxLength={100} placeholder="팀명 또는 FA" value={customFrom} onChange={(event) => setCustomFrom(event.target.value)} disabled={pending} className={inputClass} />}</div>
           <div className="min-w-0 text-sm font-medium"><span>새 팀</span><FilterDropdown ariaLabel="새 팀" selected={noDestination ? "" : toTeamId} onSelect={setToTeamId} options={teamOptions} searchable searchPlaceholder="팀 검색" disabled={pending || noDestination} triggerTypography="ui" rootClassName="mt-1" triggerClassName="w-full justify-between bg-[var(--ui-surface)] px-3 py-2" /></div>
           <label className="text-sm font-medium">출처 링크 (선택)<input name="sourceUrl" type="url" placeholder="https://" defaultValue={editing?.references[0] ?? editing?.sourceUrl} className={inputClass} /></label>
           <label className="text-sm font-medium">계약 종료일 (선택)<input name="contractUntil" type="date" defaultValue={editing?.contractUntil ?? ""} className={inputClass} /></label>

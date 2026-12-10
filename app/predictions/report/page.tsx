@@ -17,7 +17,7 @@ export default async function PredictionReportPage({ searchParams }: { searchPar
       <PageHeader title="내 예측 리포트" breadcrumbs={[{ label: "홈", href: "/" }, { label: "승부예측", href: "/predictions" }, { label: "내 예측 리포트" }]} action={<Link href="/predictions" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-[var(--ui-muted)] hover:text-[var(--ui-ink)]"><ArrowLeft size={16} aria-hidden="true" />승부예측</Link>} />
       {data ? <PredictionReportView {...data} /> : (
         <div className="flex flex-col items-center gap-4 py-10 text-center">
-          <p className="text-base text-[var(--ui-muted)]">내 예측 기록을 보려면 로그인해 주세요.</p>
+          <p className="type-body text-[var(--ui-muted)]">내 예측 기록을 보려면 로그인해 주세요.</p>
           <Link href="/login?next=/predictions/report" className={buttonClassName()}>로그인</Link>
         </div>
       )}

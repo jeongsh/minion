@@ -132,7 +132,7 @@ export function TransferMarketView({ market, teams, followedTeamIds = [] }: { ma
             </article>
           </SwiperSlide>)}
         </Swiper>
-      </> : <p className="text-base font-normal text-[var(--ui-muted)]">확인된 변동이 없습니다.</p>}
+      </> : <p className="type-body text-[var(--ui-muted)]">확인된 변동이 없습니다.</p>}
     </section>
     <AdSlot enabled={hasAdContent} placement="horizontal" className="mb-6 h-[60px] xl:h-[90px]" />
     <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -165,7 +165,7 @@ export function TransferMarketView({ market, teams, followedTeamIds = [] }: { ma
               <ChevronsRight size={14} strokeWidth={1.75} className="text-[var(--ui-muted)]" aria-hidden />
               <div className="min-w-0 text-right" aria-label="새 로스터">{slot.next.length ? slot.next.map(({ person, tag }) => <div key={person.name}>
                 <div className="flex min-w-0 flex-wrap items-center justify-end gap-1.5">
-                  {tag && !tag.hidden && (isUnconfirmedTransfer(tag.event) ? <UnconfirmedBadge event={tag.event} /> : <span className="text-[13px] leading-5 shrink-0 text-[var(--accent)]">{tag.label}</span>)}
+                  {tag && !tag.hidden && (isUnconfirmedTransfer(tag.event) ? <UnconfirmedBadge event={tag.event} /> : <span className="type-meta shrink-0 text-[var(--accent)]">{tag.label}</span>)}
                   {playerName(person, false, undefined, true, true)}
                 </div>
               </div>) : <span aria-label="미발표" className="text-[13px] font-medium text-[var(--ui-muted)]">—</span>}</div>
@@ -184,8 +184,8 @@ export function TransferMarketView({ market, teams, followedTeamIds = [] }: { ma
         <span className="w-fit whitespace-nowrap rounded bg-[var(--ui-card-bg)] px-2 py-0.5 text-[13px] font-medium">{TRANSFER_KIND_LABELS[e.kind]}</span>
         <div className="flex min-w-0 items-center gap-1.5" title={`${e.from || "이전 팀 미정"}${e.kind !== "renew" ? ` → ${destination(e)}` : ""}`}>{teamName(e.from || "미정", true, "history")}{e.kind !== "renew" && <><ChevronsRight size={18} strokeWidth={1.75} className="shrink-0 text-[var(--ui-muted)]" aria-hidden />{teamName(destination(e), true, "history")}</>}</div>
         <span className="whitespace-nowrap text-right text-[13px] font-normal text-[var(--ui-muted)]" title={e.contractUntil ? `${e.player} 계약 종료일` : undefined}>{e.contractUntil?.replaceAll("-", ".")}</span>
-      </article>)}</div> : <p className="rounded-xl bg-[var(--ui-card-bg)] px-5 py-10 text-center text-base font-normal text-[var(--ui-muted)]">{tab === "fa" ? "확인된 FA 선수가 없습니다." : "조건에 맞는 변동 소식이 없습니다."}</p>}
-      {tab === "fa" && <section className="mt-8"><h2 className="home-section-title mb-3 text-xl font-normal">계약 종료 예정</h2><p className="mb-4 text-base font-normal text-[var(--ui-muted)]">실제 계약 종료가 발표되기 전까지는 FA로 분류하지 않습니다.</p><div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{market.snapshot.faCandidates.filter((p) => (teamFilter === "all" || p.team === teamFilter) && (role === "all" || role === p.role) && (!keyword || normalizeTransferName(p.player).includes(keyword)) && !latest.some((e) => normalizeTransferName(e.player) === normalizeTransferName(p.player))).map((p) => <div key={`${p.team}:${p.player}`} className="flex items-center gap-3 rounded-xl bg-[var(--ui-card-bg)] p-3"><RoleIcon role={p.role} />{playerName({ name: p.player })}<span className="ml-auto">{teamName(p.team, true)}</span></div>)}</div></section>}
+      </article>)}</div> : <p className="rounded-xl bg-[var(--ui-card-bg)] px-5 py-10 text-center type-body text-[var(--ui-muted)]">{tab === "fa" ? "확인된 FA 선수가 없습니다." : "조건에 맞는 변동 소식이 없습니다."}</p>}
+      {tab === "fa" && <section className="mt-8"><h2 className="home-section-title mb-3 text-xl font-normal">계약 종료 예정</h2><p className="mb-4 type-body text-[var(--ui-muted)]">실제 계약 종료가 발표되기 전까지는 FA로 분류하지 않습니다.</p><div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{market.snapshot.faCandidates.filter((p) => (teamFilter === "all" || p.team === teamFilter) && (role === "all" || role === p.role) && (!keyword || normalizeTransferName(p.player).includes(keyword)) && !latest.some((e) => normalizeTransferName(e.player) === normalizeTransferName(p.player))).map((p) => <div key={`${p.team}:${p.player}`} className="flex items-center gap-3 rounded-xl bg-[var(--ui-card-bg)] p-3"><RoleIcon role={p.role} />{playerName({ name: p.player })}<span className="ml-auto">{teamName(p.team, true)}</span></div>)}</div></section>}
     </div>}
     {tab !== "rosters" && <footer className="mt-5 text-[13px] font-normal leading-5 text-[var(--ui-muted)]">확인 {new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(market.checked_at))}</footer>}
     <AdSlot enabled={hasAdContent} placement="horizontal" className="mt-6 h-[60px] xl:h-[90px]" />

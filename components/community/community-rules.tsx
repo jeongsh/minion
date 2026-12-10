@@ -56,7 +56,7 @@ export function CommunityRules() {
       {SECTIONS.map((section) => (
         <section key={section.title} className="rounded-[var(--ui-card-radius)] border border-[var(--ui-border)] bg-[var(--ui-surface)] p-5 sm:p-6">
           <h2 className="text-base font-bold text-[var(--ui-ink)] md:text-[17px] lg:text-lg">{section.title}</h2>
-          <ul className="mt-3 flex list-disc flex-col gap-2 pl-5 text-[13px] leading-[1.65] text-[var(--ui-text)] md:text-sm md:leading-[1.7] lg:text-[15px] lg:leading-relaxed">
+          <ul className="mt-3 flex list-disc flex-col gap-2 pl-5 type-reading-body text-[var(--ui-text)]">
             {section.items.map((item) => (
               <li key={item}>{item}</li>
             ))}

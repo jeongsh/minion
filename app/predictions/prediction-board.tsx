@@ -357,7 +357,7 @@ function PredictionLeaderboard({ entries }: { entries: PredictionRanking[] }) {
       {!entries.length ? (
         <div className="px-4 py-6 text-center">
           <p className="text-[15px] font-bold leading-6 text-[var(--ui-ink)]">랭킹 집계 중</p>
-          <p className="mt-1.5 break-keep text-base font-normal leading-6 text-[var(--ui-muted)]">첫 예측 수익이 생기면 순위가 올라와요.</p>
+          <p className="mt-1.5 break-keep type-body text-[var(--ui-muted)]">첫 예측 수익이 생기면 순위가 올라와요.</p>
         </div>
       ) : null}
     </aside>

@@ -103,7 +103,7 @@ export function NotificationSettingsForm({ initialPreferences, initialTeams }: {
           </details>
           )) : (
             <div className="rounded-xl border border-dashed border-[var(--ui-border)] px-4 py-6 text-center">
-              <p className="text-base font-medium text-[var(--ui-muted)]">팔로우한 팀이 없습니다.</p>
+              <p className="type-body text-[var(--ui-muted)]">팔로우한 팀이 없습니다.</p>
             </div>
           )}
         </div>

@@ -40,7 +40,7 @@ export function LineChart({ series, yDomain, yTicks, formatX, formatY, label, de
   const active = activeIndex === null ? undefined : points[activeIndex];
 
   return <div ref={ref} className="relative flex h-[280px] min-w-0 items-center justify-center">
-    {!points.length ? <p className="text-base text-[var(--ui-muted)]">{emptyText}</p> : width > 0 ? <>
+    {!points.length ? <p className="type-body text-[var(--ui-muted)]">{emptyText}</p> : width > 0 ? <>
       <svg viewBox={`0 0 ${width} 280`} className="block h-full w-full rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" role="img" tabIndex={interactive ? 0 : undefined} aria-label={label}
         onKeyDown={interactive ? (event) => {
           if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;

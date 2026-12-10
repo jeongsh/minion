@@ -60,7 +60,7 @@ export function PredictionReportView({ report, history, teams, tournaments, peri
 
   if (!hasRecords) return (
     <div className="flex flex-col items-center gap-4 py-10 text-center">
-      <p className="text-base text-[var(--ui-muted)]">아직 참여한 승부예측이 없어요.</p>
+      <p className="type-body text-[var(--ui-muted)]">아직 참여한 승부예측이 없어요.</p>
       <Link href="/predictions" className={buttonClassName()}>승부예측 참여하기<ArrowRight size={16} className="ml-2" aria-hidden="true" /></Link>
     </div>
   );
@@ -74,7 +74,7 @@ export function PredictionReportView({ report, history, teams, tournaments, peri
 
       {!report.count ? (
         <div className="flex flex-col items-center gap-4 py-10 text-center">
-          <p className="text-base text-[var(--ui-muted)]">선택한 기간과 대회에 예측 기록이 없어요.</p>
+          <p className="type-body text-[var(--ui-muted)]">선택한 기간과 대회에 예측 기록이 없어요.</p>
           <Button variant="secondary" onClick={() => { update({ period: "all", tournament: "all", page: 1 }); }}>전체 기록 보기</Button>
         </div>
       ) : <>
@@ -122,7 +122,7 @@ export function PredictionReportView({ report, history, teams, tournaments, peri
 
         <section className="min-w-0" aria-labelledby="prediction-history-heading">
           <SectionHeading aside={<div className="flex items-center gap-2"><span className="text-[13px] text-[var(--ui-muted)]" aria-live="polite">{number(totalCount)}건</span><EventFilterField options={statusOptions} selected={status} label="예측 결과" onSelect={(value) => { update({ status: value, page: 1 }); }} /></div>}><span id="prediction-history-heading">예측 이력</span></SectionHeading>
-          {history.length ? <DataTable compact columns={columns} rows={history} /> : <p className="py-8 text-center text-base text-[var(--ui-muted)]">선택한 결과에 해당하는 예측이 없어요.</p>}
+          {history.length ? <DataTable compact columns={columns} rows={history} /> : <p className="py-8 text-center type-body text-[var(--ui-muted)]">선택한 결과에 해당하는 예측이 없어요.</p>}
           {totalPages > 1 ? <Pagination page={currentPage} totalPages={totalPages} onChange={value => update({ page: value })} className="mt-2" /> : null}
         </section>
       </>}
@@ -131,7 +131,7 @@ export function PredictionReportView({ report, history, teams, tournaments, peri
 }
 
 function ChartEmpty() {
-  return <div className="grid min-h-[280px] place-items-center px-3 text-center"><p className="text-base text-[var(--ui-muted)]">정산 기록이 없어요.</p></div>;
+  return <div className="grid min-h-[280px] place-items-center px-3 text-center"><p className="type-body text-[var(--ui-muted)]">정산 기록이 없어요.</p></div>;
 }
 
 function PerformanceChart({ report }: { report: PredictionReport }) {

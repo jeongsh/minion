@@ -16,7 +16,7 @@ export default async function AdminTransfersPage({ searchParams }: { searchParam
   const [market, teams, players] = await Promise.all([getTransferMarket(season), getTransferTeams(client), getTransferPlayers(client)]);
   return <main className="mx-auto w-full max-w-5xl px-[var(--page-inline)] py-8 text-[var(--ui-ink)]">
     <Breadcrumb items={[{ label: "관리자", href: "/admin" }, { label: "이적시장 관리" }]} />
-    <header className="my-6 flex flex-wrap items-center justify-between gap-3"><h1 className="home-section-title text-[28px] font-normal">이적시장 관리</h1><Link href={`/transfers?season=${season}`} className="text-sm font-medium underline underline-offset-4">이적시장 보기</Link></header>
+    <header className="my-6 flex flex-wrap items-center justify-between gap-3"><h1 className="type-page">이적시장 관리</h1><Link href={`/transfers?season=${season}`} className="text-sm font-medium underline underline-offset-4">이적시장 보기</Link></header>
     <TransferManager key={season} market={market} season={season} teams={teams} players={players} />
   </main>;
 }

@@ -280,7 +280,7 @@ export function AppShell({
             className={`font-paperozi truncate text-center font-bold leading-tight text-[var(--ui-ink)] md:font-normal ${
               pathname === "/login" || pathname === "/signup"
                 ? "text-[16px] md:text-xl lg:text-xl"
-                : "text-[16px] md:text-[24px] lg:text-[28px]"
+                : "text-[16px] md:text-[24px] lg:text-[length:var(--type-page)]"
             }`}
           >
             {focus.title}

@@ -111,7 +111,7 @@ export async function saveTransferEventAction(form: FormData) {
   const kind = value("kind") as TransferEvent["kind"], role = value("role") as TransferEvent["role"];
   const provenance = value("provenance") as TransferEvent["provenance"];
   const player = value("player"), date = value("date"), sourceUrl = value("sourceUrl");
-  const from = value("from") || (kind === "return" ? "은퇴" : "");
+  const from = value("from");
   let to = value("to");
   const toTeamId = value("toTeamId");
   if (toTeamId) {
@@ -121,7 +121,8 @@ export async function saveTransferEventAction(form: FormData) {
     to = team.name;
   }
   if (!Number.isInteger(season) || season < 2026 || season > transferSeason() || !Object.hasOwn(TRANSFER_KIND_LABELS, kind) || ![...TRANSFER_ROLES, "COACH"].includes(role) || !["official", "report", "rumor", "namuwiki"].includes(provenance)) return { error: "입력 항목을 확인해 주세요." };
-  if (!player || player.length > 50 || from.length > 100 || to.length > 100 || !from || (["transfer", "loan", "renew", "promote", "demote", "return"].includes(kind) && !to)) return { error: kind === "return" ? "이름과 복귀할 팀을 확인해 주세요." : "이름과 이전 팀, 새 팀을 확인해 주세요." };
+  if (!player || player.length > 50 || from.length > 100 || to.length > 100) return { error: "이름과 팀 이름을 확인해 주세요." };
+  if (["transfer", "loan", "renew", "promote", "demote", "return"].includes(kind) && !to) return { error: "새 팀을 선택해 주세요." };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0, 10) !== date || Number(date.slice(0, 4)) < season - 1 || Number(date.slice(0, 4)) > season + 1) return { error: "발표일을 확인해 주세요." };
   if (sourceUrl) try { const url = new URL(sourceUrl); if (url.protocol !== "https:" || url.username || url.password) throw new Error(); } catch { return { error: "출처는 HTTPS 링크로 입력해 주세요." }; }
   const { data, error } = await client.from("lck_transfer_markets").select("*").eq("season", season).single();
@@ -136,7 +137,7 @@ export async function saveTransferEventAction(form: FormData) {
   const contractUntil = value("contractUntil") || null;
   if (contractUntil && (!/^\d{4}-\d{2}-\d{2}$/.test(contractUntil) || !Number.isFinite(Date.parse(contractUntil)) || new Date(contractUntil).toISOString().slice(0, 10) !== contractUntil || contractUntil < date)) return { error: "계약 종료일을 확인해 주세요." };
   if (["leave", "retire", "inactive"].includes(kind) && to) return { error: "계약 종료, 은퇴, 휴식은 새 팀을 비워 주세요." };
-  if (kind === "renew" && (lckTeamCode(from) ?? normalizeTransferName(from)) !== (lckTeamCode(to) ?? normalizeTransferName(to))) return { error: "재계약은 이전 팀과 새 팀이 같아야 합니다." };
+  if (kind === "renew" && from && (lckTeamCode(from) ?? normalizeTransferName(from)) !== (lckTeamCode(to) ?? normalizeTransferName(to))) return { error: "재계약은 이전 팀과 새 팀이 같아야 합니다." };
   const event: TransferEvent = { id, player, realName: original?.realName ?? "", role, kind, from, to, date, contractUntil, sourceUrl, references: [], provenance, updatedAt: new Date().toISOString() };
   const events = [...market.manual_events.filter((e) => e.id !== id), event];
   return { error: await writeManualEvents(client, season, market.manual_events, events) };

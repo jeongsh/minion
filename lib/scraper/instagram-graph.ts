@@ -1,11 +1,12 @@
 import type { InstagramRun } from "../sync/instagram-control.ts";
 import type { NormalizedPost } from "../sync/instagram.ts";
 
-// Business Discovery + media verified on 2026-10-12. Expand only after a successful audit.
+// Expand only after verifying Business Discovery and media access.
 export const INSTAGRAM_GRAPH_USERNAMES = new Set([
   "lol_lehends", "chovy_jihun", "lol_ruler98", "lol_delight", "gumayusi",
   "woojechoii", "lazyfeel1903", "clozer_2003", "lol_willer", "dong_gyu_pollu",
   "gh5st", "choi_doran", "keria_minseok", "t1_oner", "lol_peyz",
+  "kimhyeokgyu__", "noah7lol",
   "bnk_fearx", "dpluskia.lol", "gengesports", "soopers_lol", "drxglobal",
   "ktrolstagram", "t1lol", "brionesports", "hle.official", "ns_redforce",
 ]);

@@ -1,12 +1,16 @@
 import { Image } from 'expo-image';
-import { usePathname, useRouter, type Href } from 'expo-router';
+import { useFocusEffect, usePathname, useRouter, type Href } from 'expo-router';
 import Bell from 'lucide-react-native/icons/bell';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
-import { cloneElement, type PropsWithChildren, type ReactNode, useEffect, useRef, useState } from 'react';
+import Mail from 'lucide-react-native/icons/mail';
+import Moon from 'lucide-react-native/icons/moon';
+import Sun from 'lucide-react-native/icons/sun';
+import { cloneElement, type PropsWithChildren, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Animated,
+  AppState,
   Easing,
   FlatList,
   type FlatListProps,
@@ -29,6 +33,7 @@ import { MinionBrandLogo } from '@/components/minion-brand-logo';
 import { NotificationPanel } from '@/components/notifications/notification-panel';
 import { RankAvatar } from '@/components/rank-avatar';
 import { getMinionTeam, type MinionTeam } from '@/constants/teams';
+import { useCachedQuery } from '@/hooks/use-cached-query';
 import { useMinionTheme } from '@/hooks/use-minion-theme';
 import { usePullRefreshIndicator } from '@/hooks/use-pull-refresh-indicator';
 import { resolveApiAssetUrl } from '@/lib/api-client';
@@ -37,6 +42,7 @@ import { shellBackRoute, shellItemActive, shellLocalItems } from '@/lib/shell-na
 import { fanAccentText } from '@/lib/fan-colors';
 import { useAuth } from '@/providers/auth-provider';
 import { useInAppNotifications } from '@/providers/in-app-notifications-provider';
+import { DIRECT_MESSAGES_API_PATH, DIRECT_MESSAGE_POLL_MS } from '../../packages/contracts/src/direct-messages';
 
 const HEADER_HEIGHT = 56;
 const LOCAL_NAV_HEIGHT = 44;
@@ -54,7 +60,7 @@ type MinionScreenProps<T> = PropsWithChildren<{
   stickyHeaderHeight?: number;
   stickyHeaderReserveSpace?: boolean;
   stickyHeaderVisible?: boolean;
-  virtualList?: Pick<FlatListProps<T>, 'accessibilityLabel' | 'data' | 'renderItem' | 'keyExtractor' | 'initialNumToRender' | 'maxToRenderPerBatch'> & { rowGap: number };
+  virtualList?: Pick<FlatListProps<T>, 'accessibilityLabel' | 'data' | 'renderItem' | 'keyExtractor' | 'initialNumToRender' | 'maxToRenderPerBatch' | 'onViewableItemsChanged' | 'viewabilityConfig'> & { rowGap: number };
 }>;
 
 export function MinionScreen<T>({
@@ -73,7 +79,7 @@ export function MinionScreen<T>({
   const pathname = usePathname();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { colorScheme, fonts, theme } = useMinionTheme();
+  const { colorScheme, fonts, isThemeChanging, theme, toggleTheme } = useMinionTheme();
   const { loading: authLoading, session, viewer } = useAuth();
   const { unreadCount } = useInAppNotifications();
   const [notificationOpen, setNotificationOpen] = useState(false);
@@ -198,6 +204,16 @@ export function MinionScreen<T>({
               </View>
             ) : null}
           </Pressable>
+          {session ? <MessageHeaderButton key={session.user.id} userId={session.user.id} /> : null}
+          <Pressable
+            accessibilityLabel="색상 모드 전환"
+            accessibilityRole="button"
+            accessibilityState={{ disabled: isThemeChanging }}
+            disabled={isThemeChanging}
+            onPress={toggleTheme}
+            style={styles.iconButton}>
+            {colorScheme === 'dark' ? <Sun color={headerIconColor} size={20} /> : <Moon color={headerIconColor} size={20} />}
+          </Pressable>
           <Pressable disabled={authLoading} onPress={() => session ? pathname !== '/me' && router.push('/me') : router.navigate(`/login?next=${encodeURIComponent(pathname)}` as never)} style={session ? styles.profileButton : styles.loginButton}>
             {session ? <RankAvatar fallback={viewer?.nickname ?? 'MY'} profileImageUrl={viewer?.profileImage?.url} tier={viewer?.tier} /> : <Text style={[styles.loginText, { ...fonts.bold }]}>로그인</Text>}
           </Pressable>
@@ -273,12 +289,14 @@ export function MinionScreen<T>({
         </>}
         maxToRenderPerBatch={virtualList.maxToRenderPerBatch}
         onScroll={handleScroll}
+        onViewableItemsChanged={virtualList.onViewableItemsChanged}
         onContentSizeChange={notifyAdViewportChanged}
         ref={listRef}
         removeClippedSubviews={false}
         renderItem={(info) => <View style={styles.virtualRow}>{virtualList.renderItem?.(info)}</View>}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
+        viewabilityConfig={virtualList.viewabilityConfig}
         windowSize={3}
       /> : <ScrollView
         removeClippedSubviews={false}
@@ -301,6 +319,38 @@ export function MinionScreen<T>({
       </View> : null}
       <NotificationPanel onClose={() => setNotificationOpen(false)} open={notificationOpen} />
     </View>
+  );
+}
+
+function MessageHeaderButton({ userId }: { userId: string }) {
+  const router = useRouter();
+  const { fonts, theme } = useMinionTheme();
+  const { data, error, revalidate } = useCachedQuery<{ count: number }>(`${DIRECT_MESSAGES_API_PATH}?unread=1`, {
+    cache: false,
+    cacheScope: userId,
+    cancelOnUnused: true,
+    refreshOnFocus: true,
+  });
+  useFocusEffect(useCallback(() => {
+    const timer = setInterval(() => {
+      if (AppState.currentState === 'active') revalidate();
+    }, DIRECT_MESSAGE_POLL_MS);
+    return () => clearInterval(timer);
+  }, [revalidate]));
+  const count = error ? 0 : data?.count ?? 0;
+  return (
+    <Pressable
+      accessibilityLabel={`쪽지함${count > 0 ? `, 읽지 않은 쪽지 ${count}개` : ''}`}
+      accessibilityRole="button"
+      onPress={() => router.push('/me/messages')}
+      style={styles.iconButton}>
+      <Mail color={theme.muted} size={20} />
+      {count > 0 ? (
+        <View aria-hidden pointerEvents="none" style={[styles.notificationBadge, { backgroundColor: theme.accent, right: 2, top: 2 }]}>
+          <Text style={{ color: '#ffffff', ...fonts.medium, fontSize: 12, lineHeight: 16 }}>{count > 9 ? '9+' : count}</Text>
+        </View>
+      ) : null}
+    </Pressable>
   );
 }
 

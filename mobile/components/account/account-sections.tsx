@@ -16,6 +16,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 
 
 import type { MobileMeDto, MobileNotificationPreferences, MobileTeamNotificationSettings } from '../../../packages/contracts/src/mobile-v1';
 import { RankAvatar } from '@/components/rank-avatar';
+import { minionType } from '@/constants/minion-design';
 import { useMinionTheme } from '@/hooks/use-minion-theme';
 import { resolveApiAssetUrl } from '@/lib/api-client';
 
@@ -87,7 +88,7 @@ export function NotificationSection({ initialPreferences, initialTeams, onSave }
             {notificationOptions.map((option, index) => <View key={option.key} style={index ? { borderTopColor: theme.border, borderTopWidth: 1 } : null}><NotificationRow checked={team[option.key]} icon={option.icon} onPress={() => updateTeam(team.teamId, option.key)} title={option.title} /></View>)}
           </View> : null}
         </View>;
-      }) : <View style={[styles.notificationEmpty, { borderColor: theme.border }]}><Text style={{ color: theme.muted, ...fonts.regular, fontSize: 16, lineHeight: 24 }}>팔로우한 팀이 없습니다.</Text></View>}
+      }) : <View style={[styles.notificationEmpty, { borderColor: theme.border }]}><Text style={{ color: theme.muted, ...minionType('body', fonts, 'compact') }}>팔로우한 팀이 없습니다.</Text></View>}
       </View>
     </View>
     <View style={[styles.notificationFooter, { borderTopColor: theme.border }]}>

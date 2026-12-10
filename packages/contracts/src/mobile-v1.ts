@@ -6,6 +6,7 @@
  */
 
 import type { PreviewHeadToHead, PreviewTeamRecord } from "./preview-records.ts";
+import { DIRECT_MESSAGES_API_PATH } from "./direct-messages.ts";
 
 export const MOBILE_API_VERSION = "v1" as const;
 export const MOBILE_API_PREFIX = `/api/mobile/${MOBILE_API_VERSION}` as const;
@@ -1362,6 +1363,9 @@ export const mobileApiRoutes = {
   communityPostDelete: { method: "DELETE", path: `${MOBILE_API_PREFIX}/community/posts/{postId}`, owner: "community service", auth: "optional", cache: "no-store" },
   communityComments: { method: "POST", path: `${MOBILE_API_PREFIX}/community/comments`, owner: "community service", auth: "optional", cache: "no-store" },
   notifications: { method: "GET", path: `${MOBILE_API_PREFIX}/notifications`, owner: "community notification service", auth: "optional", cache: "no-store" },
+  messages: { method: "GET", path: DIRECT_MESSAGES_API_PATH, owner: "direct message service", auth: "required", cache: "no-store" },
+  messageSend: { method: "POST", path: DIRECT_MESSAGES_API_PATH, owner: "direct message service", auth: "required", cache: "no-store" },
+  messageUpdate: { method: "PATCH", path: DIRECT_MESSAGES_API_PATH, owner: "direct message service", auth: "required", cache: "no-store" },
   notificationsUpdate: { method: "PATCH", path: `${MOBILE_API_PREFIX}/notifications`, owner: "community notification service", auth: "optional", cache: "no-store" },
   notificationsDelete: { method: "DELETE", path: `${MOBILE_API_PREFIX}/notifications`, owner: "community notification service", auth: "optional", cache: "no-store" },
   communityCommentUpdate: { method: "PATCH", path: `${MOBILE_API_PREFIX}/community/comments/{commentId}`, owner: "community service", auth: "optional", cache: "no-store" },

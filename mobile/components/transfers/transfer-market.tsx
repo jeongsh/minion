@@ -12,6 +12,7 @@ import { FilterSelect } from '@/components/filter-select';
 import { KeyboardAwareView } from '@/components/keyboard-aware-view';
 import { MinionScreen } from '@/components/minion-screen';
 import { useScreenQuery } from '@/hooks/use-screen-query';
+import { minionType } from '@/constants/minion-design';
 import { useMinionTheme } from '@/hooks/use-minion-theme';
 import { minionSize } from '@/constants/minion-theme';
 import { resolveApiAssetUrl, type MobileTeamsPageDto } from '@/lib/api-client';
@@ -34,8 +35,8 @@ export function TransferMarketScreen({ season }: { season?: string }) {
   const { fonts, theme } = useMinionTheme();
   const { width } = useWindowDimensions();
   return <KeyboardAwareView style={{ flex: 1 }}><MinionScreen refreshControl={query.refreshControl} contentStyle={styles.content}>
-    <Text accessibilityRole="header" style={[styles.title, { color: theme.ink, ...fonts.display, fontSize: width >= 640 ? 28 : 20, lineHeight: width >= 640 ? 42 : 28 }]}>이적시장</Text>
-    {query.loading && !query.data ? <TransferLoading /> : query.error && !query.data ? <ErrorState onRetry={query.refresh} /> : query.data?.market ? <TransferMarketView data={query.data} followedTeamIds={followed.data?.followedTeamIds ?? []} /> : <Text style={[styles.empty, { backgroundColor: theme.card, color: theme.muted, ...fonts.regular }]}>이적시장 소식을 준비하고 있습니다.</Text>}
+    <Text accessibilityRole="header" style={[styles.title, { color: theme.ink }, width >= 640 ? minionType('page', fonts) : { ...fonts.display, fontSize: 20, lineHeight: 28 }]}>이적시장</Text>
+    {query.loading && !query.data ? <TransferLoading /> : query.error && !query.data ? <ErrorState onRetry={query.refresh} /> : query.data?.market ? <TransferMarketView data={query.data} followedTeamIds={followed.data?.followedTeamIds ?? []} /> : <Text style={[styles.empty, { backgroundColor: theme.card, color: theme.muted, ...minionType('body', fonts, 'compact') }]}>이적시장 소식을 준비하고 있습니다.</Text>}
   </MinionScreen></KeyboardAwareView>;
 }
 
@@ -113,7 +114,7 @@ function TransferMarketView({ data, followedTeamIds }: { data: MobileTransfersDt
             <View style={[styles.flex, { alignItems: 'flex-end' }]}>
               {slot.next.length ? slot.next.map(({ person, tag }) => <View key={person.name} style={[styles.teamName, styles.rosterPlayer]}>
                 {tag && !tag.hidden && <View style={{ flexShrink: 0 }}>
-                  {isUnconfirmedTransfer(tag.event) ? reportBadge(tag.event) : <Text style={{ color: theme.accent, ...fonts.regular, fontSize: 13, lineHeight: 20 }}>{tag.label}</Text>}
+                  {isUnconfirmedTransfer(tag.event) ? reportBadge(tag.event) : <Text style={{ color: theme.accent, ...minionType('meta', fonts) }}>{tag.label}</Text>}
                 </View>}
                 <View style={{ maxWidth: '100%' }}>{playerName(person.name)}</View>
               </View>) : <Text accessibilityLabel="미발표" style={{ color: theme.muted, ...fonts.medium, fontSize: 16 }}>—</Text>}
@@ -122,8 +123,8 @@ function TransferMarketView({ data, followedTeamIds }: { data: MobileTransfersDt
         })}
       </View><View style={{ gap: 1 }}>{movementSummary('합류', arrivals, true, roster.team)}{movementSummary('이탈', departures, false, roster.team)}</View></View>;
     })}</View> : <View>
-      {visibleEvents.length ? visibleEvents.map((event) => <View key={event.id} accessibilityLabel={`${event.player} ${TRANSFER_KIND_LABELS[event.kind]} ${event.from || '이전 팀 미정'}에서 ${destination(event)}${event.date ? `, ${event.date}` : ''}`} style={[styles.eventRow, width < 768 && { minHeight: 40, paddingVertical: 8 }, { borderBottomColor: theme.divider }]}><View style={{ maxWidth: 100 }}>{playerName(event.player, false, event)}</View>{isUnconfirmedTransfer(event) ? reportBadge(event) : null}<Text style={[styles.badge, { backgroundColor: theme.card, color: theme.ink, ...fonts.medium }]}>{TRANSFER_KIND_LABELS[event.kind]}</Text><View style={[styles.teamName, styles.flex]}>{teamName(event.from || '미정', true, width - 32 < 480)}{event.kind !== 'renew' ? <>{arrow()}{teamName(destination(event), true, width - 32 < 480)}</> : null}</View><Text style={{ color: theme.muted, ...fonts.regular, fontSize: 13 }}>{event.contractUntil?.replaceAll('-', '.')}</Text></View>) : <Text style={[styles.empty, { backgroundColor: theme.card, color: theme.muted, ...fonts.regular }]}>{tab === 'fa' ? '확인된 FA 선수가 없습니다.' : '조건에 맞는 변동 소식이 없습니다.'}</Text>}
-      {tab === 'fa' ? <View style={{ marginTop: 32 }}><Text style={{ color: theme.ink, ...fonts.display, fontSize: 20, marginBottom: 12 }}>계약 종료 예정</Text><Text style={{ color: theme.muted, ...fonts.regular, fontSize: 16, lineHeight: 24, marginBottom: 16 }}>실제 계약 종료가 발표되기 전까지는 FA로 분류하지 않습니다.</Text><View style={{ gap: 8 }}>{market.snapshot.faCandidates.filter((person) => (teamFilter === 'all' || person.team === teamFilter) && (role === 'all' || role === person.role) && (!keyword || normalizeTransferName(person.player).includes(keyword)) && !latest.some((event) => normalizeTransferName(event.player) === normalizeTransferName(person.player))).map((person) => <View key={`${person.team}:${person.player}`} style={[styles.candidate, { backgroundColor: theme.card }]}><RoleIcon role={person.role} />{playerName(person.player)}<View style={{ marginLeft: 'auto' }}>{teamName(person.team, true)}</View></View>)}</View></View> : null}
+      {visibleEvents.length ? visibleEvents.map((event) => <View key={event.id} accessibilityLabel={`${event.player} ${TRANSFER_KIND_LABELS[event.kind]} ${event.from || '이전 팀 미정'}에서 ${destination(event)}${event.date ? `, ${event.date}` : ''}`} style={[styles.eventRow, width < 768 && { minHeight: 40, paddingVertical: 8 }, { borderBottomColor: theme.divider }]}><View style={{ maxWidth: 100 }}>{playerName(event.player, false, event)}</View>{isUnconfirmedTransfer(event) ? reportBadge(event) : null}<Text style={[styles.badge, { backgroundColor: theme.card, color: theme.ink, ...fonts.medium }]}>{TRANSFER_KIND_LABELS[event.kind]}</Text><View style={[styles.teamName, styles.flex]}>{teamName(event.from || '미정', true, width - 32 < 480)}{event.kind !== 'renew' ? <>{arrow()}{teamName(destination(event), true, width - 32 < 480)}</> : null}</View><Text style={{ color: theme.muted, ...fonts.regular, fontSize: 13 }}>{event.contractUntil?.replaceAll('-', '.')}</Text></View>) : <Text style={[styles.empty, { backgroundColor: theme.card, color: theme.muted, ...minionType('body', fonts, 'compact') }]}>{tab === 'fa' ? '확인된 FA 선수가 없습니다.' : '조건에 맞는 변동 소식이 없습니다.'}</Text>}
+      {tab === 'fa' ? <View style={{ marginTop: 32 }}><Text style={{ color: theme.ink, ...fonts.display, fontSize: 20, marginBottom: 12 }}>계약 종료 예정</Text><Text style={{ color: theme.muted, ...minionType('body', fonts, 'compact'), marginBottom: 16 }}>실제 계약 종료가 발표되기 전까지는 FA로 분류하지 않습니다.</Text><View style={{ gap: 8 }}>{market.snapshot.faCandidates.filter((person) => (teamFilter === 'all' || person.team === teamFilter) && (role === 'all' || role === person.role) && (!keyword || normalizeTransferName(person.player).includes(keyword)) && !latest.some((event) => normalizeTransferName(event.player) === normalizeTransferName(person.player))).map((person) => <View key={`${person.team}:${person.player}`} style={[styles.candidate, { backgroundColor: theme.card }]}><RoleIcon role={person.role} />{playerName(person.player)}<View style={{ marginLeft: 'auto' }}>{teamName(person.team, true)}</View></View>)}</View></View> : null}
     </View>}
     {tab !== 'rosters' ? <Text style={{ marginTop: 20, color: theme.muted, ...fonts.regular, fontSize: 13, lineHeight: 20 }}>확인 {new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(market.checked_at))}</Text> : null}
     <ContentBanner placement="transfer-market-2" enabled={hasAdContent} />
@@ -139,8 +140,8 @@ function TransferLoading() {
 const styles = StyleSheet.create({
   content: { gap: 0, paddingTop: 4, paddingBottom: 64 }, title: { marginBottom: 12 },
   mb16: { marginBottom: 16 }, flex: { flex: 1, minWidth: 0 }, teamName: { flexDirection: 'row', alignItems: 'center', gap: 6, minWidth: 0 },
-  recent: { flexDirection: 'row', alignItems: 'center', flexWrap: 'nowrap', flexShrink: 0, gap: 12, minHeight: 44, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8 },
   rosterPlayer: { maxWidth: '100%', flexWrap: 'wrap', justifyContent: 'flex-end' },
+  recent: { flexDirection: 'row', alignItems: 'center', flexWrap: 'nowrap', flexShrink: 0, gap: 12, minHeight: 44, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8 },
   badge: { borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2, fontSize: 13, lineHeight: 20 },
   controls: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 16, zIndex: 30 },
   tabs: { height: minionSize.control, flexDirection: 'row', alignSelf: 'flex-start', borderRadius: 8, padding: 3, gap: 2 }, tab: { height: minionSize.control - 6, justifyContent: 'center', paddingHorizontal: 14, borderWidth: 1, borderColor: 'transparent', borderRadius: 8 },
@@ -149,6 +150,6 @@ const styles = StyleSheet.create({
   slot: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 56, paddingHorizontal: 12, paddingVertical: 6 },
   moveRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 56, paddingHorizontal: 12, paddingVertical: 6 },
   eventRow: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 12, borderBottomWidth: 1 },
-  empty: { borderRadius: 12, paddingHorizontal: 20, paddingVertical: 40, textAlign: 'center', fontSize: 16, lineHeight: 24 },
+  empty: { borderRadius: 12, paddingHorizontal: 20, paddingVertical: 40, textAlign: 'center' },
   candidate: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 12, padding: 12 },
 });

@@ -4,6 +4,7 @@ import { Platform, Pressable, Share, StyleSheet, Text, useWindowDimensions, View
 import { StatRadar } from '@/components/charts/stat-radar';
 import { PowerRankingChart } from '@/components/charts/power-ranking-chart';
 import { TeamLogo } from '@/components/data/team-logo';
+import { minionType } from '@/constants/minion-design';
 import { useMinionTheme } from '@/hooks/use-minion-theme';
 import { mobileApiOrigin, type MobileMatchDetailDto, type MobileTeamSummary } from '@/lib/api-client';
 import { previewTeamColor } from '../../../packages/contracts/src/preview-colors';
@@ -96,9 +97,9 @@ export function MatchPreviewTab({ data }: { data: MobileMatchDetailDto }) {
       <View style={{ gap: 12 }}>
         <Card><View style={{ gap: 16 }}>
           {width < 640 ? <><View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12 }}><HeroTeam team={teams[0]} league={charts?.teams[0]?.league} rank={briefing?.teams[0]?.rank} /><HeroTeam team={teams[1]} league={charts?.teams[1]?.league} rank={briefing?.teams[1]?.rank} right /></View>{ai.winProbabilityA == null ? <Copy size={24} strong style={{ textAlign: 'center' }}>VS</Copy> : <Gauge names={names} colors={colors} probability={ai.winProbabilityA} />}</> : <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 32 }}><View style={{ flex: 1, alignItems: 'flex-end' }}><HeroTeam team={teams[0]} league={charts?.teams[0]?.league} rank={briefing?.teams[0]?.rank} /></View><View style={{ flex: 1, maxWidth: 220 }}>{ai.winProbabilityA == null ? <Copy size={24} strong style={{ textAlign: 'center' }}>VS</Copy> : <Gauge names={names} colors={colors} probability={ai.winProbabilityA} />}</View><View style={{ flex: 1 }}><HeroTeam team={teams[1]} league={charts?.teams[1]?.league} rank={briefing?.teams[1]?.rank} right /></View></View>}
-          {charts?.oneLiner ? <Text style={{ color: theme.ink, ...(charts.oneLinerStrong ? fonts.medium : fonts.regular), fontSize: width < 640 ? 14 : 16, lineHeight: width < 640 ? 24 : 28, textAlign: width < 640 ? undefined : 'center', backgroundColor: theme.card, borderRadius: 8, paddingHorizontal: 16, paddingVertical: 12 }}>{charts.oneLiner}</Text> : null}
+          {charts?.oneLiner ? <Text style={{ color: theme.ink, ...minionType('reading-body', fonts, 'compact'), ...(charts.oneLinerStrong ? fonts.medium : null), textAlign: width < 640 ? undefined : 'center', backgroundColor: theme.card, borderRadius: 8, paddingHorizontal: 16, paddingVertical: 12 }}>{charts.oneLiner}</Text> : null}
         </View></Card>
-        {charts?.watchPoints.length ? <Card contentGap={12} title="관전 포인트"><View style={{ gap: 12 }}>{charts.watchPoints.map((point, i) => <View key={i} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}><View style={{ width: 28, height: 28, alignItems: 'center', justifyContent: 'center', borderRadius: 14, backgroundColor: theme.card }}><Copy size={14} tabular>{i + 1}</Copy></View><Text style={{ flex: 1, paddingTop: 2, color: theme.text, ...fonts.regular, fontSize: width < 640 ? 14 : 16, lineHeight: 24 }}>{point}</Text></View>)}</View></Card> : null}
+        {charts?.watchPoints.length ? <Card contentGap={12} title="관전 포인트"><View style={{ gap: 12 }}>{charts.watchPoints.map((point, i) => <View key={i} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}><View style={{ width: 28, height: 28, alignItems: 'center', justifyContent: 'center', borderRadius: 14, backgroundColor: theme.card }}><Copy size={14} tabular>{i + 1}</Copy></View><Text style={{ flex: 1, paddingTop: 2, color: theme.text, ...minionType('reading-body', fonts, 'compact') }}>{point}</Text></View>)}</View></Card> : null}
         {/* 결론(승리 확률, 관전 포인트) 다음에 전적, 팀 단위 지표, 선수와 밴픽, 배경 순으로 내려간다. */}
         <MatchRecordCards names={names} colors={colors} records={charts?.records} meetings={meetings} />
         {briefing ? <View style={pair}>

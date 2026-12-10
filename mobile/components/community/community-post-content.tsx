@@ -2,30 +2,33 @@ import { Image } from 'expo-image';
 import Check from 'lucide-react-native/icons/check';
 import ExternalLink from 'lucide-react-native/icons/external-link';
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View, type TextStyle } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 
+import { minionType } from '@/constants/minion-design';
 import { useMinionTheme } from '@/hooks/use-minion-theme';
 import type { MobileCommunityPollDto, TiptapDocument, TiptapNode } from '@/lib/api-client';
 import { fetchMobileApi, mobileApiOrigin, mutateMobileApi, resolveApiAssetUrl } from '@/lib/api-client';
 
 export function CommunityPostContent({ document }: { document: TiptapDocument }) {
-  return <View style={styles.document}>{document.content?.map((node, index) => <BlockNode key={`${node.type}:${index}`} node={node} />)}</View>;
+  const { fonts } = useMinionTheme();
+  const bodyStyle = minionType('reading-body', fonts, 'compact');
+  return <View style={styles.document}>{document.content?.map((node, index) => <BlockNode key={`${node.type}:${index}`} node={node} bodyStyle={bodyStyle} />)}</View>;
 }
 
-function BlockNode({ node, depth = 0 }: { node: TiptapNode; depth?: number }) {
+function BlockNode({ node, bodyStyle, depth = 0 }: { node: TiptapNode; bodyStyle: TextStyle; depth?: number }) {
   const { colorScheme, fonts, theme } = useMinionTheme();
   const foreground = colorScheme === 'dark' ? '#f8f8f8' : '#111827';
-  if (node.type === 'paragraph') return <Text style={[styles.paragraph, { color: foreground, ...fonts.regular }]}>{inlineContent(node, theme.accent)}</Text>;
+  if (node.type === 'paragraph') return <Text style={[styles.paragraph, bodyStyle, { color: foreground }]}>{inlineContent(node, theme.accent)}</Text>;
   if (node.type === 'heading') {
     const level = Number(node.attrs?.level ?? 2);
     return <Text style={[styles.heading, level === 1 ? styles.headingOne : level === 2 ? styles.headingTwo : styles.headingThree, { color: foreground, ...fonts.bold }]}>{inlineContent(node, theme.accent)}</Text>;
   }
-  if (node.type === 'blockquote') return <View style={[styles.blockquote, { borderLeftColor: theme.border }]}>{node.content?.map((child, index) => <BlockNode depth={depth + 1} key={index} node={child} />)}</View>;
+  if (node.type === 'blockquote') return <View style={[styles.blockquote, { borderLeftColor: theme.border }]}>{node.content?.map((child, index) => <BlockNode bodyStyle={bodyStyle} depth={depth + 1} key={index} node={child} />)}</View>;
   if (node.type === 'bulletList' || node.type === 'orderedList') {
-    return <View style={styles.list}>{node.content?.map((child, index) => <View key={index} style={styles.listRow}><Text style={[styles.bullet, { color: foreground, ...fonts.regular }]}>{node.type === 'orderedList' ? `${index + 1}.` : '•'}</Text><View style={styles.listContent}><BlockNode depth={depth + 1} node={child} /></View></View>)}</View>;
+    return <View style={styles.list}>{node.content?.map((child, index) => <View key={index} style={styles.listRow}><Text style={[styles.bullet, bodyStyle, { color: foreground }]}>{node.type === 'orderedList' ? `${index + 1}.` : '•'}</Text><View style={styles.listContent}><BlockNode bodyStyle={bodyStyle} depth={depth + 1} node={child} /></View></View>)}</View>;
   }
-  if (node.type === 'listItem') return <View>{node.content?.map((child, index) => <BlockNode depth={depth + 1} key={index} node={child} />)}</View>;
+  if (node.type === 'listItem') return <View>{node.content?.map((child, index) => <BlockNode bodyStyle={bodyStyle} depth={depth + 1} key={index} node={child} />)}</View>;
   if (node.type === 'codeBlock') return <View style={[styles.codeBlock, { backgroundColor: theme.surfaceMuted }]}><Text selectable style={{ color: foreground, fontFamily: 'monospace', fontSize: 13, lineHeight: 20 }}>{plainText(node)}</Text></View>;
   if (node.type === 'horizontalRule') return <View style={[styles.rule, { backgroundColor: theme.divider }]} />;
   if (node.type === 'image' || node.type === 'imageResize') {
@@ -51,7 +54,7 @@ function BlockNode({ node, depth = 0 }: { node: TiptapNode; depth?: number }) {
     return <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(href)} style={[styles.embed, { backgroundColor: theme.surfaceMuted }]}><View style={styles.embedShade} /><ExternalLink color="#fff" size={24} /><Text numberOfLines={2} style={{ color: '#fff', ...fonts.medium, fontSize: 14 }}>{String(node.attrs?.title ?? '외부 콘텐츠 열기')}</Text></Pressable>;
   }
   if (node.type === 'poll') return <PollNode node={node} />;
-  return node.content?.length ? <View>{node.content.map((child, index) => <BlockNode depth={depth + 1} key={index} node={child} />)}</View> : null;
+  return node.content?.length ? <View>{node.content.map((child, index) => <BlockNode bodyStyle={bodyStyle} depth={depth + 1} key={index} node={child} />)}</View> : null;
 }
 
 function PostImage({ node, src }: { node: TiptapNode; src: string }) {
@@ -392,7 +395,7 @@ function PollNode({ node }: { node: TiptapNode }) {
 
 const styles = StyleSheet.create({
   document: { gap: 0, marginTop: 7.2 },
-  paragraph: { fontSize: 14, lineHeight: 24.5, marginBottom: 7.2, minHeight: 16.8 },
+  paragraph: { marginBottom: 7.2, minHeight: 16.8 },
   heading: { marginBottom: 4.8, marginTop: 9.6 },
   headingOne: { fontSize: 22.4, lineHeight: 27 },
   headingTwo: { fontSize: 18.9, lineHeight: 24 },
@@ -400,7 +403,7 @@ const styles = StyleSheet.create({
   blockquote: { borderLeftWidth: 3, gap: 0, marginVertical: 8, paddingLeft: 13.6 },
   list: { gap: 2.1, marginVertical: 6.4, paddingLeft: 10 },
   listRow: { alignItems: 'flex-start', flexDirection: 'row', gap: 8 },
-  bullet: { fontSize: 14, lineHeight: 24.5, minWidth: 14, textAlign: 'right' },
+  bullet: { minWidth: 14, textAlign: 'right' },
   listContent: { flex: 1 },
   codeBlock: { borderRadius: 8, marginVertical: 8, paddingHorizontal: 16, paddingVertical: 12 },
   rule: { height: 1, marginVertical: 16 },

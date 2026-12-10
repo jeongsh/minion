@@ -130,7 +130,7 @@ export function MatchPreview({
               <HeroTeam team={teamB} league={leagues[1]} rank={ranks[1]} align="right" />
             </div>
             {oneLiner ? (
-              <p className={`mt-4 whitespace-pre-line rounded-lg bg-[var(--ui-card-bg)] px-4 py-3 text-sm leading-6 text-[var(--ui-ink)] sm:text-center sm:text-base sm:leading-7 ${aiPreview.oneLiner ? "font-medium" : "font-normal"}`}>{oneLiner}</p>
+              <p className={`mt-4 whitespace-pre-line rounded-lg bg-[var(--ui-card-bg)] px-4 py-3 type-reading-body text-[var(--ui-ink)] sm:text-center ${aiPreview.oneLiner ? "font-medium" : "font-normal"}`}>{oneLiner}</p>
             ) : null}
           </div>
 
@@ -142,7 +142,7 @@ export function MatchPreview({
                   {watchPoints.map((point, index) => (
                     <li key={index} data-pop className="grid grid-cols-[28px_minmax(0,1fr)] items-start gap-3" style={{ "--i": index } as CSSProperties}>
                       <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--ui-card-bg)] text-sm font-medium tabular-nums text-[var(--ui-ink)]">{index + 1}</span>
-                      <span className="pt-0.5 text-sm leading-6 text-[var(--ui-text)] sm:text-base">{point}</span>
+                      <span className="pt-0.5 type-reading-body text-[var(--ui-text)]">{point}</span>
                     </li>
                   ))}
                 </ol>

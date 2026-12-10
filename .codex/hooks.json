@@ -1,0 +1,41 @@
+{
+  "description": "MINION 작업 종료 시 변경분을 검토하고 확인된 실패를 재검증합니다.",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const cp=require('node:child_process'); const p=require('node:path'); const root=cp.execFileSync('git',['rev-parse','--show-toplevel'],{encoding:'utf8'}).trim(); import(require('node:url').pathToFileURL(p.join(root,'.codex','minion-quality.mjs')).href)\"",
+            "timeout": 30,
+            "statusMessage": "MINION 작업 시작 상태 기록"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const cp=require('node:child_process'); const p=require('node:path'); const root=cp.execFileSync('git',['rev-parse','--show-toplevel'],{encoding:'utf8'}).trim(); import(require('node:url').pathToFileURL(p.join(root,'.codex','minion-quality.mjs')).href)\"",
+            "timeout": 60,
+            "statusMessage": "MINION 작업 변경 검증"
+          }
+        ]
+      }
+    ],
+    "Interrupt": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const cp=require('node:child_process'); const p=require('node:path'); const root=cp.execFileSync('git',['rev-parse','--show-toplevel'],{encoding:'utf8'}).trim(); import(require('node:url').pathToFileURL(p.join(root,'.codex','minion-quality.mjs')).href)\"",
+            "timeout": 3,
+            "statusMessage": "MINION 검증 상태 정리"
+          }
+        ]
+      }
+    ]
+  }
+}

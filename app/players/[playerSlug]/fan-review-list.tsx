@@ -26,7 +26,7 @@ function FanReviewComment({ rating, meta, href }: FanReviewItem) {
             {formatFanRating(rating.rating)}
           </span>
         </div>
-        <p className="mt-2 whitespace-pre-wrap break-words text-base leading-7 text-[var(--ui-text)] [overflow-wrap:anywhere] sm:mt-1.5">{rating.review}</p>
+        <p className="mt-2 whitespace-pre-wrap break-words type-reading-body text-[var(--ui-text)] [overflow-wrap:anywhere] sm:mt-1.5">{rating.review}</p>
         {href ? (
           <Link href={href} className="mt-2 flex w-fit flex-wrap gap-x-2 text-[13px] font-medium text-[var(--ui-muted)] transition-colors hover:text-[var(--ui-ink)]">
             {meta.map((part, index) => <span key={index}>{part}</span>)}
