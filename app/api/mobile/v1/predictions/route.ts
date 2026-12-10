@@ -1,5 +1,6 @@
 import type { MobilePredictionMutationDto, MobilePredictionsDto } from "@/packages/contracts/src/mobile-v1";
 import { getAllTeams, getMatchesInRange } from "@/lib/data/lck";
+import { getPredictionWeek } from "@/lib/data/prediction-week";
 import { mobileError, mobileSuccess, toMobileTeam } from "@/lib/mobile/api-response";
 import { getMobileAuth } from "@/lib/mobile/auth";
 import { getPredictionMarketData, predictionMarketForMatch } from "@/lib/predictions";
@@ -27,8 +28,7 @@ async function jsonBody(request: Request) {
   }
 }
 
-export async function GET(request: Request) {
-  const now = Date.now();
+async function getLegacyPredictionMatches(now: number) {
   const DAY_MS = 1000 * 60 * 60 * 24;
   const windowStart = now - DAY_MS * 7;
   const windowEnd = now + DAY_MS * 21;
@@ -37,17 +37,25 @@ export async function GET(request: Request) {
   const rangeStartIso = new Date(Math.floor((windowStart - DAY_MS) / DAY_MS) * DAY_MS).toISOString();
   const rangeEndIso = new Date(Math.ceil((windowEnd + DAY_MS) / DAY_MS) * DAY_MS).toISOString();
 
-  const [matches, teams, auth] = await Promise.all([
-    getMatchesInRange(rangeStartIso, rangeEndIso),
-    getAllTeams(),
-    getMobileAuth(request),
-  ]);
-  const teamMap = new Map(teams.map((team) => [team.id, team]));
-
-  const visibleMatches = matches.filter((match) => {
+  const matches = await getMatchesInRange(rangeStartIso, rangeEndIso);
+  return matches.filter((match) => {
     const matchTime = new Date(match.matchDate).getTime();
     return matchTime >= windowStart && matchTime <= windowEnd && match.teamAId && match.teamBId;
   });
+}
+
+export async function GET(request: Request) {
+  const now = Date.now();
+  const week = new URL(request.url).searchParams.get("week");
+  const [weekData, teams, auth] = await Promise.all([
+    week === null
+      ? getLegacyPredictionMatches(now).then((matches) => ({ matches, navigation: undefined }))
+      : getPredictionWeek(now, week),
+    getAllTeams(),
+    getMobileAuth(request),
+  ]);
+  const { matches: visibleMatches, navigation } = weekData;
+  const teamMap = new Map(teams.map((team) => [team.id, team]));
   const market = await getPredictionMarketData(
     auth?.user.id,
     undefined,
@@ -78,6 +86,7 @@ export async function GET(request: Request) {
         };
       }),
     now,
+    ...(navigation && { navigation }),
   };
 
   return mobileSuccess(data, { headers: { "Cache-Control": auth ? "private, no-store" : "public, max-age=0, s-maxage=30, stale-while-revalidate=60" } });

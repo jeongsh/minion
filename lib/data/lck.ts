@@ -1278,6 +1278,22 @@ async function getMatchesInRangeBase(startIso: string, endIso: string) {
   }, []);
 }
 
+const getAdjacentPredictionMatchDateShared = unstable_cache(async (boundary: string, direction: "before" | "after") => {
+  return fromSupabase(async () => {
+    const query = createSupabaseServerClient().from("matches").select("match_date")
+      .not("team_a_id", "is", null)
+      .not("team_b_id", "is", null);
+    const ascending = direction === "after";
+    const { data, error } = await (ascending ? query.gte("match_date", boundary) : query.lt("match_date", boundary))
+      .order("match_date", { ascending })
+      .limit(1);
+    if (error) throw error;
+    return data[0]?.match_date ?? null;
+  }, null);
+}, ["lck-adjacent-prediction-match-date"], { revalidate: 30 });
+
+export const getAdjacentPredictionMatchDate = cache(getAdjacentPredictionMatchDateShared);
+
 // 팬 홈/서브페이지는 한 팀의 경기만 보여준다. 전체 매치를 받아 메모리에서 거르지 않고
 // 해당 팀이 참가한 경기만 조회한다.
 async function getMatchesByTeamIdBase(teamId: string) {

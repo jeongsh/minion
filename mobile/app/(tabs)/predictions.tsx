@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useIsFocused } from '@react-navigation/native';
 import { StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -23,8 +23,8 @@ export default function PredictionsScreen() {
   const isFocused = useIsFocused();
   const { loading: authLoading, refreshViewer, session, viewer } = useAuth();
   const { fonts, showToast, theme } = useMinionTheme();
-  const { data, error, loading, refresh, refreshControl } = useScreenQuery<MobilePredictionsDto>('/api/mobile/v1/predictions', { cache: 'memory', cacheScope: session?.user.id ?? 'guest', enabled: !authLoading && isFocused });
-  const [selectedWeek, setSelectedWeek] = useState(() => weekStartKey(new Date().toISOString()));
+  const [requestedWeek, setRequestedWeek] = useState('current');
+  const { data, error, loading, refresh, refreshControl } = useScreenQuery<MobilePredictionsDto>(`/api/mobile/v1/predictions?week=${requestedWeek}`, { cache: 'memory', cacheScope: session?.user.id ?? 'guest', enabled: !authLoading && isFocused });
   const [dialog, setDialog] = useState<PredictionBetDialogState | null>(null);
   const [stake, setStake] = useState('100');
   const [mutationError, setMutationError] = useState<string | null>(null);
@@ -32,18 +32,17 @@ export default function PredictionsScreen() {
   const [balanceOverride, setBalanceOverride] = useState<number | null>(null);
   const balance = balanceOverride ?? data?.balance ?? viewer?.lp ?? null;
 
-  const weekKeys = useMemo(() => Array.from(new Set((data?.matches ?? []).map((match) => weekStartKey(match.startsAt)))).sort(), [data]);
+  const weekKeys = useMemo(() => data && !data.navigation
+    ? Array.from(new Set(data.matches.map((match) => weekStartKey(match.startsAt)))).sort()
+    : [], [data]);
 
-  // 오늘이 속한 주에 경기가 없으면(웹도 동일하게 겪는 상황) prev/next가 index 0에 같이 묶여
-  // 둘 다 막힐 수 있다. 데이터가 있는 주 중 가장 가까운 주로 한 번 스냅해 막다른 골목을 피한다.
-  useEffect(() => {
-    if (weekKeys.length === 0 || weekKeys.includes(selectedWeek)) return;
-    const closest = weekKeys.find((key) => key >= selectedWeek) ?? weekKeys[weekKeys.length - 1];
-    setSelectedWeek(closest);
-  }, [weekKeys, selectedWeek]);
-
-  const weekIndex = Math.max(0, weekKeys.indexOf(selectedWeek));
-  const weekMatches = (data?.matches ?? []).filter((match) => weekStartKey(match.startsAt) === selectedWeek);
+  const legacyTarget = requestedWeek === 'current' ? weekStartKey(new Date(data?.now ?? Date.now()).toISOString()) : requestedWeek;
+  const selectedWeek = data?.navigation?.current
+    ?? weekKeys.find((week) => week >= legacyTarget) ?? weekKeys.at(-1) ?? legacyTarget;
+  const weekIndex = weekKeys.indexOf(selectedWeek);
+  const previousWeek = data?.navigation ? data.navigation.previous : weekKeys[weekIndex - 1];
+  const nextWeek = data?.navigation ? data.navigation.next : weekKeys[weekIndex + 1];
+  const weekMatches = data?.navigation ? data.matches : (data?.matches ?? []).filter((match) => weekStartKey(match.startsAt) === selectedWeek);
   const groupedMap = new Map<string, typeof weekMatches>();
   for (const match of weekMatches) {
     const key = dateKeyKST(match.startsAt);
@@ -51,11 +50,6 @@ export default function PredictionsScreen() {
   }
   const groupedEntries = Array.from(groupedMap.entries());
   const todayKey = data ? dateKeyKST(new Date(data.now).toISOString()) : '';
-
-  function moveWeek(direction: number) {
-    const next = weekKeys[weekIndex + direction];
-    if (next) setSelectedWeek(next);
-  }
 
   function onChooseTeam(matchId: string, teamId: string) {
     if (authLoading) {
@@ -144,10 +138,10 @@ export default function PredictionsScreen() {
         authenticated={Boolean(session)}
         authLoading={authLoading}
         balance={balance}
-        canGoNext={weekIndex < weekKeys.length - 1}
-        canGoPrev={weekIndex > 0}
-        onNext={() => moveWeek(1)}
-        onPrev={() => moveWeek(-1)}
+        canGoNext={Boolean(nextWeek)}
+        canGoPrev={Boolean(previousWeek)}
+        onNext={() => nextWeek && setRequestedWeek(nextWeek)}
+        onPrev={() => previousWeek && setRequestedWeek(previousWeek)}
         weekKey={selectedWeek}
       />
 

@@ -568,6 +568,8 @@ export type MobilePredictionsDto = {
   now: number;
   balance: number | null;
   matches: MobilePredictionMatch[];
+  /** `?week=current` 또는 `?week=YYYY-MM-DD`로 주차를 요청한 경우에만 제공한다. */
+  navigation?: { current: string; previous: string | null; next: string | null };
 };
 
 export type MobilePredictionMutationDto = {

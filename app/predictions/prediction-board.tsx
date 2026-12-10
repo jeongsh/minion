@@ -21,10 +21,10 @@ import { isBlackPredictionColor, predictionSelectionOpacity } from "@/lib/predic
 import { dateKeyKST, matchHref } from "@/lib/view-data";
 
 const PREDICTION_DAY_SECTION_PREFIX = "prediction-day";
-const KST_OFFSET = 9 * 60 * 60 * 1000;
 
 type PredictionBoardProps = {
   matches: Match[];
+  navigation: { current: string; previous: string | null; next: string | null };
   teams: Team[];
   tournaments: Tournament[];
   bets: PredictionBet[];
@@ -36,12 +36,6 @@ type PredictionBoardProps = {
 };
 
 type BetDialog = { matchId: string; teamId: string; teamName: string; existingBet?: PredictionBet };
-
-function weekStartKey(date: string) {
-  const value = new Date(new Date(date).getTime() + KST_OFFSET);
-  value.setUTCDate(value.getUTCDate() - ((value.getUTCDay() + 6) % 7));
-  return value.toISOString().slice(0, 10);
-}
 
 function dateLabel(date: string) {
   return new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "long", day: "numeric", weekday: "long" }).format(new Date(date));
@@ -64,13 +58,13 @@ function teamColor(team: Team | undefined) {
   return color && /^#[\da-f]{6}$/i.test(color) ? color : "#3b3f46";
 }
 
-export function PredictionBoard({ matches, teams, tournaments, bets: initialBets, markets, currentUserId, balance: initialBalance, now, leaderboard }: PredictionBoardProps) {
+export function PredictionBoard({ matches, navigation, teams, tournaments, bets: initialBets, markets, currentUserId, balance: initialBalance, now, leaderboard }: PredictionBoardProps) {
   const marketState = usePredictionMarket(initialBets, initialBalance, currentUserId);
   const { bets, balance } = marketState;
   const router = useRouter();
   const { showToast } = useToast();
-  const [selectedWeek, setSelectedWeek] = useState(() => weekStartKey(new Date().toISOString()));
-  const [selectedTournament, setSelectedTournament] = useState("all");
+  const [tournamentFilter, setTournamentFilter] = useState({ week: navigation.current, tournament: "all" });
+  const selectedTournament = tournamentFilter.week === navigation.current ? tournamentFilter.tournament : "all";
   const [dialog, setDialog] = useState<BetDialog | null>(null);
   const [stake, setStake] = useState(() => String(Math.min(1000, predictionMaxStake(balance ?? 0))));
   const [error, setError] = useState<string | null>(null);
@@ -78,17 +72,8 @@ export function PredictionBoard({ matches, teams, tournaments, bets: initialBets
 
   const teamMap = useMemo(() => new Map(teams.map((team) => [team.id, team])), [teams]);
   const tournamentMap = useMemo(() => new Map(tournaments.map((item) => [item.id, item])), [tournaments]);
-  const weekKeys = useMemo(() => Array.from(new Set(matches.map((match) => weekStartKey(match.matchDate)))).sort(), [matches]);
-
-  // 오늘이 속한 주에 경기가 없으면 selectedWeek가 weekKeys에 없는 채로 index가 0에 고정돼
-  // 이전/다음 버튼이 둘 다 막힐 수 있다(갈 수 있는 주가 있어도 도달 불가). 렌더링에 쓰는
-  // 값은 selectedWeek를 그대로 노출하는 대신, weekKeys에 없으면 가장 가까운 주로 대체한
-  // effectiveWeek를 파생시켜 막다른 골목을 피한다(state 동기화용 effect 없이 렌더 중 계산).
-  const effectiveWeek = weekKeys.includes(selectedWeek) ? selectedWeek : (weekKeys.find((key) => key >= selectedWeek) ?? weekKeys[weekKeys.length - 1] ?? selectedWeek);
-  const weekIndex = Math.max(0, weekKeys.indexOf(effectiveWeek));
-  const weekMatches = matches.filter((match) => weekStartKey(match.matchDate) === effectiveWeek);
-  const tournamentIds = Array.from(new Set(weekMatches.map((match) => match.tournamentId)));
-  const filteredMatches = weekMatches
+  const tournamentIds = Array.from(new Set(matches.map((match) => match.tournamentId)));
+  const filteredMatches = matches
     .filter((match) => selectedTournament === "all" || match.tournamentId === selectedTournament)
     .sort((a, b) => new Date(a.matchDate).getTime() - new Date(b.matchDate).getTime());
   const groupedEntries = Array.from(
@@ -101,11 +86,12 @@ export function PredictionBoard({ matches, teams, tournaments, bets: initialBets
   const todayKey = dateKeyKST(new Date(now).toISOString());
   const scrollTargetDateKey = groupedEntries.find(([date]) => date >= todayKey)?.[0] ?? groupedEntries[groupedEntries.length - 1]?.[0];
 
-  function moveWeek(direction: number) {
-    const next = weekKeys[weekIndex + direction];
-    if (!next) return;
-    setSelectedWeek(next);
-    setSelectedTournament("all");
+  function moveWeek(week: string | null) {
+    if (week) router.push(`/predictions?week=${week}`, { scroll: false });
+  }
+
+  function selectTournament(tournament: string) {
+    setTournamentFilter({ week: navigation.current, tournament });
   }
 
   function openBetDialog(match: Match, team: Team | undefined) {
@@ -180,14 +166,14 @@ export function PredictionBoard({ matches, teams, tournaments, bets: initialBets
           <section className="rounded-2xl border border-[var(--ui-border)] bg-[var(--ui-surface)] px-4 py-4 dark:bg-[var(--ui-surface-muted)] sm:px-5">
             <div className="flex items-center justify-between gap-3">
               <div className="flex min-w-0 items-center justify-start gap-1 sm:w-auto">
-                <button type="button" onClick={() => moveWeek(-1)} disabled={weekIndex <= 0} className="grid h-9 w-9 place-items-center rounded-lg text-[var(--ui-muted)] transition hover:bg-[var(--ui-surface)] hover:text-[var(--ui-ink)] disabled:opacity-30" aria-label="이전 주"><ChevronLeft size={18} /></button>
-                <p className="min-w-[118px] text-center text-[15px] font-black text-[var(--ui-ink)]">{effectiveWeek.replaceAll("-", ".")}</p>
-                <button type="button" onClick={() => moveWeek(1)} disabled={weekIndex >= weekKeys.length - 1} className="grid h-9 w-9 place-items-center rounded-lg text-[var(--ui-muted)] transition hover:bg-[var(--ui-surface)] hover:text-[var(--ui-ink)] disabled:opacity-30" aria-label="다음 주"><ChevronRight size={18} /></button>
+                <button type="button" onClick={() => moveWeek(navigation.previous)} disabled={!navigation.previous} className="grid h-9 w-9 place-items-center rounded-lg text-[var(--ui-muted)] transition hover:bg-[var(--ui-surface)] hover:text-[var(--ui-ink)] disabled:opacity-30" aria-label="이전 주"><ChevronLeft size={18} /></button>
+                <p className="min-w-[118px] text-center text-[15px] font-black text-[var(--ui-ink)]">{navigation.current.replaceAll("-", ".")}</p>
+                <button type="button" onClick={() => moveWeek(navigation.next)} disabled={!navigation.next} className="grid h-9 w-9 place-items-center rounded-lg text-[var(--ui-muted)] transition hover:bg-[var(--ui-surface)] hover:text-[var(--ui-ink)] disabled:opacity-30" aria-label="다음 주"><ChevronRight size={18} /></button>
               </div>
               <div className="hidden h-6 w-px bg-[var(--ui-border)] sm:block" />
               <div className="hidden w-full min-w-0 gap-2 overflow-x-auto sm:flex sm:flex-1">
-                <FilterButton active={selectedTournament === "all"} onClick={() => setSelectedTournament("all")}>전체</FilterButton>
-                {tournamentIds.map((id) => <FilterButton key={id} active={selectedTournament === id} onClick={() => setSelectedTournament(id)}>{tournamentMap.get(id)?.name ?? "대회"}</FilterButton>)}
+                <FilterButton active={selectedTournament === "all"} onClick={() => selectTournament("all")}>전체</FilterButton>
+                {tournamentIds.map((id) => <FilterButton key={id} active={selectedTournament === id} onClick={() => selectTournament(id)}>{tournamentMap.get(id)?.name ?? "대회"}</FilterButton>)}
               </div>
               <div className="ml-auto flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[var(--ui-surface-muted)] px-2.5 text-[13px] font-black tabular-nums text-[var(--ui-ink)] sm:bg-transparent sm:px-0 sm:text-sm">
                 <Coins size={16} />
