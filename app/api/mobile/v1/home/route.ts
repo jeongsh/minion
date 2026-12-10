@@ -18,7 +18,6 @@ import { matchesTournamentSegment } from "@/lib/tournaments/season-2026";
 import { getHomeNewsFeed } from "@/lib/data/naver-news";
 import { scheduleNewsThumbnailWarmup } from "@/lib/data/news-thumbnail-warmup";
 import { celebrationBoardHref } from "@/lib/calendar/events";
-import { getTodayCelebrations } from "@/lib/calendar/events";
 import { isMatchLive } from "@/lib/match-display";
 import { mobileSuccess, toMobileMatch, toMobileTeam } from "@/lib/mobile/api-response";
 import { buildTeamStandingRows, dateKeyKST } from "@/lib/view-data";
@@ -29,7 +28,7 @@ export const dynamic = "force-dynamic";
 type MobileHomeContent = Omit<MobileHomeDto, "community" | "news">;
 
 async function buildMobileHomeData(): Promise<MobileHomeContent> {
-  const [{ teams, matches, tournaments, calendarEvents }, pomPlayers, stages, bracketStages, insights] = await Promise.all([
+  const [{ teams, matches, tournaments, calendarEvents, celebrationEvents }, pomPlayers, stages, bracketStages, insights] = await Promise.all([
     getMobileHomePublicData(),
     getHomePomPlayers(),
     getStages(),
@@ -90,7 +89,7 @@ async function buildMobileHomeData(): Promise<MobileHomeContent> {
       title: event.title,
       type: event.type,
     })),
-    celebrations: getTodayCelebrations(calendarEvents).map((event) => ({
+    celebrations: celebrationEvents.map((event) => ({
       banner: (() => {
         const fearx = event.type === "championship" && event.teamFanSlug === "fox";
         const palettes = {

@@ -1,12 +1,17 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { fetchPlayerSocialForPage } from "@/lib/sync/leaguepedia-player-social.ts";
 import { createSupabaseAdminActionClient, createSupabaseAdminClient } from "@/lib/auth/admin";
+import { HOME_PUBLIC_DATA_TAG } from "@/lib/data/home-cache";
+import { ROSTER_PLAYERS_TAG } from "@/lib/data/lck";
 import { resizeImageForWeb } from "@/lib/images/resize-for-web";
 
 function revalidatePlayerPaths(playerId: string, slug?: string) {
+  updateTag(ROSTER_PLAYERS_TAG);
+  updateTag(HOME_PUBLIC_DATA_TAG);
+  revalidatePath("/");
   revalidatePath("/admin/players");
   revalidatePath(`/admin/players/${playerId}`);
   revalidatePath("/players");

@@ -1,20 +1,21 @@
 import "server-only";
-import { getAllTeams, getMatchesForScope } from "@/lib/data/lck";
-import { getCalendarEvents } from "@/lib/calendar/events";
+import { getAllTeams, getMatchesForScope, getPlayers } from "@/lib/data/lck";
+import { applyHomeCalendarRoster, getCalendarEvents } from "@/lib/calendar/events";
 import { calendarMonthRange } from "@/lib/calendar/range";
 import { dateKeyKST, formatTimeKST, matchHref } from "@/lib/view-data";
 import { shouldUseWhiteLogoOnDark } from "@/lib/team-logos";
 
-export async function getCalendarPageData(rawMonth?: string | null, teamId?: string) {
+export async function getCalendarPageData(rawMonth?: string | null, teamId?: string, scope?: "home") {
   const range = calendarMonthRange(rawMonth);
-  const [matches, teams, events] = await Promise.all([
+  const [matches, teams, events, roster] = await Promise.all([
     getMatchesForScope({ from: range.from, to: range.to, ...(teamId ? { teamIds: [teamId] } : {}) }),
     getAllTeams(),
     getCalendarEvents({ teamId, includePastOneTime: true, dateRange: range.eventRange }),
+    scope === "home" ? getPlayers() : null,
   ]);
   const byId = new Map(teams.map(team => [team.id, team]));
   return {
-    monthKey: range.monthKey, matches, teams, events,
+    monthKey: range.monthKey, matches, teams, events: roster ? applyHomeCalendarRoster(events, teams, roster) : events,
     homeMatches: matches.map(match => {
       const a = byId.get(match.teamAId), b = byId.get(match.teamBId);
       return {

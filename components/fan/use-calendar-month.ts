@@ -5,7 +5,7 @@ import type { FanScheduleMatch } from "@/components/fan/fan-schedule-calendar";
 import type { HomeCalendarMatch } from "@/components/domain/home-calendar";
 import { useToast } from "@/components/ui/toast";
 
-export function useCalendarMonth(initial: { homeMatches?: HomeCalendarMatch[]; fanMatches?: FanScheduleMatch[]; events: CalendarEvent[] }, teamId?: string) {
+export function useCalendarMonth(initial: { homeMatches?: HomeCalendarMatch[]; fanMatches?: FanScheduleMatch[]; events: CalendarEvent[] }, teamId?: string, scope?: "home") {
   const [data, setData] = useState(initial);
   const [loading, setLoading] = useState(false);
   const { showToast } = useToast();
@@ -17,6 +17,7 @@ export function useCalendarMonth(initial: { homeMatches?: HomeCalendarMatch[]; f
     try {
       const query = new URLSearchParams({ month });
       if (teamId) query.set("team", teamId);
+      if (scope) query.set("scope", scope);
       const result = await fetch(`/api/calendar?${query}`);
       if (!result.ok) throw new Error("일정을 불러오지 못했습니다.");
       const next = await result.json();

@@ -1,10 +1,15 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { createSupabaseAdminActionClient, createSupabaseAdminClient } from "@/lib/auth/admin";
+import { HOME_PUBLIC_DATA_TAG } from "@/lib/data/home-cache";
+import { ROSTER_PLAYERS_TAG } from "@/lib/data/lck";
 import { fetchAuthenticatedLeaguepediaApi } from "@/lib/sync/leaguepedia-api";
 
 function revalidate() {
+  updateTag(ROSTER_PLAYERS_TAG);
+  updateTag(HOME_PUBLIC_DATA_TAG);
+  revalidatePath("/");
   revalidatePath("/admin/players");
   revalidatePath("/players");
 }

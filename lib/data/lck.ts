@@ -2508,7 +2508,8 @@ async function getInstagramStoriesBase(
 const getTeamStandingsShared = unstable_cache(getTeamStandingsBase, ["lck-team-standings"], { revalidate: 30 });
 const getTeamsShared = unstable_cache(getTeamsBase, ["lck-teams"], { revalidate: 30 });
 const getAllTeamsShared = unstable_cache(getAllTeamsBase, ["lck-all-teams"], { tags: ["lck-all-teams"], revalidate: 30 });
-const getPlayersShared = unstable_cache(getPlayersBase, ["lck-roster-players"], { revalidate: 30 });
+export const ROSTER_PLAYERS_TAG = "lck-roster-players";
+const getPlayersShared = unstable_cache(getPlayersBase, [ROSTER_PLAYERS_TAG], { tags: [ROSTER_PLAYERS_TAG], revalidate: 30 });
 const getAllPlayersShared = unstable_cache(getAllPlayersBase, ["lck-all-players"], { revalidate: 30 });
 const getTournamentsShared = unstable_cache(getTournamentsBase, ["lck-tournaments-compact-labels"], { revalidate: 30 });
 const getMatchesShared = unstable_cache(getMatchesBase, ["lck-matches"], { revalidate: 30 });

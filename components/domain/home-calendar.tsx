@@ -151,12 +151,14 @@ export function HomeCalendar({
   matches: initialMatches,
   events: initialEvents,
   teamId,
+  scope,
   heightClassName = "h-[400px] sm:h-[410px]",
   detailMode = "inline",
   onSelectedDateKeyChange,
 }: {
   initialMonthKey: string;
   teamId?: string;
+  scope?: "home";
   matches: HomeCalendarMatch[];
   events: CalendarEvent[];
   /**
@@ -170,7 +172,7 @@ export function HomeCalendar({
   detailMode?: "popover" | "inline" | "external";
   onSelectedDateKeyChange?: (dateKey: string | null) => void;
 }) {
-  const calendar = useCalendarMonth({ homeMatches: initialMatches, events: initialEvents }, teamId);
+  const calendar = useCalendarMonth({ homeMatches: initialMatches, events: initialEvents }, teamId, scope);
   const matches = calendar.data.homeMatches ?? initialMatches;
   const events = calendar.data.events;
   const containerRef = useRef<HTMLElement>(null);

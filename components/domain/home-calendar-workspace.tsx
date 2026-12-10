@@ -24,6 +24,7 @@ export function HomeCalendarWorkspace({
       }`}
     >
       <HomeCalendar
+        scope="home"
         initialMonthKey={initialMonthKey}
         matches={matches}
         events={events}

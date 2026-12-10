@@ -5,9 +5,10 @@ import {
   getHomeHeroSlides,
   getLatestTeamVideos,
   getMatches,
+  getPlayers,
   getTournaments,
 } from "@/lib/data/lck";
-import { getCalendarEvents } from "@/lib/calendar/events";
+import { applyHomeCalendarRoster, getCalendarEvents, getTodayCelebrations } from "@/lib/calendar/events";
 
 /**
  * 홈 화면 상단(팀/경기/순위/대회/영상/슬라이드/달력) 캐시 태그.
@@ -20,14 +21,22 @@ export const HOME_PUBLIC_DATA_TAG = "home-public-data";
 /** 웹과 모바일 홈이 함께 쓰는 DB 중심 데이터. */
 export const getMobileHomePublicData = unstable_cache(
   async () => {
-    const [teams, matches, tournaments, calendarEvents] = await Promise.all([
+    const [teams, matches, tournaments, events, roster] = await Promise.all([
       getAllTeams(),
       getMatches(),
       getTournaments(),
       getCalendarEvents({ includePastOneTime: true, dateRange: calendarMonthRange().eventRange }),
+      getPlayers(),
     ]);
 
-    return { teams, matches, tournaments, calendarEvents };
+    const calendarEvents = applyHomeCalendarRoster(events, teams, roster);
+    return {
+      teams,
+      matches,
+      tournaments,
+      calendarEvents,
+      celebrationEvents: getTodayCelebrations(calendarEvents),
+    };
   },
   ["home-core-public-data"],
   { revalidate: 30, tags: [HOME_PUBLIC_DATA_TAG] },

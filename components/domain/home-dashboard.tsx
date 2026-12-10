@@ -157,6 +157,7 @@ export function HomeDashboard({
             panelClassName="sm:max-w-[400px]"
           >
             <HomeCalendar
+              scope="home"
               initialMonthKey={calendarMonthKey}
               matches={calendarMatches}
               events={calendarEvents}

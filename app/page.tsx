@@ -23,7 +23,6 @@ import { siteBaseUrl } from "@/lib/site";
 import { dateKeyKST, formatTimeKST, matchHref } from "@/lib/view-data";
 import { isMatchLive } from "@/lib/match-display";
 import { getPredictionMarketData } from "@/lib/predictions";
-import { getTodayCelebrations } from "@/lib/calendar/events";
 import { getHomeInsights } from "@/lib/data/home-insights";
 import { getHomeNewsFeed } from "@/lib/data/naver-news";
 import { scheduleNewsThumbnailWarmup } from "@/lib/data/news-thumbnail-warmup";
@@ -95,11 +94,8 @@ export default async function HomePage({
     getStages(),
     getBracketStages(),
   ]);
-  const { teams, matches, tournaments, calendarEvents } = homeData;
+  const { teams, matches, tournaments, calendarEvents, celebrationEvents } = homeData;
   const pomEntries = buildHomePomEntries({ matches, players: pomPlayers, teams, tournaments });
-
-  // 오늘의 기념일. 배너를 누르면 해당 팀 게시판으로 이동한다.
-  const todayCelebrations = getTodayCelebrations(calendarEvents);
 
   const teamsById = new Map(teams.map((team) => [team.id, team]));
   const tournamentOverview = buildHomeTournamentOverview({ teams, matches, tournaments, stages, bracketStages });
@@ -243,7 +239,7 @@ export default async function HomePage({
       calendarTodayKey={todayKey}
       calendarMatches={calendarClientMatches}
       calendarEvents={calendarEvents}
-      celebrationEvents={todayCelebrations}
+      celebrationEvents={celebrationEvents}
       communityPosts={homeCommunityPosts}
       communityTitle="최신글"
       pomEntries={pomEntries}

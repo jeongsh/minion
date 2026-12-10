@@ -7,6 +7,7 @@ import { calendarMonthRange } from "@/lib/calendar/range";
 import { normalizeFanCalendarSourceUrl } from "@/lib/calendar/submissions";
 import { canQuerySupabase, createSupabaseServerClient } from "@/lib/supabase/server";
 import { getAllTeams } from "@/lib/data/lck";
+import type { Player, Team } from "@/lib/types";
 
 export type CalendarEventType = "birthday" | "debut" | "championship" | "custom";
 export type CalendarEventSourceKind = "birthday" | "admin" | "submission";
@@ -308,6 +309,28 @@ export function getTodayCelebrations(events: CalendarEvent[]): CalendarEvent[] {
   return events.filter((event) => {
     const duration = event.isRecurring ? 1 : celebrationDurationDays(event.key.split(":")[1] ?? "");
     return event.dday <= 0 && event.dday > -duration;
+  });
+}
+
+export function applyHomeCalendarRoster(events: CalendarEvent[], teams: Team[], roster: Player[]): CalendarEvent[] {
+  const teamsById = new Map(teams.map((team) => [team.id, team]));
+  const rosterById = new Map(roster.map((player) => [player.id, player]));
+
+  return events.flatMap((event) => {
+    if (!event.playerId) return [event];
+    const teamId = rosterById.get(event.playerId)?.teamId;
+    const team = teamId ? teamsById.get(teamId) : undefined;
+    if (!team) return [];
+
+    return [{
+      ...event,
+      teamId: team.id,
+      teamName: team.name,
+      teamShort: team.shortName,
+      teamColor: team.primaryColor,
+      teamLogoUrl: team.logoUrl,
+      teamFanSlug: team.fanSiteHost || team.slug || null,
+    }];
   });
 }
 
