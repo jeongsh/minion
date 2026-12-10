@@ -13,6 +13,7 @@ import { ErrorState } from '@/components/feedback-states';
 import { KitschEmptyState } from '@/components/kitsch-empty-state';
 import { MinionScreen } from '@/components/minion-screen';
 import { useScreenQuery } from '@/hooks/use-screen-query';
+import { minionType } from '@/constants/minion-design';
 import { useMinionTheme } from '@/hooks/use-minion-theme';
 import { minionSize } from '@/constants/minion-theme';
 import type { MobileCommunityUserActivityPost, MobileCommunityUserDto } from '@/lib/api-client';
@@ -35,7 +36,7 @@ export function CommunityUserScreen() {
   return (
     <View style={[styles.root, { backgroundColor: theme.pageBackground }]}>
       <MinionScreen refreshControl={refreshControl} contentStyle={styles.content}>
-        <Text style={[styles.pageTitle, { color: theme.ink, ...fonts.display }]}>사용자 활동</Text>
+        <Text style={[styles.pageTitle, minionType('page', fonts), { color: theme.ink }]}>사용자 활동</Text>
         {loading && !data ? <UserActivitySkeleton /> : error && !data ? <ErrorState onRetry={refresh} title={error} /> : data ? <>
           <View style={[styles.profileCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
             <Text style={[styles.eyebrow, { color: theme.muted, ...fonts.medium }]}>COMMUNITY PROFILE</Text>
@@ -68,7 +69,7 @@ function UserActivitySkeleton() { const { theme } = useMinionTheme(); return <Vi
 const styles = StyleSheet.create({
   root: { flex: 1 },
   content: { gap: 20, paddingBottom: 28, paddingTop: 24 },
-  pageTitle: { fontSize: 28, lineHeight: 36, paddingHorizontal: 16 },
+  pageTitle: { paddingHorizontal: 16 },
   profileCard: { borderRadius: 14, borderWidth: 1, paddingHorizontal: 16, paddingVertical: 20 },
   eyebrow: { fontSize: 13, letterSpacing: 2.08, marginBottom: 12 },
   profileMeta: { alignItems: 'center', flexDirection: 'row', gap: 8, marginTop: 16 },

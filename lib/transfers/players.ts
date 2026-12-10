@@ -7,14 +7,14 @@ import { collectCountedKeysetPages } from "../data/paged-read.ts";
 const SCOPE_ORDER: Record<string, number> = { lck: 0, challengers: 1, manual: 2, international_event: 3 };
 type TransferPlayerRow = {
   id: string; name: string; position: PlayerRole; real_name: string | null;
-  search_aliases: string[] | null; imported_scope: string | null;
+  search_aliases: string[] | null; imported_scope: string | null; team_id: string | null;
 };
 
 // 공개 선수 목록의 스코프 필터와 캐시를 사용하지 않고 2군까지 최신 목록을 읽는다.
 export async function getTransferPlayers(client: SupabaseClient) {
   const players = await collectCountedKeysetPages(async (afterId) => {
     let query = client.from("players")
-      .select("id, name, position, real_name, search_aliases, imported_scope", { count: "exact" })
+      .select("id, name, position, real_name, search_aliases, imported_scope, team_id", { count: "exact" })
       .order("id").limit(1000);
     if (afterId) query = query.gt("id", afterId);
     const { data, error, count } = await query.returns<TransferPlayerRow[]>();
@@ -28,9 +28,10 @@ export async function getTransferPlayers(client: SupabaseClient) {
   }
   return [...byName.values()]
     .sort((a, b) => a.name.localeCompare(b.name))
-    .map(({ name, position, real_name, search_aliases }) => ({
+    .map(({ name, position, real_name, search_aliases, team_id }) => ({
       name,
       position,
+      teamId: team_id,
       keywords: [real_name, ...(search_aliases ?? [])].filter((value): value is string => typeof value === "string" && Boolean(value)),
     }));
 }
@@ -38,8 +39,8 @@ export async function getTransferPlayers(client: SupabaseClient) {
 type PlayerRole = Exclude<TransferRole, "COACH">;
 const ROLE_MAP: Record<string, PlayerRole> = { top: "TOP", jungle: "JGL", jgl: "JGL", mid: "MID", middle: "MID", bot: "BOT", bottom: "BOT", adc: "BOT", support: "SUP", sup: "SUP" };
 type CargoPlayer = { OverviewPage: string; ID: string; Name: string; Role: string; NationalityPrimary: string; Birthdate: string };
-type PlayerRow = { name: string; position: string; real_name: string | null; leaguepedia_page: string | null; source_player_id: string | null };
-const PLAYER_FIELDS = "name, position, real_name, leaguepedia_page, source_player_id";
+type PlayerRow = { name: string; position: string; real_name: string | null; leaguepedia_page: string | null; source_player_id: string | null; team_id: string | null };
+const PLAYER_FIELDS = "name, position, real_name, leaguepedia_page, source_player_id, team_id";
 
 function pageName(input: string) {
   let page = input.trim();
@@ -100,5 +101,5 @@ export async function importTransferPlayer(client: SupabaseClient, input: string
     saved = data as PlayerRow;
   }
   if (!TRANSFER_ROLES.includes(saved.position as PlayerRole)) throw new Error("등록된 선수의 포지션을 선수 관리에서 확인해 주세요.");
-  return { name: saved.name, position: saved.position as PlayerRole, keywords: [saved.real_name ?? "", row.OverviewPage].filter(Boolean) };
+  return { name: saved.name, position: saved.position as PlayerRole, teamId: saved.team_id, keywords: [saved.real_name ?? "", row.OverviewPage].filter(Boolean) };
 }

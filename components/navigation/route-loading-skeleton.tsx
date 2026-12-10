@@ -328,7 +328,7 @@ function CommunityPostArticleSkeleton({ fullWidth = false }: { fullWidth?: boole
             <Skeleton className="h-5 w-20" />
             <div className="flex gap-2"><Skeleton className="h-9 w-9 rounded-[var(--ui-control-radius)]" /><Skeleton className="h-9 w-20 rounded-[var(--ui-control-radius)]" /></div>
           </div>
-          <Skeleton className="h-[23px] w-3/4 md:mt-2 md:h-8 md:w-2/3" />
+          <Skeleton className="h-[29px] w-3/4 md:mt-2 md:h-[27px] md:w-2/3" />
           <div className="mt-3 flex items-center gap-2.5">
             <Skeleton className="h-9 w-9 shrink-0 rounded-full" />
             <div className="min-w-0 flex-1">

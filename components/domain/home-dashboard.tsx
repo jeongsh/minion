@@ -49,7 +49,7 @@ type Props = {
   ratingTicker: React.ReactNode;
 };
 
-const HOME_SECTION_SPACING = "mt-8 sm:mt-10";
+const HOME_SECTION_SPACING = "mt-section-stack";
 
 
 function HeadingSpacer() {
@@ -140,7 +140,7 @@ export function HomeDashboard({
   return (
     <main className="layout-wide hub-home pb-16 pt-4 text-[var(--ui-ink)] sm:pt-7">
       {/* 상단 묶음(매치, 한줄평, 이벤트 배너 슬라이드, 광고)은 한 리듬의 gap으로만 띄운다. 자식에 개별 margin을 주지 않는다. */}
-      <div className="flex flex-col gap-4 sm:gap-5">
+      <div className="flex flex-col gap-related-group">
       <section aria-label="매치">
         <HomeMatchSwiper items={matchItems} />
         <div className="mt-2 xl:hidden">

@@ -19,6 +19,7 @@ import {
 import { SafeAreaProvider, useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { KeyboardAwareView } from '@/components/keyboard-aware-view';
+import { minionSpace } from '@/constants/minion-design';
 import { useMinionTheme } from '@/hooks/use-minion-theme';
 
 type BottomSheetProps = PropsWithChildren<{
@@ -114,7 +115,7 @@ function BottomSheetSurface({
             ) : <View style={[styles.body, styles.scroll, contentStyle]}>{children}</View>}
             {footer ? <View style={styles.footer}>{footer}</View> : null}
             {/* Keep the bottom gutter outside the shrinking scroll viewport. */}
-            <View pointerEvents="none" style={{ height: 16 + bottomInset, flexShrink: 0 }} />
+            <View pointerEvents="none" style={{ height: minionSpace('dialog-bottom', 'compact') + bottomInset, flexShrink: 0 }} />
           </View>
         </>}
       </KeyboardAwareView>
@@ -128,11 +129,11 @@ const styles = StyleSheet.create({
   panel: { flexShrink: 1, minHeight: 0, borderTopLeftRadius: 24, borderTopRightRadius: 24, overflow: 'hidden', paddingTop: 8, width: '100%' },
   centeredPanel: { borderBottomLeftRadius: 24, borderBottomRightRadius: 24, maxWidth: 390, paddingTop: 0 },
   handle: { alignSelf: 'center', borderRadius: 999, height: 4, marginBottom: 8, width: 40 },
-  heading: { alignItems: 'center', flexDirection: 'row', flexShrink: 0, gap: 4, paddingHorizontal: 16 },
+  heading: { alignItems: 'center', flexDirection: 'row', flexShrink: 0, gap: 4, paddingHorizontal: minionSpace('dialog-inline', 'compact') },
   title: { flex: 1, fontSize: 14, letterSpacing: -0.28, lineHeight: 24 },
   actions: { alignItems: 'center', flexDirection: 'row', gap: 2 },
   close: { alignItems: 'center', height: 32, justifyContent: 'center', width: 32 },
-  body: { paddingHorizontal: 16, paddingTop: 8 },
+  body: { paddingHorizontal: minionSpace('dialog-inline', 'compact'), paddingTop: minionSpace('dialog-top', 'compact') },
   scroll: { flexShrink: 1, minHeight: 0 },
-  footer: { flexShrink: 0, paddingHorizontal: 16, paddingTop: 8 },
+  footer: { flexShrink: 0, paddingHorizontal: minionSpace('dialog-inline', 'compact'), paddingTop: minionSpace('dialog-top', 'compact') },
 });

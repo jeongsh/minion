@@ -12,6 +12,7 @@ import { FanInstagramModal } from '@/components/fan/fan-instagram-modal';
 import { FanVideoThumbnail, InstagramGlyph } from '@/components/fan/fan-shared';
 import { MinionScreen } from '@/components/minion-screen';
 import { useScreenQuery } from '@/hooks/use-screen-query';
+import { minionType } from '@/constants/minion-design';
 import { useMinionTheme } from '@/hooks/use-minion-theme';
 import { resolveApiAssetUrl, type MobileTeamsPageDto } from '@/lib/api-client';
 import { useAuth } from '@/providers/auth-provider';
@@ -125,7 +126,7 @@ function TeamVideos({ teamSlug, videos }: { teamSlug: string; videos: NonNullabl
 
 function TeamEmpty({ detail, title }: { detail?: string; title: string }) {
   const { fonts, theme } = useMinionTheme();
-  return <View style={[styles.empty, { borderColor: theme.border }]}><Text style={{ color: theme.ink, ...fonts.medium, fontSize: 16, lineHeight: 24, textAlign: 'center' }}>{title}</Text>{detail ? <Text style={{ color: theme.muted, ...fonts.regular, fontSize: 16, lineHeight: 24, textAlign: 'center' }}>{detail}</Text> : null}</View>;
+  return <View style={[styles.empty, { borderColor: theme.border }]}><Text style={{ color: theme.ink, ...fonts.medium, fontSize: 16, lineHeight: 24, textAlign: 'center' }}>{title}</Text>{detail ? <Text style={{ color: theme.muted, ...minionType('body', fonts, 'compact'), textAlign: 'center' }}>{detail}</Text> : null}</View>;
 }
 
 function TeamsLoadingSkeleton() {

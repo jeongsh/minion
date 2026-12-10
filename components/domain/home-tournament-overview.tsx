@@ -57,7 +57,7 @@ export function HomeTournamentOverview({ overview: initialOverview, options, tea
           */ null
         }
       >{selected?.name ?? overview?.name ?? "최근 대회"}</SectionHeading>
-      {!overview ? <p className="rounded-xl bg-[var(--ui-card-bg)] p-5 text-base text-[var(--ui-muted)] xl:min-h-[282px] xl:flex-1">등록된 대회 현황이 없습니다.</p> : (
+      {!overview ? <p className="rounded-xl bg-[var(--ui-card-bg)] p-5 type-body text-[var(--ui-muted)] xl:min-h-[282px] xl:flex-1">등록된 대회 현황이 없습니다.</p> : (
         <div className="flex min-w-0 flex-col rounded-2xl bg-[var(--ui-card-bg)] p-3 sm:p-4 xl:min-h-[282px] xl:flex-1">
           {overview.groups.length > 0 ? (
             <div className="grid gap-4 sm:grid-cols-2">
@@ -93,12 +93,12 @@ export function HomeTournamentOverview({ overview: initialOverview, options, tea
                   <h3 className="mb-2 text-sm font-medium text-[var(--ui-muted)]">{panel.title}</h3>
                   <div className="min-h-[220px] rounded-xl bg-[var(--ui-surface)]">
                     {panel.entries.length > 0 ? panel.entries.map((entry) => <MatchSummary key={entry.match.id} {...entry} teamMap={teamMap} worlds={overview.href.startsWith("/tournaments/worlds?")} />)
-                      : <p className="px-3 py-5 text-base text-[var(--ui-muted)]">{panel.title === "최근 결과" ? "아직 종료된 경기가 없습니다." : "등록된 경기가 없습니다."}</p>}
+                      : <p className="px-3 py-5 type-body text-[var(--ui-muted)]">{panel.title === "최근 결과" ? "아직 종료된 경기가 없습니다." : "등록된 경기가 없습니다."}</p>}
                   </div>
                 </div>
               ))}
             </div>
-          ) : <p className="py-6 text-base text-[var(--ui-muted)]">아직 공개된 대진표가 없습니다.</p>}
+          ) : <p className="py-6 type-body text-[var(--ui-muted)]">아직 공개된 대진표가 없습니다.</p>}
         </div>
       )}
     </>

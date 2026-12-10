@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { AuthorMenu } from "@/components/community/author-menu";
 import { formatRelativeOrDate } from "@/components/community/format";
 import { KitschEmptyState } from "@/components/ui/kitsch-empty-state";
 import { Pagination } from "@/components/ui/pagination";
@@ -22,7 +21,6 @@ import {
   getCommunityUserSummary,
 } from "@/lib/data/community-users";
 import { getTeamById } from "@/lib/data/lck";
-import { TIER_LABELS } from "@/lib/rank/config";
 
 type ActivityTab = "posts" | "comments";
 
@@ -62,14 +60,12 @@ export default async function CommunityUserPage({
   const teamIds = [...new Set([
     ...posts.flatMap((post) => post.teamId ? [post.teamId] : []),
     ...comments.flatMap((comment) => comment.postTeamId ? [comment.postTeamId] : []),
-    ...(profile.favoriteTeamId ? [profile.favoriteTeamId] : []),
   ])];
   const teams = new Map(
     (await Promise.all(teamIds.map((id) => getTeamById(id))))
       .filter((team) => Boolean(team))
       .map((team) => [team!.id, team!]),
   );
-  const favoriteTeam = profile.favoriteTeamId ? teams.get(profile.favoriteTeamId) ?? null : null;
   const postHref = (postId: string, scope: "hub" | "team", teamId: string | null) => {
     if (scope === "team" && teamId) {
       const team = teams.get(teamId);
@@ -86,30 +82,6 @@ export default async function CommunityUserPage({
             title="사용자 활동"
             breadcrumbs={[{ label: "커뮤니티", href: "/community" }, { label: profile.nickname }]}
           />
-
-          <section className="mobile-full-bleed relative rounded-[var(--ui-card-radius)] border border-[var(--ui-border)] bg-[var(--ui-surface)] px-4 py-5 sm:px-6 sm:py-6">
-            <p className="mb-3 text-[12px] font-medium uppercase tracking-[0.16em] text-[var(--ui-muted)]">Community profile</p>
-            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-              <AuthorMenu
-                authorId={profile.id}
-                authorName={profile.nickname}
-                authorImageUrl={profile.profileImageUrl}
-                authorTier={profile.tier}
-                authorTeam={favoriteTeam}
-                viewerId={viewer?.id}
-                variant="profile"
-              />
-              <div className="flex flex-wrap items-center gap-2 text-[13px] font-semibold text-[var(--ui-muted)] sm:justify-end">
-                <span className="rounded-full bg-[var(--ui-surface-muted)] px-3 py-1.5 text-[var(--ui-text)]">{TIER_LABELS[profile.tier]}</span>
-                <span>{new Date(profile.createdAt).toLocaleDateString("ko-KR")} 가입</span>
-              </div>
-            </div>
-
-            <dl className="mt-5 grid grid-cols-2 overflow-hidden rounded-xl border border-[var(--ui-border)] bg-[var(--ui-surface-muted)]">
-              <ProfileStat label="작성글" value={postsPage.totalCount} />
-              <ProfileStat label="작성 댓글" value={commentsPage.totalCount} bordered />
-            </dl>
-          </section>
 
           <section className="mobile-full-bleed overflow-hidden rounded-[var(--ui-card-radius)] border border-[var(--ui-border)] bg-[var(--ui-surface)]">
             <nav className="grid h-10 grid-cols-2 gap-1 bg-[var(--ui-surface-muted)] p-1.5" aria-label="사용자 활동">
@@ -173,15 +145,6 @@ export default async function CommunityUserPage({
         </div>
       </div>
     </main>
-  );
-}
-
-function ProfileStat({ label, value, bordered = false }: { label: string; value: number; bordered?: boolean }) {
-  return (
-    <div className={`px-4 py-3.5 text-center ${bordered ? "border-l border-[var(--ui-border)]" : ""}`}>
-      <dt className="text-[12px] font-medium text-[var(--ui-muted)]">{label}</dt>
-      <dd className="mt-0.5 text-xl font-black tabular-nums text-[var(--ui-ink)]">{value}</dd>
-    </div>
   );
 }
 

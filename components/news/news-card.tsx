@@ -67,7 +67,7 @@ export function NewsCard({
         <h3 className="font-paperozi mt-1 line-clamp-2 text-[12px] !font-bold leading-[1.45] tracking-[-0.02em] text-[var(--ui-ink)] group-hover:underline min-[390px]:mt-1.5 sm:text-[18px] sm:leading-[1.4] sm:tracking-[-0.025em]">
           {article.title}
         </h3>
-        <p className="mt-2 hidden line-clamp-2 text-[13px] leading-[1.65] text-[var(--ui-muted)] sm:block">{article.summary}</p>
+        <p className="mt-2 hidden line-clamp-2 type-body text-[var(--ui-muted)] sm:block">{article.summary}</p>
       </div>
     </a>
   );

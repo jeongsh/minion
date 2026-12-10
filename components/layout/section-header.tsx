@@ -12,7 +12,7 @@ export function SectionHeader({
       {visibleEyebrow ? (
         <p className="text-sm font-semibold text-accent">{visibleEyebrow}</p>
       ) : null}
-      <h1 className="home-section-title mt-2 text-[length:var(--ui-title-size)] tracking-normal md:text-[28px]">
+      <h1 className="home-section-title mt-2 text-[length:var(--ui-title-size)] tracking-normal md:text-[length:var(--type-page)]">
         {title}
       </h1>
     </div>

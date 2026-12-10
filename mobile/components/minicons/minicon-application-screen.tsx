@@ -11,6 +11,7 @@ import { KeyboardAwareView } from '@/components/keyboard-aware-view';
 import { MiniconHeading, MiniconTabs } from '@/components/minicons/minicon-screens';
 import { MinionScreen } from '@/components/minion-screen';
 import { useCachedQuery } from '@/hooks/use-cached-query';
+import { minionType } from '@/constants/minion-design';
 import { useMinionTheme } from '@/hooks/use-minion-theme';
 import {
   mutateMobileApi,
@@ -80,7 +81,7 @@ export function MiniconApplicationScreen() {
 function LoginRequired() {
   const router = useRouter();
   const { fonts, theme } = useMinionTheme();
-  return <View style={[styles.empty, { backgroundColor: theme.surfaceMuted }]}><Text style={{ color: theme.muted, ...fonts.regular, fontSize: 16, lineHeight: 24, textAlign: 'center' }}>로그인 후 미니콘을 신청할 수 있습니다.</Text><View style={styles.loginActions}><Pressable onPress={() => router.push('/login?next=/minicons/apply' as never)} style={[styles.loginAction, { backgroundColor: theme.ink }]}><Text style={{ color: theme.surface, ...fonts.medium, fontSize: 14, lineHeight: 21 }}>로그인</Text></Pressable><Pressable onPress={() => router.push('/signup' as never)} style={[styles.loginAction, { borderColor: theme.border, borderWidth: 1 }]}><Text style={{ color: theme.ink, ...fonts.medium, fontSize: 14, lineHeight: 21 }}>회원가입</Text></Pressable></View></View>;
+  return <View style={[styles.empty, { backgroundColor: theme.surfaceMuted }]}><Text style={{ color: theme.muted, ...minionType('body', fonts, 'compact'), textAlign: 'center' }}>로그인 후 미니콘을 신청할 수 있습니다.</Text><View style={styles.loginActions}><Pressable onPress={() => router.push('/login?next=/minicons/apply' as never)} style={[styles.loginAction, { backgroundColor: theme.ink }]}><Text style={{ color: theme.surface, ...fonts.medium, fontSize: 14, lineHeight: 21 }}>로그인</Text></Pressable><Pressable onPress={() => router.push('/signup' as never)} style={[styles.loginAction, { borderColor: theme.border, borderWidth: 1 }]}><Text style={{ color: theme.ink, ...fonts.medium, fontSize: 14, lineHeight: 21 }}>회원가입</Text></Pressable></View></View>;
 }
 
 function ApplicationContent({ data, refresh }: { data: MobileMiniconApplicationsDto; refresh: () => void }) {

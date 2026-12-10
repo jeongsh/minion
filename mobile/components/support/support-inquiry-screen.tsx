@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ErrorState } from '@/components/feedback-states';
 import { useCachedQuery } from '@/hooks/use-cached-query';
+import { minionType } from '@/constants/minion-design';
 import { useMinionTheme } from '@/hooks/use-minion-theme';
 import type { MobileSupportInquiryDetailDto } from '@/lib/api-client';
 import { mutateMobileApi } from '@/lib/api-client';
@@ -70,13 +71,13 @@ export function SupportInquiryScreen() {
               </View>
             ) : (
               <>
-                <Text style={[styles.message, { color: theme.text, ...fonts.regular }]}>{data.message}</Text>
+                <Text style={[minionType('reading-body', fonts, 'compact'), { color: theme.text }]}>{data.message}</Text>
                 {data.reply ? (
                   <View style={[styles.reply, { backgroundColor: theme.surfaceMuted }]}>
                     <Text style={{ color: theme.ink, ...fonts.medium, fontSize: 12 }}>
                       MINION 답변{data.answeredAt ? ` · ${formatDate(data.answeredAt)}` : ''}
                     </Text>
-                    <Text style={[styles.replyText, { color: theme.text, ...fonts.regular }]}>{data.reply}</Text>
+                    <Text style={[minionType('reading-body', fonts, 'compact'), { color: theme.text }]}>{data.reply}</Text>
                   </View>
                 ) : null}
               </>
@@ -114,7 +115,7 @@ function PasswordGate({ inquiryId, onUnlocked }: { inquiryId: string; onUnlocked
 
   return (
     <View style={[styles.gate, { backgroundColor: theme.surfaceMuted }]}>
-      <Text style={{ color: theme.text, ...fonts.regular, fontSize: 13 }}>비밀번호를 입력하면 내용을 볼 수 있어요.</Text>
+      <Text style={{ color: theme.text, ...minionType('body', fonts, 'compact') }}>비밀번호를 입력하면 내용을 볼 수 있어요.</Text>
       <View style={styles.gateRow}>
         <TextInput
           accessibilityLabel="비밀번호"
@@ -169,10 +170,10 @@ const styles = StyleSheet.create({
   headerButton: { alignItems: 'center', height: 44, justifyContent: 'center', width: 44 },
   headerTitle: { fontSize: 16, left: 56, lineHeight: 24, position: 'absolute', right: 56, textAlign: 'center' },
   loading: { marginTop: 40 },
-  message: { fontSize: 14, lineHeight: 24 },
+
   metaRow: { alignItems: 'center', flexDirection: 'row', gap: 8 },
   reply: { borderRadius: 12, gap: 4, padding: 14 },
-  replyText: { fontSize: 14, lineHeight: 24 },
+
   root: { flex: 1 },
   safeTop: { left: 0, position: 'absolute', right: 0, top: 0 },
   statusBadge: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },

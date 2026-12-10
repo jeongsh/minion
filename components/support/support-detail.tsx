@@ -57,7 +57,7 @@ export function SupportDetail({ detail: initialDetail }: { detail: SupportInquir
 
       {detail.locked && detail.hasPassword ? (
         <form onSubmit={onUnlock} className="flex flex-col gap-3 rounded-xl border border-[var(--ui-border)] bg-[var(--ui-surface-muted)] p-4">
-          <p className="text-[13px] text-[var(--ui-text)]">비밀번호를 입력하면 내용을 볼 수 있어요.</p>
+          <p className="type-body text-[var(--ui-text)]">비밀번호를 입력하면 내용을 볼 수 있어요.</p>
           <div className="flex flex-wrap gap-2">
             <input
               type="password"
@@ -73,19 +73,19 @@ export function SupportDetail({ detail: initialDetail }: { detail: SupportInquir
           {error ? <p className="text-[13px] font-medium text-red-500">{error}</p> : null}
         </form>
       ) : detail.locked ? (
-        <p className="rounded-xl border border-[var(--ui-border)] bg-[var(--ui-surface-muted)] p-4 text-[13px] text-[var(--ui-text)]">
+        <p className="rounded-xl border border-[var(--ui-border)] bg-[var(--ui-surface-muted)] p-4 type-body text-[var(--ui-text)]">
           작성자만 볼 수 있는 글이에요.
         </p>
       ) : (
         <>
-          <p className="whitespace-pre-wrap text-[14px] leading-7 text-[var(--ui-text)]">{detail.message}</p>
+          <p className="whitespace-pre-wrap type-reading-body text-[var(--ui-text)]">{detail.message}</p>
 
           {detail.reply ? (
             <div className="rounded-xl bg-[var(--ui-surface-muted)] p-4">
               <p className="text-[13px] font-semibold text-[var(--ui-ink)]">
                 MINION 답변{detail.answeredAt ? ` · ${formatDate(detail.answeredAt)}` : ""}
               </p>
-              <p className="mt-1.5 whitespace-pre-wrap text-[14px] leading-7 text-[var(--ui-text)]">{detail.reply}</p>
+              <p className="mt-1.5 whitespace-pre-wrap type-reading-body text-[var(--ui-text)]">{detail.reply}</p>
             </div>
           ) : null}
         </>

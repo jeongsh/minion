@@ -24,7 +24,7 @@ export default async function SupportNewPage() {
           <PageHeader title="문의하기" />
         </div>
 
-        <div className="mt-8 flex flex-col gap-9 text-[13px] leading-[1.65] text-[var(--ui-text)] md:text-sm md:leading-[1.7] lg:text-[15px] lg:leading-7">
+        <div className="mt-8 flex flex-col gap-9 type-reading-body text-[var(--ui-text)]">
           <section>
             <h2 className="text-[17px] font-black tracking-tight text-[var(--ui-ink)]">문의할 때 알려주세요</h2>
             <ul className="mt-3 list-disc space-y-1.5 pl-5">

@@ -13,6 +13,7 @@ import { ErrorState } from '@/components/feedback-states';
 import { MinionScreen } from '@/components/minion-screen';
 import { useCachedQuery } from '@/hooks/use-cached-query';
 import { useScreenQuery } from '@/hooks/use-screen-query';
+import { minionType } from '@/constants/minion-design';
 import { useMinionTheme } from '@/hooks/use-minion-theme';
 import { minionSize } from '@/constants/minion-theme';
 import { mutateMobileApi, resolveApiAssetUrl, type MobileCommunityActionDto, type MobileMiniconCatalogDto, type MobileMiniconPack, type MobileMiniconSettingsDto } from '@/lib/api-client';
@@ -111,7 +112,7 @@ export function MiniconHeading() { const { fonts, theme } = useMinionTheme(); re
 export function MiniconTabs({ active }: { active: 'catalog' | 'mine' | 'apply' }) { const router = useRouter(); const { theme } = useMinionTheme(); return <View accessibilityRole="tablist" style={[styles.tabs, { backgroundColor: theme.card }]}><NavTab active={active === 'catalog'} label="전체 미니콘" onPress={() => router.push('/minicons' as never)} /><NavTab active={active === 'mine'} label="내 미니콘" onPress={() => router.push('/me/minicons' as never)} /><NavTab active={active === 'apply'} label="미니콘 신청" onPress={() => router.push('/minicons/apply' as never)} /></View>; }
 function NavTab({ active = false, label, onPress }: { active?: boolean; label: string; onPress: () => void }) { const { fonts, theme } = useMinionTheme(); return <Pressable accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={onPress} style={[styles.navTab, active ? { backgroundColor: theme.surface, borderColor: theme.border } : { borderColor: 'transparent' }]}><Text numberOfLines={1} style={{ color: active ? theme.ink : theme.muted, ...fonts.medium, fontSize: 14, lineHeight: 21 }}>{label}</Text></Pressable>; }
 function MetaRow({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) { const { fonts, theme } = useMinionTheme(); return <View style={styles.metaRow}>{icon}<Text style={{ color: theme.muted, ...fonts.regular, fontSize: 14, lineHeight: 21 }}>{label}</Text><Text numberOfLines={1} style={{ color: theme.ink, ...fonts.medium, flex: 1, fontSize: 14, lineHeight: 21 }}>{value}</Text></View>; }
-function TextBody({ children }: { children: React.ReactNode }) { const { fonts, theme } = useMinionTheme(); return <Text style={{ color: theme.muted, ...fonts.regular, fontSize: 16, lineHeight: 24, textAlign: 'center' }}>{children}</Text>; }
+function TextBody({ children }: { children: React.ReactNode }) { const { fonts, theme } = useMinionTheme(); return <Text style={{ color: theme.muted, ...minionType('body', fonts, 'compact'), textAlign: 'center' }}>{children}</Text>; }
 function ButtonText({ children }: { children: React.ReactNode }) { const { fonts, theme } = useMinionTheme(); return <Text style={{ color: theme.accentForeground, ...fonts.medium, fontSize: 14, lineHeight: 21 }}>{children}</Text>; }
 function Loading() { const { theme } = useMinionTheme(); return <View style={styles.loading}><ActivityIndicator color={theme.accent} /></View>; }
 

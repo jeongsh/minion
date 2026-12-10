@@ -69,6 +69,7 @@ function RootNavigator() {
         <Stack.Screen name="favorite-team" options={{ gestureEnabled: false }} />
         <Stack.Screen name="auth/callback" />
         <Stack.Screen name="me" />
+        <Stack.Screen name="me/messages" />
         <Stack.Screen name="me/profile" />
         <Stack.Screen name="me/settings" />
       </Stack>

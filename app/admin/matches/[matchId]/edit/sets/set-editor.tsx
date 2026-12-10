@@ -676,7 +676,7 @@ export function AdminSetEditor({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex flex-col gap-2">
             <p className="text-sm font-semibold text-accent">Set edit</p>
-            <h1 className="text-[28px] font-semibold tracking-normal md:text-[28px]">{title}</h1>
+            <h1 className="text-[length:var(--type-page)] font-semibold tracking-normal">{title}</h1>
             <p className="text-sm text-muted">
               {match.name} · {activeSet.setNumber}세트 · 시리즈 스코어{" "}
               <span className="font-semibold text-foreground">

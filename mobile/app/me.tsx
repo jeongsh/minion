@@ -4,6 +4,7 @@ import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import FileText from 'lucide-react-native/icons/file-text';
 import LockKeyhole from 'lucide-react-native/icons/lock-keyhole';
 import LogOut from 'lucide-react-native/icons/log-out';
+import Mail from 'lucide-react-native/icons/mail';
 import Moon from 'lucide-react-native/icons/moon';
 import ShieldBan from 'lucide-react-native/icons/shield-ban';
 import Sticker from 'lucide-react-native/icons/sticker';
@@ -51,6 +52,7 @@ export default function MeScreen() {
     {authLoading || (!data && !error) ? <AccountSkeleton /> : error || !data ? <View style={[styles.errorCard, { borderColor: theme.border }]}><Text style={{ color: theme.text, ...fonts.medium, textAlign: 'center' }}>{error}</Text><Pressable onPress={() => void load()} style={[styles.retry, { backgroundColor: theme.accent }]}><Text style={{ color: theme.accentForeground, ...fonts.bold }}>다시 시도</Text></Pressable></View> : <>
       <AccountSummary checkingIn={checkingIn} data={data} onCheckIn={() => void checkIn()} onLogout={() => void signOut()} onOpenActivity={() => router.push(`/community/user/${data.profile.id}` as never)} />
       <Pressable accessibilityRole="button" onPress={() => router.push('/me/minicons' as never)} style={[styles.miniconLink, { backgroundColor: theme.surface, borderColor: theme.border }]}><Sticker color={theme.muted} size={16} /><Text numberOfLines={1} style={[styles.miniconLabel, { color: theme.text, ...fonts.medium }]}>내 미니콘</Text><ChevronRight color={theme.muted} size={15} /></Pressable>
+      <Pressable accessibilityRole="link" onPress={() => router.push('/me/messages')} style={[styles.miniconLink, { backgroundColor: theme.surface }]}><Mail color={theme.muted} size={16} /><Text style={[styles.miniconLabel, { color: theme.text, ...fonts.medium }]}>쪽지함</Text><ChevronRight color={theme.muted} size={16} /></Pressable>
       <View accessibilityRole="tablist" style={[styles.menuGrid, { backgroundColor: theme.surface, borderColor: theme.border }]}>{menuItems.map(({ icon: Icon, key, label }) => <Pressable accessibilityRole="tab" hitSlop={4} key={key} onPress={() => navigateSection(key)} style={[styles.menuItem, { backgroundColor: theme.surfaceMuted }]}><Icon color={theme.muted} size={13} /><Text numberOfLines={1} style={{ color: theme.text, ...fonts.medium, fontSize: 13, lineHeight: 18 }}>{label}</Text></Pressable>)}</View>
       <View onLayout={sectionLayout('profile')}><ProfileForm initialProfile={data.profile} onSave={saveProfile} /></View>
       <AccountSection icon={Moon} title="화면"><ShellSegmentedControl items={[{ value: 'light', label: '라이트' }, { value: 'dark', label: '다크' }]} selected={colorScheme} disabled={isThemeChanging} onSelect={(next) => { if (next !== colorScheme) toggleTheme(); }} label="색상 모드" /></AccountSection>

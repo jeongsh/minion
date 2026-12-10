@@ -133,10 +133,10 @@ function CompactHomeNewsCard({ article }: { article: NewsArticle }) {
         <div className="h-[60px] w-20 shrink-0 animate-pulse rounded-md bg-[var(--ui-card-bg)] sm:w-24" />
       ) : null}
       <div className="min-w-0 flex-1">
-        <h3 className="truncate text-[15px] font-bold leading-[1.45] text-[var(--ui-ink)] group-hover:underline">
+        <h3 className="type-card truncate text-[var(--ui-ink)] group-hover:underline">
           {title}
         </h3>
-        <div className="mt-1 flex items-center gap-2 text-[13px] font-normal leading-5 text-[var(--ui-muted)]">
+        <div className="type-meta mt-card-copy flex items-center gap-2 text-[var(--ui-muted)]">
           <span className="truncate">{article.source}</span>
           <time className="shrink-0" dateTime={article.publishedAt}>{formatNewsDate(article.publishedAt)}</time>
         </div>
@@ -149,7 +149,7 @@ export function HomeNewsSection({ articles }: { articles: NewsArticle[] }) {
   if (articles.length === 0) return null;
 
   return (
-    <section aria-labelledby="home-news-heading" className="mt-8 sm:mt-10">
+    <section aria-labelledby="home-news-heading" className="mt-section-stack">
       <SectionHeading href="/news">
         <span id="home-news-heading">LCK 뉴스</span>
       </SectionHeading>

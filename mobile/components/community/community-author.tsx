@@ -2,6 +2,7 @@ import { usePathname, useRouter } from 'expo-router';
 import Ban from 'lucide-react-native/icons/ban';
 import FileText from 'lucide-react-native/icons/file-text';
 import Flag from 'lucide-react-native/icons/flag';
+import Mail from 'lucide-react-native/icons/mail';
 import MessageSquareText from 'lucide-react-native/icons/message-square-text';
 import UserRound from 'lucide-react-native/icons/user-round';
 import { useRef, useState } from 'react';
@@ -43,8 +44,9 @@ export function CommunityAuthor({ author, customTrigger, detailMeta, evidence, h
   const name = displayAuthor(author);
   const favoriteTeam = author.favoriteTeam;
   const guest = !author.id;
-  const self = Boolean(author.id && author.id === viewer?.id);
-  const navigationRows = guest ? 0 : variant === 'profile' ? 2 : 3;
+  const self = Boolean(author.id && author.id === (session?.user.id ?? viewer?.id));
+  const messageRecipientId = self ? null : author.id;
+  const navigationRows = (guest ? 0 : variant === 'profile' ? 2 : 3) + (messageRecipientId ? 1 : 0);
   const rowCount = navigationRows + (self ? 0 : 2);
   const menuHeight = rowCount * 40 + 14 + (!guest && !self ? 9 : 0);
 
@@ -168,6 +170,10 @@ export function CommunityAuthor({ author, customTrigger, detailMeta, evidence, h
                 {!guest && variant !== 'profile' ? <MenuItem icon={<UserRound color={theme.text} size={16} />} label="프로필 보기" onPress={() => navigate()} /> : null}
                 {!guest ? <MenuItem icon={<FileText color={theme.text} size={16} />} label="작성글 보기" onPress={() => navigate('posts')} /> : null}
                 {!guest ? <MenuItem icon={<MessageSquareText color={theme.text} size={16} />} label="작성 댓글 보기" onPress={() => navigate('comments')} /> : null}
+                {messageRecipientId ? <MenuItem icon={<Mail color={theme.text} size={16} />} label="쪽지 보내기" onPress={() => {
+                  setMenuOpen(false);
+                  router.push({ pathname: '/me/messages', params: { to: messageRecipientId } });
+                }} /> : null}
                 {!self ? <>{!guest ? <View style={[styles.menuDivider, { backgroundColor: theme.border }]} /> : null}<MenuItem icon={<Ban color={theme.text} size={16} />} label={guest ? '이 비회원 차단' : '이 사용자 차단'} onPress={block} /><MenuItem danger icon={<Flag color="#dc2626" size={16} />} label="신고하기" onPress={startReport} /></> : null}
               </ScrollView>
             </View> : null}

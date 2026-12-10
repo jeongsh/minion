@@ -10,7 +10,6 @@ import { getPredictionMarketData, predictionMarketForMatch } from "@/lib/predict
 import { HOME_COMMUNITY_TAG } from "@/lib/community/revalidate";
 import { getBoardPosts } from "@/lib/data/community";
 import {
-  COMMUNITY_HOME_HOT_CANDIDATE_LIMIT,
   COMMUNITY_HOME_LATEST_CANDIDATE_LIMIT,
   selectCommunityHomePosts,
 } from "@/lib/community/hot";
@@ -24,20 +23,19 @@ import { isMatchLive } from "@/lib/match-display";
 import { mobileSuccess, toMobileMatch, toMobileTeam } from "@/lib/mobile/api-response";
 import { buildTeamStandingRows, dateKeyKST } from "@/lib/view-data";
 
-export const revalidate = 30;
+// Read the current feed caches on every request instead of caching the response.
+export const dynamic = "force-dynamic";
 
-type MobileHomeContent = Omit<MobileHomeDto, "community">;
+type MobileHomeContent = Omit<MobileHomeDto, "community" | "news">;
 
 async function buildMobileHomeData(): Promise<MobileHomeContent> {
-  const [{ teams, matches, tournaments, calendarEvents }, pomPlayers, stages, bracketStages, insights, newsFeed] = await Promise.all([
+  const [{ teams, matches, tournaments, calendarEvents }, pomPlayers, stages, bracketStages, insights] = await Promise.all([
     getMobileHomePublicData(),
     getHomePomPlayers(),
     getStages(),
     getBracketStages(),
     getHomeInsights().catch((error) => { console.error("Home insights unavailable", error); return null; }),
-    getHomeNewsFeed(6),
   ]);
-  scheduleNewsThumbnailWarmup(newsFeed.articles);
   const tournamentLogos = new Map(tournaments.map((t) => [t.id, ALL_SEGMENTS.find((segment) => matchesTournamentSegment(t, segment.key))?.logo]));
   const pomEntries = buildHomePomEntries({ matches, players: pomPlayers, teams, tournaments });
   const teamMap = new Map(teams.map((team) => [team.id, team]));
@@ -123,7 +121,6 @@ async function buildMobileHomeData(): Promise<MobileHomeContent> {
       yearsCount: event.yearsCount,
     })),
     matches: orderedMatches,
-    news: (newsFeed.isFallback ? [] : newsFeed.articles).map((article) => ({ id: article.id, title: article.title, source: article.source, publishedAt: article.publishedAt, url: article.url, thumbnail: article.thumbnailUrl ? { url: article.thumbnailUrl, width: article.thumbnailWidth, height: article.thumbnailHeight } : null })),
     standings: standingRows.slice(0, 10).map((row) => ({ losses: row.matchLosses, rank: row.rank, setDiff: row.setDiff, teamId: row.team.id, wins: row.matchWins })),
     teams: lckTeams.map(toMobileTeam),
     pom: pomEntries.map((entry) => ({
@@ -151,11 +148,8 @@ const getMobileHomeData = unstable_cache(
 );
 
 async function buildMobileHomeCommunity(): Promise<MobileHomeDto["community"]> {
-  const [popularCommunityPosts, latestCommunityPosts] = await Promise.all([
-    getBoardPosts({ scope: "hub", hotOnly: true, limit: COMMUNITY_HOME_HOT_CANDIDATE_LIMIT }),
-    getBoardPosts({ scope: "hub", limit: COMMUNITY_HOME_LATEST_CANDIDATE_LIMIT }),
-  ]);
-  return selectCommunityHomePosts(popularCommunityPosts, latestCommunityPosts).map((post) => ({
+  const latestCommunityPosts = await getBoardPosts({ scope: "hub", limit: COMMUNITY_HOME_LATEST_CANDIDATE_LIMIT });
+  return selectCommunityHomePosts([], latestCommunityPosts).map((post) => ({
     author: {
       favoriteTeam: post.authorTeam ? {
         id: post.authorTeam.id,
@@ -194,8 +188,21 @@ const getMobileHomeCommunity = unstable_cache(buildMobileHomeCommunity, ["mobile
 });
 
 export async function GET() {
-  const [content, community] = await Promise.all([getMobileHomeData(), getMobileHomeCommunity()]);
-  return mobileSuccess<MobileHomeDto>({ ...content, community }, {
-    headers: { "Cache-Control": "public, max-age=0, s-maxage=30, stale-while-revalidate=120" },
+  const [content, community, newsFeed] = await Promise.all([
+    getMobileHomeData(),
+    getMobileHomeCommunity(),
+    getHomeNewsFeed(6),
+  ]);
+  scheduleNewsThumbnailWarmup(newsFeed.articles);
+  const news = (newsFeed.isFallback ? [] : newsFeed.articles).map((article) => ({
+    id: article.id,
+    title: article.title,
+    source: article.source,
+    publishedAt: article.publishedAt,
+    url: article.url,
+    thumbnail: article.thumbnailUrl ? { url: article.thumbnailUrl, width: article.thumbnailWidth, height: article.thumbnailHeight } : null,
+  }));
+  return mobileSuccess<MobileHomeDto>({ ...content, community, news }, {
+    headers: { "Cache-Control": "no-store" },
   });
 }

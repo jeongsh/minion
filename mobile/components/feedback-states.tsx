@@ -4,6 +4,7 @@ import LoaderCircle from 'lucide-react-native/icons/loader-circle';
 import RotateCcw from 'lucide-react-native/icons/rotate-ccw';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { minionType } from '@/constants/minion-design';
 import { useMinionTheme } from '@/hooks/use-minion-theme';
 
 export function LoadingState({ label = '불러오는 중' }: { label?: string }) {
@@ -11,7 +12,7 @@ export function LoadingState({ label = '불러오는 중' }: { label?: string })
   return (
     <View accessibilityRole="progressbar" style={styles.state}>
       <ActivityIndicator color={theme.accent} size="small" />
-      <Text style={[styles.body, { color: theme.muted, ...fonts.regular }]}>{label}</Text>
+      <Text style={[styles.body, minionType('body', fonts, 'compact'), { color: theme.muted }]}>{label}</Text>
     </View>
   );
 }
@@ -22,7 +23,7 @@ export function EmptyState({ description = '표시할 내용이 아직 없습니
     <View style={styles.state}>
       <Inbox color={theme.muted} size={30} strokeWidth={1.8} />
       <Text style={[styles.title, { color: theme.ink, ...fonts.bold }]}>{title}</Text>
-      <Text style={[styles.body, { color: theme.muted, ...fonts.regular }]}>{description}</Text>
+      <Text style={[styles.body, minionType('body', fonts, 'compact'), { color: theme.muted }]}>{description}</Text>
     </View>
   );
 }
@@ -58,7 +59,7 @@ export function LoadingSkeleton() {
 const styles = StyleSheet.create({
   state: { alignItems: 'center', gap: 9, justifyContent: 'center', minHeight: 180, paddingHorizontal: 24 },
   title: { fontSize: 16, marginTop: 3, textAlign: 'center' },
-  body: { fontSize: 16, lineHeight: 24, textAlign: 'center' },
+  body: { textAlign: 'center' },
   errorCharacter: { height: 112, width: 112 },
   retry: { alignItems: 'center', borderRadius: 8, borderWidth: 1, flexDirection: 'row', gap: 7, marginTop: 6, minHeight: 44, paddingHorizontal: 16 },
   skeletonWrap: { gap: 12, minHeight: 180, paddingVertical: 18 },

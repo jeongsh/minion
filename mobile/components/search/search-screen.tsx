@@ -11,6 +11,7 @@ import { ActivityIndicator, Keyboard, Pressable, ScrollView, StyleSheet, Text, T
 
 import { KeyboardAwareView } from '@/components/keyboard-aware-view';
 import { MinionScreen } from '@/components/minion-screen';
+import { minionType } from '@/constants/minion-design';
 import { useMinionTheme } from '@/hooks/use-minion-theme';
 import { fetchMobileQuery, resolveApiAssetUrl, type MobileSearchDto, type MobileSearchResult } from '@/lib/api-client';
 
@@ -164,7 +165,7 @@ export function SearchScreen() {
                   <View style={[styles.empty, { borderColor: theme.border, backgroundColor: theme.surfaceMuted }]}>
                     <Image contentFit="contain" source={require('@/assets/characters/pen-4.png')} style={styles.emptyImage} />
                     <Text style={[styles.emptyTitle, { color: theme.ink, ...fonts.bold }]}>앗, 이 조합은 못 찾았어요</Text>
-                    <Text style={[styles.emptyBody, { color: theme.muted, ...fonts.regular }]}>{`'${query.trim()}' 말고 다른 이름으로 다시 콕 찍어볼까요?`}</Text>
+                    <Text style={[styles.emptyBody, minionType('body', fonts, 'compact'), { color: theme.muted }]}>{`'${query.trim()}' 말고 다른 이름으로 다시 콕 찍어볼까요?`}</Text>
                   </View>
                 </View>
               )}
@@ -194,5 +195,5 @@ const styles = StyleSheet.create({
   empty: { alignItems: 'center', borderRadius: 16, borderStyle: 'dashed', borderWidth: 2, minHeight: 112, paddingHorizontal: 20, paddingVertical: 20 },
   emptyImage: { height: 56, width: 56 },
   emptyTitle: { fontSize: 15, lineHeight: 22, textAlign: 'center' },
-  emptyBody: { fontSize: 16, lineHeight: 24, marginTop: 6, textAlign: 'center' },
+  emptyBody: { marginTop: 6, textAlign: 'center' },
 });

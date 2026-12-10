@@ -57,7 +57,7 @@ export default async function NewsPage({ searchParams }: { searchParams: SearchP
     <main className="layout-wide pb-16 pt-4 text-[var(--ui-ink)] min-[390px]:pt-5 sm:pt-7">
       {/* <header className="mb-4 flex flex-col gap-1.5 min-[390px]:mb-5 min-[390px]:gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="home-section-title font-paperozi text-[20px] leading-tight text-[var(--ui-ink)] min-[390px]:text-[22px] sm:text-[24px] lg:text-[28px]">LCK 뉴스</h1>
+          <h1 className="home-section-title font-paperozi text-[20px] leading-tight text-[var(--ui-ink)] min-[390px]:text-[22px] sm:text-[24px] lg:text-[length:var(--type-page)]">LCK 뉴스</h1>
           <p className="mt-1 text-[11.5px] text-[var(--ui-muted)] min-[390px]:text-[12px] sm:text-sm">리그와 팀별 기사를 모아보고 원문 매체에서 이어서 읽어요.</p>
         </div>
           <div className="text-[12px] font-medium text-[var(--ui-muted)]">
