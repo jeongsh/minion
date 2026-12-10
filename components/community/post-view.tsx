@@ -67,7 +67,7 @@ export async function PostView({
         guest={isGuestOwner && !canManage}
       />
       <section className="mobile-surface-section overflow-hidden rounded-[var(--ui-card-radius)] border border-[var(--ui-border)] bg-transparent">
-        <header className="px-[14px] pb-title-copy pt-4 md:px-8 md:pt-8">
+        <header className="px-[14px] pb-5 pt-4 md:px-8 md:pb-6 md:pt-8">
           <div className="hidden items-center justify-between gap-4 md:flex">
             <Link href={boardHref} className="hidden items-center gap-1 text-sm font-normal text-[var(--tp)] hover:opacity-70 md:inline-flex"><ArrowLeft size={16} strokeWidth={2} />목록으로</Link>
             <div className="flex flex-wrap items-center justify-end gap-2">
@@ -75,11 +75,11 @@ export async function PostView({
               {canManage ? <PostOwnerActions postId={post.id} scope={scope} teamSlug={teamSlug} /> : isGuestOwner ? <PostOwnerActions postId={post.id} scope={scope} teamSlug={teamSlug} guest /> : null}
             </div>
           </div>
-          <h1 className={`type-post-title md:mt-title-copy ${blinded ? "font-medium text-[var(--ui-muted)]" : "text-[var(--ui-ink)]"}`}>
+          <h1 className={`text-xl leading-[1.45] md:mt-2 md:leading-[1.35] ${blinded ? "font-medium text-[var(--ui-muted)]" : "font-bold text-[var(--ui-ink)]"}`}>
             {blinded ? blindLabel(post.blindedSource, "post") : post.title}
           </h1>
 
-          <div className="mt-title-copy flex items-center">
+          <div className="mt-3 flex items-center">
             <AuthorMenu
               authorId={post.authorId}
               authorName={post.authorName}
@@ -105,7 +105,7 @@ export async function PostView({
 
         <div className="mx-[14px] border-t border-[var(--ui-border)] md:mx-8" />
 
-        <div className="type-reading-body community-prose community-post-body min-h-[180px] px-[14px] pb-6 pt-section-content text-[var(--ui-text)] md:min-h-[220px] md:px-8 md:pb-9">
+        <div className="community-prose community-post-body min-h-[180px] px-[14px] py-6 text-sm leading-[1.75] text-[var(--ui-text)] md:min-h-[220px] md:px-8 md:py-9 md:text-base md:leading-7">
           {blinded ? (
             <BlindedContent
               label={blindLabel(post.blindedSource, "post")}
