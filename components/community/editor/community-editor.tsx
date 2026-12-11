@@ -4,6 +4,8 @@ import { useEditor, EditorContent } from "@tiptap/react";
 import { useEffect, useState } from "react";
 
 import Toolbar from "./Toolbar";
+import { soopNode } from "@/lib/community/soop";
+import { soopInsertion } from "./extensions/EmbedExtension";
 import { buildCommunityExtensions } from "./community-extensions";
 import { useEmbedHydration } from "./use-embed-hydration";
 import { MAX_EDITOR_VIDEOS, getImageUploadErrorMessage, isEditorVideoFile, uploadEditorImage, uploadEditorVideo } from "./editor-image-upload";
@@ -35,7 +37,18 @@ export default function CommunityEditor({ content, onChange, allowMedia = true, 
       attributes: {
         class: "community-prose max-w-none min-h-[calc(100svh-250px)] px-0 py-4 text-base leading-7 focus:outline-none md:min-h-[520px] md:py-3",
       },
-      handlePaste: (view, event) => {
+      handleKeyDown: (view, event): boolean => {
+        if (!allowEmbeds || !editor || event.isComposing || (event.key !== "Enter" && event.key !== " ")) return false;
+        const { empty, $from } = view.state.selection;
+        if (!empty || $from.parent.type.name !== "paragraph" || $from.parentOffset !== $from.parent.content.size) return false;
+        const node = soopNode($from.parent.textBetween(0, $from.parentOffset, "", "\n"));
+        return !!node && editor.commands.insertContentAt({ from: $from.before(), to: $from.after() }, [node, { type: "paragraph" }]);
+      },
+      handlePaste: (view, event): boolean => {
+        if (allowEmbeds && editor) {
+          const content = soopInsertion(event.clipboardData?.getData("text/plain") ?? "", editor);
+          if (content) return editor.commands.insertContent(content);
+        }
         if (!allowMedia || !editor) return false;
         const files = Array.from(event.clipboardData?.files ?? []).filter((file) => file.type.startsWith("image/"));
         if (files.length === 0) return false;

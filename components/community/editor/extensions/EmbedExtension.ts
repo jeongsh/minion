@@ -1,7 +1,15 @@
 import { Node, mergeAttributes } from "@tiptap/core";
 
-// 트위터(X)/인스타그램/일반 링크 임베드를 위한 블록 노드.
-// 본문에는 blockquote 마크업만 저장하고, 뷰어/에디터에서 외부 위젯 스크립트를 로드해 하이드레이션한다.
+import { soopFrame, soopNode } from "@/lib/community/soop";
+
+export function soopInsertion(input: string, editor: import("@tiptap/core").Editor) {
+  const node = soopNode(input);
+  if (!node) return null;
+  // 마지막 영상 뒤에서 바로 본문을 이어 쓰거나 다음 영상을 붙여넣을 수 있게 한다.
+  const { $to } = editor.state.selection;
+  return $to.parentOffset === $to.parent.content.size ? [node, { type: "paragraph" }] : node;
+}
+
 export const EmbedExtension = Node.create({
   name: "embed",
   group: "block",
@@ -13,7 +21,7 @@ export const EmbedExtension = Node.create({
         default: null,
       },
       type: {
-        default: "generic", // 'twitter', 'instagram', 'generic'
+        default: "generic",
       },
     };
   },
@@ -38,6 +46,13 @@ export const EmbedExtension = Node.create({
       "data-embed-url": HTMLAttributes.url,
       "data-embed-type": HTMLAttributes.type,
     };
+
+    if (HTMLAttributes.type === "soop") {
+      const frame = soopFrame(HTMLAttributes.url);
+      return frame
+        ? ["div", baseAttrs, ["iframe", { ...frame, allowfullscreen: "", class: "my-4 rounded" }]]
+        : ["div", {}, "잘못된 SOOP 영상 주소입니다."];
+    }
 
     if (HTMLAttributes.type === "twitter") {
       const attrs = mergeAttributes(HTMLAttributes, {

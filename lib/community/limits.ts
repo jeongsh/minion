@@ -65,7 +65,7 @@ export function getGuestPostAttachmentError(content: string): string | null {
     };
     walk(doc);
     if (imageCount > 1) return "비회원은 게시글에 이미지를 1장까지 첨부할 수 있습니다.";
-    if (embedCount > 0) return "YouTube와 SNS 첨부는 로그인 후 사용할 수 있습니다.";
+    if (embedCount > 0) return "외부 영상과 SNS 게시물은 로그인 후 첨부할 수 있습니다.";
     if (videoCount > 0) return "동영상은 로그인 후 첨부할 수 있습니다.";
     return null;
   } catch {

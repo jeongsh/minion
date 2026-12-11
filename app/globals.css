@@ -1658,6 +1658,12 @@ html[class~="dark"] .hub-home .home-calendar-shell {
 .community-prose hr { border: 0; border-top: 1px solid var(--border); margin: 1rem 0; }
 .community-prose mark { color: inherit; }
 .community-prose iframe { max-width: 100%; }
+.community-prose :is([data-youtube-video], [data-embed-type="soop"]) > iframe {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
 
 .community-media-placeholder,
 .community-prose .embed-block.embed-loading {

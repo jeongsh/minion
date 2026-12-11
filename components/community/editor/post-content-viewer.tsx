@@ -3,6 +3,7 @@ import { createElement, Fragment, type ReactNode } from "react";
 import { PollVoter, type PollOption } from "@/components/community/poll-voter";
 import { ReadOnlyEmbed } from "./read-only-embed";
 import { PostVideoPlayback } from "./post-video-playback";
+import { soopFrame } from "@/lib/community/soop";
 import { contentColor, contentDocument, contentFontSize, contentUrl, imageLayoutStyle, youtubeEmbedUrl, type ContentNode } from "@/lib/community/read-only-content";
 
 function textAttribute(value: unknown): string | undefined {
@@ -71,6 +72,10 @@ function renderNode(node: ContentNode, key: string, depth = 0): ReactNode {
       return src ? <video key={key} src={src} controls playsInline preload="metadata" className="my-4 h-auto max-h-[640px] w-auto max-w-full rounded" /> : null;
     }
     case "embed": {
+      if (attrs.type === "soop") {
+        const frame = soopFrame(attrs.url);
+        return frame ? <div key={key} data-embed-type="soop"><iframe {...frame} allowFullScreen className="my-4 rounded" /></div> : null;
+      }
       const url = contentUrl(attrs.url);
       if (!url) return null;
       if (attrs.type === "twitter" || attrs.type === "instagram") return <ReadOnlyEmbed key={`${key}:${url}`} url={url} provider={attrs.type} />;

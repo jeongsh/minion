@@ -29,6 +29,7 @@ import { useDismissOnOutside } from "@/components/ui/use-dismiss-on-outside";
 import { getPostImageLimitMessage, POST_IMAGE_MAX_COUNT } from "@/lib/community/limits";
 import type { MiniconItem, MiniconPack } from "@/lib/minicons/types";
 
+import { soopInsertion } from "./extensions/EmbedExtension";
 import { ColorPicker } from "./ColorPicker";
 import { EDITOR_MEDIA_ACCEPT } from "./editor-image-upload";
 
@@ -42,7 +43,7 @@ interface Props {
   onUpload: (files: File[], position: number) => Promise<void>;
 }
 
-type OpenPanel = "format" | "youtube" | "sns" | "minicon" | null;
+type OpenPanel = "format" | "video" | "sns" | "minicon" | null;
 type SavedSelection = { from: number; to: number } | null;
 
 export default function Toolbar({ editor, allowMedia = true, allowEmbeds = allowMedia, maxImages = POST_IMAGE_MAX_COUNT, miniconPacks = [], uploadingImage, onUpload }: Props) {
@@ -77,7 +78,7 @@ export default function Toolbar({ editor, allowMedia = true, allowEmbeds = allow
   }, [tooltipOpen]);
 
   useLayoutEffect(() => {
-    if (openPanel !== "youtube" && openPanel !== "sns") return;
+    if (openPanel !== "video" && openPanel !== "sns") return;
 
     const updatePosition = () => {
       const toolbar = toolbarRef.current;
@@ -144,8 +145,14 @@ export default function Toolbar({ editor, allowMedia = true, allowEmbeds = allow
     void onUpload(files, editor.state.selection.to);
   };
 
-  const insertYoutube = () => {
+  const insertVideo = () => {
     const value = embedUrl.trim();
+    const content = soopInsertion(value, editor);
+    if (content) {
+      editor.chain().focus().insertContent(content).run();
+      closePanel();
+      return;
+    }
     const match = value.match(/(?:youtube\.com\/(?:[^/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?/\s]{11})/i);
     const videoId = match?.[1] ?? (value.length === 11 && !value.includes("/") ? value : "");
     if (!videoId) return;
@@ -234,15 +241,15 @@ export default function Toolbar({ editor, allowMedia = true, allowEmbeds = allow
         </div>
       ) : null}
 
-      {openPanel === "youtube" || openPanel === "sns" ? (
+      {openPanel === "video" || openPanel === "sns" ? (
         <div ref={embedPanelRef} style={{ left: embedPanelLeft }} onKeyDown={(event) => { if (event.key === "Escape") closePanel(); }} className="absolute bottom-[calc(100%+10px)] z-10 w-[min(420px,calc(100%-16px))] rounded-2xl border border-[var(--ui-border)] bg-[var(--ui-surface)] p-3 md:bottom-auto md:top-[calc(100%+10px)]">
           <div className="mb-2 flex items-center justify-between gap-3">
-            <p className="text-[14px] font-medium text-[var(--ui-ink)]">{openPanel === "youtube" ? "YouTube 영상 넣기" : "SNS 게시물 넣기"}</p>
+            <p className="text-[14px] font-medium text-[var(--ui-ink)]">{openPanel === "video" ? "영상 넣기" : "SNS 게시물 넣기"}</p>
             <button type="button" onClick={closePanel} className="grid h-8 w-8 place-items-center rounded-lg text-[var(--ui-muted)] hover:bg-[var(--ui-surface-muted)]" aria-label="닫기"><X size={17} /></button>
           </div>
           <div className="flex gap-2">
-            <input autoFocus value={embedUrl} onChange={(event) => setEmbedUrl(event.target.value)} onKeyDown={(event) => { if (event.key !== "Enter") return; event.preventDefault(); if (openPanel === "youtube") insertYoutube(); else insertSns(); }} placeholder={openPanel === "youtube" ? "YouTube URL을 붙여넣으세요" : "Instagram 또는 X URL을 붙여넣으세요"} className="min-w-0 flex-1 rounded-xl border border-[var(--ui-border)] bg-[var(--ui-surface)] px-3 text-[14px] text-[var(--ui-ink)] outline-none focus:border-[var(--ui-muted)]" />
-            <button type="button" onClick={openPanel === "youtube" ? insertYoutube : insertSns} disabled={!embedUrl.trim()} className="h-10 rounded-xl bg-[var(--ui-ink)] px-4 text-[14px] font-medium text-[var(--ui-surface)] disabled:opacity-40">넣기</button>
+            <input autoFocus value={embedUrl} onChange={(event) => setEmbedUrl(event.target.value)} onKeyDown={(event) => { if (event.key !== "Enter") return; event.preventDefault(); if (openPanel === "video") insertVideo(); else insertSns(); }} placeholder={openPanel === "video" ? "YouTube 또는 SOOP 주소" : "Instagram 또는 X URL을 붙여넣으세요"} className="min-w-0 flex-1 rounded-xl border border-[var(--ui-border)] bg-[var(--ui-surface)] px-3 text-[14px] text-[var(--ui-ink)] outline-none focus:border-[var(--ui-muted)]" />
+            <button type="button" onClick={openPanel === "video" ? insertVideo : insertSns} disabled={!embedUrl.trim()} className="h-10 rounded-xl bg-[var(--ui-ink)] px-4 text-[14px] font-medium text-[var(--ui-surface)] disabled:opacity-40">넣기</button>
           </div>
         </div>
       ) : null}
@@ -256,7 +263,7 @@ export default function Toolbar({ editor, allowMedia = true, allowEmbeds = allow
           <>
             <button type="button" onClick={() => fileInputRef.current?.click()} data-tooltip="이미지 업로드" disabled={uploadingImage} className={primaryButtonClass()} aria-label={uploadingImage ? "업로드 중" : allowEmbeds ? "사진, 동영상 첨부" : "이미지 첨부"}><ImageIcon size={18} /></button>
             <input type="file" ref={fileInputRef} onChange={handleImageUpload} className="hidden" accept={allowEmbeds ? EDITOR_MEDIA_ACCEPT : "image/png,image/jpeg,image/webp,image/gif"} multiple={maxImages > 1 || allowEmbeds} />
-            {allowEmbeds ? <><button type="button" data-embed-trigger="youtube" aria-expanded={openPanel === "youtube"} onClick={() => togglePanel("youtube")} className={primaryButtonClass(openPanel === "youtube")} aria-label="YouTube 영상 첨부" data-tooltip="유튜브"><Video size={18} /></button><button type="button" data-embed-trigger="sns" aria-expanded={openPanel === "sns"} onClick={() => togglePanel("sns")} className={primaryButtonClass(openPanel === "sns")} aria-label="SNS 게시물 첨부" data-tooltip="SNS"><Share2 size={18} /></button></> : null}
+            {allowEmbeds ? <><button type="button" data-embed-trigger="video" aria-expanded={openPanel === "video"} onClick={() => togglePanel("video")} className={primaryButtonClass(openPanel === "video")} aria-label="영상 넣기" data-tooltip="영상 넣기"><Video size={18} /></button><button type="button" data-embed-trigger="sns" aria-expanded={openPanel === "sns"} onClick={() => togglePanel("sns")} className={primaryButtonClass(openPanel === "sns")} aria-label="SNS 게시물 첨부" data-tooltip="SNS"><Share2 size={18} /></button></> : null}
             <button type="button" onClick={insertPoll} className={primaryButtonClass()} aria-label="투표 추가" data-tooltip="투표"><BarChart3 size={18} /></button>
           </>
         ) : null}
@@ -286,7 +293,7 @@ export default function Toolbar({ editor, allowMedia = true, allowEmbeds = allow
           <>
             <span className="mx-1 h-6 w-px shrink-0 bg-[var(--ui-border)]" aria-hidden="true" />
             <button type="button" onClick={() => fileInputRef.current?.click()} data-tooltip="이미지 업로드" disabled={uploadingImage} className={formatButtonClass()} aria-label={allowEmbeds ? "사진, 동영상 첨부" : "이미지 첨부"}><ImageIcon size={18} /></button>
-            {allowEmbeds ? <><button type="button" data-embed-trigger="youtube" aria-expanded={openPanel === "youtube"} onClick={() => togglePanel("youtube")} className={formatButtonClass(openPanel === "youtube")} aria-label="YouTube 영상 첨부" data-tooltip="유튜브"><Video size={18} /></button><button type="button" data-embed-trigger="sns" aria-expanded={openPanel === "sns"} onClick={() => togglePanel("sns")} className={formatButtonClass(openPanel === "sns")} aria-label="SNS 게시물 첨부" data-tooltip="SNS"><Share2 size={18} /></button></> : null}
+            {allowEmbeds ? <><button type="button" data-embed-trigger="video" aria-expanded={openPanel === "video"} onClick={() => togglePanel("video")} className={formatButtonClass(openPanel === "video")} aria-label="영상 넣기" data-tooltip="영상 넣기"><Video size={18} /></button><button type="button" data-embed-trigger="sns" aria-expanded={openPanel === "sns"} onClick={() => togglePanel("sns")} className={formatButtonClass(openPanel === "sns")} aria-label="SNS 게시물 첨부" data-tooltip="SNS"><Share2 size={18} /></button></> : null}
             <button type="button" onClick={insertPoll} className={formatButtonClass()} aria-label="투표 추가" data-tooltip="투표"><BarChart3 size={18} /></button>
           </>
         ) : null}
