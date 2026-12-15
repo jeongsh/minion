@@ -1693,16 +1693,22 @@ html[class~="dark"] .hub-home .home-calendar-shell {
   to { transform: rotate(360deg); }
 }
 
-.community-prose .embed-block.embed-loading { min-height: 80px; width: fit-content; max-width: 100%; }
+.community-prose .embed-block.embed-loading { min-height: 80px; }
 
-.embed-block.embed-loading:not(.embed-measured) {
-  width: min(100%, 540px);
-  aspect-ratio: 4 / 5;
+.community-prose .embed-block:is([data-embed-type="twitter"], [data-embed-type="instagram"]) {
+  width: min(100%, 550px);
 }
 
-.embed-block.embed-measured {
-  width: fit-content;
-  max-width: 100%;
+/* Instagram sets its own width limits and margins inline. */
+.community-prose .embed-block iframe.instagram-media {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  margin-inline: 0 !important;
+}
+
+.embed-block.embed-loading:not(.embed-measured) {
+  aspect-ratio: 4 / 5;
 }
 
 .embed-block.embed-loading:not(.embed-measured) > blockquote {
