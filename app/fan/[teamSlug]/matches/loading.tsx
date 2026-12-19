@@ -1,11 +1,13 @@
+import { useCopy } from "@/components/use-copy";
 import { NavigationLoadingOverlay } from "@/components/navigation/navigation-loading-overlay";
 import { Skeleton } from "@/components/ui/skeleton";
 
 function FanCalendarLoadingSkeleton() {
+  const copyText = useCopy();
   return (
     <main
       className="fan-page-shell w-full text-[var(--ui-ink)]"
-      aria-label="팀 캘린더 불러오는 중"
+      aria-label={copyText("팀 캘린더 불러오는 중")}
       aria-busy="true"
       data-route-loading="true"
     >

@@ -1,3 +1,8 @@
+import { getServerCopy } from "@/i18n/server";
+import { createCopy } from "@/components/use-copy";
+import { useLocale } from "next-intl";
+import { getTranslations } from "next-intl/server";
+import { Copy } from "@/components/i18n";
 import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -44,12 +49,13 @@ export const dynamic = "force-dynamic";
 const FEED_PREVIEW_LIMIT = 12;
 
 export async function generateMetadata({ params }: { params: Promise<{ teamSlug: string }> }): Promise<Metadata> {
+  const translateMeta = await getServerCopy();
   const { teamSlug } = await params;
   const team = (await getTeamByFanSiteHost(teamSlug)) ?? (await getTeamBySlug(teamSlug));
-  if (!team) return { title: { absolute: "팀을 찾을 수 없습니다 | MINION" } };
+  if (!team) return { title: { absolute: translateMeta("팀을 찾을 수 없습니다 | MINION") } };
 
   const fanSlug = team.fanSiteHost ?? teamSlug;
-  const title = `${team.name} | MINION`;
+  const title = `${translateMeta(team.name)} | MINION`;
   const description = `${team.name} 팀 소식, 경기 일정, 선수단과 팬톡을 한곳에서 확인하세요.`;
 
   return {
@@ -63,10 +69,10 @@ export async function generateMetadata({ params }: { params: Promise<{ teamSlug:
 
 const POSITION_ORDER: Player["position"][] = ["TOP", "JGL", "MID", "BOT", "SUP"];
 
-function formatMatchDay(value: string) {
+function formatMatchDay(value: string, locale: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "-";
-  return new Intl.DateTimeFormat("ko-KR", {
+  return new Intl.DateTimeFormat(locale, {
     timeZone: "Asia/Seoul",
     month: "long",
     day: "numeric",
@@ -104,6 +110,7 @@ function scoreLabel(match: Match, team: Team): string {
 // ─── 섹션: 매치 행 (일정 페이지 매치 로우 언어를 팬 홈용으로 압축) ──
 
 function MatchRow({ match, team, teams }: { match: Match; team: Team; teams: Team[] }) {
+  const locale = useLocale();
   const opponent = teamForMatch(match, team, teams);
   const result = teamResult(match, team);
   const scheduled = match.status !== "completed";
@@ -121,7 +128,7 @@ function MatchRow({ match, team, teams }: { match: Match; team: Team; teams: Tea
         }`}
         style={scheduled ? undefined : { background: result === "W" ? "var(--tp)" : "var(--ui-muted)" }}
       >
-        {badgeText}
+        <Copy source={badgeText} />
       </span>
       <TeamLogo team={opponent} size="h-8 w-8 sm:h-10 sm:w-10" themeAware />
       <div className="flex min-w-0 flex-1 flex-col">
@@ -130,7 +137,7 @@ function MatchRow({ match, team, teams }: { match: Match; team: Team; teams: Tea
           {score ? <span className="shrink-0 tabular-nums text-[var(--ui-text)]">{score}</span> : null}
         </span>
         <span className="truncate text-[12px] font-medium text-[var(--ui-muted)] sm:text-[13px]">
-          {formatMatchDay(match.matchDate)}
+          {formatMatchDay(match.matchDate, locale)}
           {match.name?.trim() ? ` · ${match.name.trim()}` : ""}
         </span>
       </div>
@@ -138,7 +145,7 @@ function MatchRow({ match, team, teams }: { match: Match; team: Team; teams: Tea
         className="flex shrink-0 items-center gap-0.5 text-[12px] font-medium"
         style={scheduled ? { color: "var(--tp)" } : undefined}
       >
-        <span className={`${scheduled ? "" : "text-[var(--ui-muted)]"} hidden sm:inline`}>{scheduled ? "승부예측" : "매치 데이터"}</span>
+        <span className={`${scheduled ? "" : "text-[var(--ui-muted)]"} hidden sm:inline`}>{scheduled ? <Copy source={"승부예측"} /> : <Copy source={"매치 데이터"} />}</span>
         <ChevronRight size={14} className={scheduled ? "" : "text-[var(--ui-muted)]"} />
       </span>
     </Link>
@@ -150,7 +157,7 @@ function MatchRow({ match, team, teams }: { match: Match; team: Team; teams: Tea
 function Roster({ players, teamSlug }: { players: Player[]; teamSlug: string }) {
   return (
     <div>
-      <SectionHeading href={`/fan/${teamSlug}/players`}>선수단</SectionHeading>
+      <SectionHeading href={`/fan/${teamSlug}/players`}><Copy source={"선수단"} /></SectionHeading>
       <div className="grid auto-cols-[112px] grid-flow-col gap-2.5 overflow-x-auto pb-1 [scrollbar-width:none] sm:grid-flow-row sm:auto-cols-auto sm:grid-cols-2 sm:gap-4 sm:overflow-visible lg:grid-cols-5 [&::-webkit-scrollbar]:hidden">
         {players.slice(0, 5).map((player) => (
           <Link
@@ -191,6 +198,7 @@ export default async function FanHomePage({
 }: {
   params: Promise<{ teamSlug: string }>;
 }) {
+  const copyText = createCopy(await getTranslations());
   const { teamSlug } = await params;
   const team = (await getTeamByFanSiteHost(teamSlug)) ?? (await getTeamBySlug(teamSlug));
 
@@ -250,15 +258,15 @@ export default async function FanHomePage({
           teamSlug={teamSlug}
           calendarSlot={
             <AdaptiveDialog
-              title={`${team.shortName} 캘린더`}
+              title={copyText("{0} 캘린더", [team.shortName])}
               trigger={
                 <>
                   <CalendarDays size={16} aria-hidden="true" />
-                  <FanHeaderTooltip>캘린더</FanHeaderTooltip>
+                  <FanHeaderTooltip><Copy source={"캘린더"} /></FanHeaderTooltip>
                 </>
               }
               triggerClassName={fanHeaderIconButtonClass}
-              triggerAriaLabel="캘린더"
+              triggerAriaLabel={copyText("캘린더")}
               panelClassName="sm:max-w-[380px]"
             >
               <HomeCalendar teamId={team.id} initialMonthKey={calendarMonthKey} matches={calendarClientMatches} events={calendarEvents} />
@@ -275,9 +283,9 @@ export default async function FanHomePage({
 
         {/* 모바일에서는 다음 경기 한 건을 콘텐츠 문맥 안에서 바로 보여준다. */}
         <section className="lg:hidden">
-          <SectionHeading href={`/fan/${fanSlug}/matches`}>다음 경기</SectionHeading>
+          <SectionHeading href={`/fan/${fanSlug}/matches`}><Copy source={"다음 경기"} /></SectionHeading>
           <div className="overflow-hidden rounded-xl border border-[var(--ui-border)] bg-[var(--ui-surface)]">
-            {matchRows[0] ? <MatchRow match={matchRows[0]} team={team} teams={teams} /> : <p className="px-5 py-10 text-center text-sm text-[var(--ui-muted)]">등록된 경기가 없습니다.</p>}
+            {matchRows[0] ? <MatchRow match={matchRows[0]} team={team} teams={teams} /> : <p className="px-5 py-10 text-center text-sm text-[var(--ui-muted)]"><Copy source={"등록된 경기가 없습니다."} /></p>}
           </div>
         </section>
 
@@ -295,13 +303,13 @@ export default async function FanHomePage({
 
         {/* 소셜 피드 */}
         <section>
-          <SectionHeading href={`/fan/${fanSlug}/instagram`}>소셜 피드</SectionHeading>
+          <SectionHeading href={`/fan/${fanSlug}/instagram`}><Copy source={"소셜 피드"} /></SectionHeading>
           <Suspense fallback={<div className="h-64 animate-pulse bg-[var(--ui-surface-muted)]" />}><DeferredFanSocial team={team} teamPlayers={teamPlayers} data={instagramPromise} /></Suspense>
         </section>
 
         {/* 최신 영상 */}
         <section>
-          <SectionHeading href={`/fan/${fanSlug}/videos`}>최신 영상</SectionHeading>
+          <SectionHeading href={`/fan/${fanSlug}/videos`}><Copy source={"최신 영상"} /></SectionHeading>
           <Suspense fallback={<div className="h-64 animate-pulse bg-[var(--ui-surface-muted)]" />}><DeferredFanVideos team={team} teamPlayers={teamPlayers} fanSlug={fanSlug} data={videoPromise} /></Suspense>
         </section>
 

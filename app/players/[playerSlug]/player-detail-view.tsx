@@ -1,3 +1,6 @@
+import { createCopy, useCopy } from "@/components/use-copy";
+import { getTranslations } from "next-intl/server";
+import { Copy } from "@/components/i18n";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -147,6 +150,7 @@ function StatsOverview({
   stats: NonNullable<ReturnType<typeof aggregateLines>>;
   averageStats?: NonNullable<ReturnType<typeof aggregateLines>>;
 }) {
+  const copyText = useCopy();
   const axes = [
     { label: "KDA", score: stats.radarKda, raw: stats.kda, averageScore: averageStats?.radarKda, averageRaw: averageStats?.kda, decimals: 2 },
     { label: "DPM", score: stats.radarDpm, raw: stats.dpm, averageScore: averageStats?.radarDpm, averageRaw: averageStats?.dpm, decimals: 1 },
@@ -162,7 +166,7 @@ function StatsOverview({
     <div className="grid gap-6 md:grid-cols-[300px_1fr] md:items-center">
       <StatRadar
         axes={axes}
-        label="선수와 같은 포지션 평균의 지표 비교"
+        label={copyText("선수와 같은 포지션 평균의 지표 비교")}
         series={[
           { label: "선수", color: "var(--tp)", scores: axes.map((axis) => axis.score), values: axes.map((axis) => statValue(axis.raw, axis.decimals)) },
           ...(averageStats ? [{ label: "포지션 평균", color: "var(--ui-muted)", scores: axes.map((axis) => axis.averageScore ?? null), values: axes.map((axis) => statValue(axis.averageRaw, axis.decimals)) }] : []),
@@ -173,7 +177,7 @@ function StatsOverview({
       <ul className="grid grid-cols-[42px_minmax(0,1fr)_auto_auto] items-center gap-x-3 gap-y-3 text-[13px]">
         {axes.map((axis) => (
           <li key={axis.label} className="contents">
-            <span className="font-medium text-[var(--ui-ink)]">{axis.label}</span>
+            <span className="font-medium text-[var(--ui-ink)]"><Copy source={axis.label} /></span>
             <span className="h-[7px] w-full overflow-hidden rounded-full bg-[var(--ui-surface-muted)]">
               <span
                 className="block h-full rounded-full bg-[var(--tp)]"
@@ -209,6 +213,7 @@ export async function PlayerDetailView({
   breadcrumbLead?: Crumb[];
   showPosition?: boolean;
 }) {
+  const copyText = createCopy(await getTranslations());
   const player = await getPlayerBySlug(playerSlug);
 
   if (!player) {
@@ -228,7 +233,9 @@ export async function PlayerDetailView({
   const availableSegments = seasonSegments.get(activeSeason);
   const requestedSegment = parseSeasonSegment(segment);
   const activeSegment = requestedSegment !== "all" && availableSegments?.has(requestedSegment) ? requestedSegment : "all";
-  const scopeLabel = activeSegment === "lck" ? `${activeSeason} LCK 통합` : segmentLabel(activeSegment, activeSeason);
+  const scopeLabel = activeSegment === "lck" || activeSegment === "all"
+    ? <>{activeSeason} <Copy source={activeSegment === "lck" ? "LCK 통합" : "전체"} /></>
+    : segmentLabel(activeSegment, activeSeason);
   const tournamentIds = tournamentsInSegment(tournaments, activeSegment, activeSeason).map(tournament => tournament.id);
   const segmentMatches = filterMatchesBySegment(matches, tournaments, activeSegment, activeSeason);
   const segmentSets = filterSetsByMatches(sets, segmentMatches).filter((set) => set.winnerTeamId);
@@ -333,7 +340,7 @@ export async function PlayerDetailView({
       <div className="layout-wide flex flex-col gap-7 pb-16 pt-6 sm:pt-8 md:gap-12">
         <div className="flex min-w-0 flex-col gap-7 md:flex-row md:items-end md:justify-between md:gap-3">
           {/* 모바일 프로필 — 로딩 스켈레톤과 같은 80px 포트레이트를 가장 먼저 표시 */}
-          <section className="flex min-w-0 items-start gap-4 md:hidden" aria-label={`${player.name} 프로필`}>
+          <section className="flex min-w-0 items-start gap-4 md:hidden" aria-label={copyText("{0} 프로필", [player.name])}>
             <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-[var(--ui-card-bg)]">
               <PlayerImage src={player.profileImageUrl} alt={player.name} className="h-full w-full object-cover object-top" />
               <span className="absolute bottom-1.5 left-1.5 rounded-md px-1.5 py-0.5 text-xs font-medium leading-4 text-white" style={{ background: "var(--tp)" }}>
@@ -369,7 +376,7 @@ export async function PlayerDetailView({
         {/* 3. 팀 메타 스트립 */}
         <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-[var(--ui-border)] bg-[var(--ui-surface)] px-5 py-3.5">
           <div className="flex items-center gap-2.5">
-            <span className="text-[13px] text-[var(--ui-muted)]">팀</span>
+            <span className="text-[13px] text-[var(--ui-muted)]"><Copy source={"팀"} /></span>
             {playerTeam?.logoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={playerTeam.logoUrl} alt={playerTeam.name} className="h-[30px] w-auto object-contain" />
@@ -379,14 +386,14 @@ export async function PlayerDetailView({
           </div>
           <span className="hidden h-[22px] w-px bg-[var(--ui-border)] sm:block" aria-hidden />
           <div className="flex items-baseline gap-2">
-            <span className="text-sm text-[var(--ui-muted)]">순위</span>
+            <span className="text-sm text-[var(--ui-muted)]"><Copy source={"순위"} /></span>
             <span className="text-base font-bold" style={{ color: "var(--tp)" }}>
-              {teamStanding ? `${teamStanding.rank}위` : "-"}
+              {teamStanding ? copyText("{0}위", [teamStanding.rank]) : "-"}
             </span>
           </div>
           <span className="hidden h-[22px] w-px bg-[var(--ui-border)] sm:block" aria-hidden />
           <div className="flex items-baseline gap-2">
-            <span className="text-sm text-[var(--ui-muted)]">최근 5경기</span>
+            <span className="text-sm text-[var(--ui-muted)]"><Copy source={"최근 5경기"} /></span>
             <span className="text-base font-bold tracking-wide text-[var(--ui-ink)]">{teamRecent || "-"}</span>
           </div>
           <div className="ml-auto hidden flex-wrap gap-2 md:flex">
@@ -395,7 +402,7 @@ export async function PlayerDetailView({
                 href={`/teams?team=${encodeURIComponent(playerTeam.fanSiteHost || playerTeam.slug)}`}
                 className="rounded-full bg-[var(--ui-ink)] px-4 py-2 text-sm font-semibold text-[var(--ui-surface)] transition-opacity hover:opacity-90"
               >
-                팀 상세 보기
+                <Copy source={"팀 상세 보기"} />
               </Link>
             ) : null}
           </div>
@@ -416,31 +423,30 @@ export async function PlayerDetailView({
             </div>
           </div>
 
-          <section aria-label={aggregateStats ? "선수 지표" : "경기 기록 안내"}>
+          <section aria-label={copyText(aggregateStats ? "선수 지표" : "경기 기록 안내")}>
             {aggregateStats ? <>
             <SectionHeading
               aside={
                 <div className="flex items-center gap-3 pb-0.5 text-[13px] text-[var(--ui-muted)]">
                   <span className="inline-flex items-center gap-1">
-                    <span className="h-2 w-2 rounded-full" style={{ background: "var(--tp)" }} />선수
+                    <span className="h-2 w-2 rounded-full" style={{ background: "var(--tp)" }} /><Copy source={"선수"} />
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <span className="h-2 w-2 rounded-full bg-[var(--ui-muted)]" />동 포지션 평균
+                    <span className="h-2 w-2 rounded-full bg-[var(--ui-muted)]" /><Copy source={"동 포지션 평균"} />
                   </span>
                 </div>
               }
-            >선수 지표</SectionHeading>
+            ><Copy source={"선수 지표"} /></SectionHeading>
             <StatsOverview stats={aggregateStats} averageStats={radarBenchmark?.average} />
             </> : (
               <div className="rounded-2xl border border-[var(--ui-border)] bg-[var(--ui-card-bg)] p-6">
-                <h2 className="font-paperozi text-[20px] text-[var(--ui-ink)]">경기 기록 안내</h2>
+                <h2 className="font-paperozi text-[20px] text-[var(--ui-ink)]"><Copy source={"경기 기록 안내"} /></h2>
                 <p className="mt-3 text-[16px] font-normal leading-7 text-[var(--ui-muted)]">
-                  MINION에 등록된 {scopeLabel} 경기 기록이 없습니다.
-                  선수 프로필과 소속팀 정보는 이 페이지에서 확인할 수 있습니다.
+                  <Copy source={"MINION에 등록된"} /> {scopeLabel} <Copy source={"경기 기록이 없습니다. 선수 프로필과 소속팀 정보는 이 페이지에서 확인할 수 있습니다."} />
                 </p>
                 <div className="mt-4 flex flex-wrap gap-4 text-[14px] font-medium">
-                  <Link href="/players" className="underline underline-offset-4">선수단 보기</Link>
-                  <Link href="/schedule" className="underline underline-offset-4">경기 일정 보기</Link>
+                  <Link href="/players" className="underline underline-offset-4"><Copy source={"선수단 보기"} /></Link>
+                  <Link href="/schedule" className="underline underline-offset-4"><Copy source={"경기 일정 보기"} /></Link>
                 </div>
               </div>
             )}
@@ -450,8 +456,8 @@ export async function PlayerDetailView({
         {playerLines.length > 0 ? <>
         {/* 5. 시즌 요약 */}
         <section>
-          <SectionHeading caption={scopeLabel}>시즌 요약</SectionHeading>
-            <Table><TableHeader><TableRow><TableHead scope="col" className="text-center">출전 세트</TableHead><TableHead scope="col" className="text-center">승률</TableHead><TableHead scope="col" className="text-center">KDA</TableHead><TableHead scope="col" className="text-center">최근 폼</TableHead><TableHead scope="col" className="text-center">공식 POM</TableHead></TableRow></TableHeader><TableBody><TableRow><TableCell className="text-center whitespace-nowrap"><strong className="px-1 text-base tabular-nums text-[var(--ui-ink)] sm:text-lg">{playerLines.length}</strong></TableCell><TableCell className="text-center whitespace-nowrap"><div className="min-w-0 px-1">
+          <SectionHeading caption={scopeLabel}><Copy source={"시즌 요약"} /></SectionHeading>
+            <Table><TableHeader><TableRow><TableHead scope="col" className="text-center"><Copy source={"출전 세트"} /></TableHead><TableHead scope="col" className="text-center"><Copy source={"승률"} /></TableHead><TableHead scope="col" className="text-center">KDA</TableHead><TableHead scope="col" className="text-center"><Copy source={"최근 폼"} /></TableHead><TableHead scope="col" className="text-center"><Copy source={"공식 POM"} /></TableHead></TableRow></TableHeader><TableBody><TableRow><TableCell className="text-center whitespace-nowrap"><strong className="px-1 text-base tabular-nums text-[var(--ui-ink)] sm:text-lg">{playerLines.length}</strong></TableCell><TableCell className="text-center whitespace-nowrap"><div className="min-w-0 px-1">
                   <strong className="text-base tabular-nums text-[var(--ui-ink)] sm:text-lg">{percentValue(playerLines.length ? (wins / playerLines.length) * 100 : null)}</strong>
                   <span className="ml-1.5 hidden whitespace-nowrap text-[13px] text-[var(--ui-muted)] lg:inline">{wins}W {losses}L</span>
                 </div></TableCell><TableCell className="text-center whitespace-nowrap"><div className="min-w-0 px-1">
@@ -464,7 +470,7 @@ export async function PlayerDetailView({
 
         {/* 5. 챔피언 */}
         <section>
-          <SectionHeading caption={`전체 ${championRows.length}개`}>챔피언</SectionHeading>
+          <SectionHeading caption={copyText("전체 {0}개", [championRows.length])}><Copy source={"챔피언"} /></SectionHeading>
           <ChampionUsageTable rows={championRows} />
         </section>
 
@@ -481,10 +487,10 @@ export async function PlayerDetailView({
                 champions={champions}
               />
             }
-          >최근 경기</SectionHeading>
+          ><Copy source={"최근 경기"} /></SectionHeading>
           {recentMatchRows.length === 0 ? (
             <div className="rounded-2xl border border-[var(--ui-border)] p-6 text-sm text-[var(--ui-muted)]">
-              최근 경기 데이터가 없습니다.
+              <Copy source={"최근 경기 데이터가 없습니다."} />
             </div>
           ) : (
             recentMatchRows.map((row) => (
@@ -510,12 +516,12 @@ export async function PlayerDetailView({
         {/* 7. 팬 평가 */}
         <section id="fan-reviews" className="scroll-mt-24">
           <div className="mb-3 flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
-            <h2 className="home-section-title text-[length:var(--ui-title-size)] text-[var(--ui-ink)]">팬 평가</h2>
+            <h2 className="home-section-title text-[length:var(--ui-title-size)] text-[var(--ui-ink)]"><Copy source={"팬 평가"} /></h2>
             <span className="text-sm font-semibold text-[var(--ui-muted)]">
-              팬 평점 <span className="font-bold tabular-nums text-[var(--ui-ink)]">{fanRatingValue}</span>
+              <Copy source={"팬 평점"} /> <span className="font-bold tabular-nums text-[var(--ui-ink)]">{fanRatingValue}</span>
             </span>
             <span className="text-sm font-semibold text-[var(--ui-muted)]">
-              팬 POG <span className="font-bold tabular-nums text-[var(--ui-ink)]">{playerFanPogSetIds.size}</span>
+              <Copy source={"팬 POG"} /> <span className="font-bold tabular-nums text-[var(--ui-ink)]">{playerFanPogSetIds.size}</span>
             </span>
           </div>
 
@@ -524,7 +530,7 @@ export async function PlayerDetailView({
               initialPage={{ items: reviewItems, nextCursor: reviewPage.nextCursor }} />
           ) : (
             <div className="rounded-xl bg-[var(--ui-card-bg)] p-4 text-base leading-7 text-[var(--ui-muted)]">
-              작성된 선수 리뷰가 아직 없습니다.
+              <Copy source={"작성된 선수 리뷰가 아직 없습니다."} />
             </div>
           )}
         </section>

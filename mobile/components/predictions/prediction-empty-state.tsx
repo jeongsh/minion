@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { Image } from 'expo-image';
 import { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
@@ -8,6 +9,7 @@ const EMPTY_BORDER = { dark: '#26735c', light: '#94dfc4' } as const;
 const CHARACTER_IMAGE = require('@/assets/characters/flag-4.png');
 
 export function PredictionEmptyState() {
+  const copyText = useCopy();
   const { colorScheme, fonts, theme } = useMinionTheme();
   const bob = useRef(new Animated.Value(0)).current;
 
@@ -30,8 +32,8 @@ export function PredictionEmptyState() {
       <Animated.View style={{ transform: [{ translateY }, { rotate }] }}>
         <Image contentFit="contain" source={CHARACTER_IMAGE} style={styles.character} />
       </Animated.View>
-      <Text style={[styles.title, { color: theme.ink, ...fonts.display }]}>찍을 경기가 아직 없어요</Text>
-      <Text style={[styles.body, { color: theme.muted, ...fonts.regular }]}>다른 주차나 대회를 선택하면 예측판이 다시 열려요.</Text>
+      <Text style={[styles.title, { color: theme.ink, ...fonts.display }]}>{copyText("찍을 경기가 아직 없어요")}</Text>
+      <Text style={[styles.body, { color: theme.muted, ...fonts.regular }]}>{copyText("다른 주차나 대회를 선택하면 예측판이 다시 열려요.")}</Text>
     </View>
   );
 }

@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { Image } from 'expo-image';
 import { useIsFocused } from '@react-navigation/native';
 import RefreshCw from 'lucide-react-native/icons/refresh-cw';
@@ -78,14 +79,16 @@ function TimelineMarker({ latest }: { latest: boolean }) {
 }
 
 function EventContent({ event, teamA, teamB }: { event: LiveEvent; teamA: MobileTeamSummary | null; teamB: MobileTeamSummary | null }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
-  if (event.type === 'end') return <Text numberOfLines={1} style={{ color: theme.ink, ...fonts.medium, fontSize: 13 }}>경기 종료</Text>;
+  if (event.type === 'end') return <Text numberOfLines={1} style={{ color: theme.ink, ...fonts.medium, fontSize: 13 }}>{copyText("경기 종료")}</Text>;
   if (event.type === 'kill') return <View style={styles.eventPair}><Participant championId={event.killerChampionId} name={event.killerSummonerName} reverse /><View style={styles.eventIcon}><Sword color={theme.muted} size={18} /></View><Participant championId={event.victimChampionId} defeated name={event.victimSummonerName} /></View>;
   const team = event.teamId === teamA?.id ? teamA : event.teamId === teamB?.id ? teamB : null;
-  return <View style={styles.eventPair}><View style={styles.eventTeam}><View style={[styles.avatar, { backgroundColor: theme.cardHover }]}><TeamLogo plain size={24} team={team} themeAware /></View><Text numberOfLines={1} style={{ color: theme.ink, flexShrink: 1, ...fonts.medium, fontSize: 13, textAlign: 'right' }}>{team?.shortName ?? '?'}</Text></View><View style={styles.eventIcon}><Sword color={theme.muted} size={18} /></View><View style={styles.objective}><View style={[styles.avatar, { backgroundColor: theme.cardHover }]}><ObjectiveIcon path={objectivePath(event)} size={24} tintColor={event.type === 'tower' || event.type === 'inhibitor' ? theme.muted : undefined} /></View><Text numberOfLines={1} style={{ color: theme.ink, flexShrink: 1, ...fonts.medium, fontSize: 13 }}>{eventLabel(event)}</Text></View></View>;
+  return <View style={styles.eventPair}><View style={styles.eventTeam}><View style={[styles.avatar, { backgroundColor: theme.cardHover }]}><TeamLogo plain size={24} team={team} themeAware /></View><Text numberOfLines={1} style={{ color: theme.ink, flexShrink: 1, ...fonts.medium, fontSize: 13, textAlign: 'right' }}>{team?.shortName ?? '?'}</Text></View><View style={styles.eventIcon}><Sword color={theme.muted} size={18} /></View><View style={styles.objective}><View style={[styles.avatar, { backgroundColor: theme.cardHover }]}><ObjectiveIcon path={objectivePath(event)} size={24} tintColor={event.type === 'tower' || event.type === 'inhibitor' ? theme.muted : undefined} /></View><Text numberOfLines={1} style={{ color: theme.ink, flexShrink: 1, ...fonts.medium, fontSize: 13 }}>{copyText(eventLabel(event))}</Text></View></View>;
 }
 
 export function LiveMatchFeed({ matchId, teamA, teamB }: { matchId: string; teamA: MobileTeamSummary | null; teamB: MobileTeamSummary | null }) {
+  const copyText = useCopy();
   const focused = useIsFocused();
   const { fonts, theme } = useMinionTheme();
   const [data, setData] = useState<LiveResponse>({ status: 'unavailable' });
@@ -104,12 +107,12 @@ export function LiveMatchFeed({ matchId, teamA, teamB }: { matchId: string; team
   const status = loading && !data.events ? 'loading' : data.status;
   const events = data.events ?? [];
   return (
-    <View accessibilityLabel="라이브 경기 피드">
+    <View accessibilityLabel={copyText("라이브 경기 피드")}>
       <View style={styles.header}>
-        {status === 'live' ? <View style={styles.liveLabel}><View style={[styles.liveDot, { backgroundColor: theme.accent }]} /><Text style={{ color: theme.ink, ...fonts.medium, fontSize: 12 }}>LIVE</Text></View> : <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 13 }}>{statusText(status)}</Text>}
-        <View style={styles.headerActions}>{status === 'live' ? <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 12 }}>{clock(data.durationSeconds)}</Text> : null}<Pressable accessibilityLabel="새로고침" disabled={loading} onPress={() => void subscription.current?.refresh()} style={styles.refresh}><RefreshCw color={theme.muted} size={16} /></Pressable></View>
+        {status === 'live' ? <View style={styles.liveLabel}><View style={[styles.liveDot, { backgroundColor: theme.accent }]} /><Text style={{ color: theme.ink, ...fonts.medium, fontSize: 12 }}>LIVE</Text></View> : <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 13 }}>{copyText(statusText(status))}</Text>}
+        <View style={styles.headerActions}>{status === 'live' ? <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 12 }}>{clock(data.durationSeconds)}</Text> : null}<Pressable accessibilityLabel={copyText("새로고침")} disabled={loading} onPress={() => void subscription.current?.refresh()} style={styles.refresh}><RefreshCw color={theme.muted} size={16} /></Pressable></View>
       </View>
-      {events.length === 0 ? <View style={[styles.empty, { backgroundColor: theme.card }]}><Text style={{ color: theme.muted, ...fonts.regular, fontSize: 13 }}>{status === 'live' ? '곧 새 소식이 올라옵니다...' : '아직 표시할 이벤트가 없습니다.'}</Text></View> : <View style={styles.timeline}><View pointerEvents="none" style={[styles.timelineLine, { backgroundColor: theme.accent }]} />{events.map((event, index) => <View key={event.id} style={[styles.eventRow, { backgroundColor: theme.card }]}><TimelineMarker latest={index === 0} /><Text style={{ color: theme.muted, ...fonts.medium, fontSize: 12, width: 40 }}>{clock(event.time)}</Text><EventContent event={event} teamA={teamA} teamB={teamB} /></View>)}</View>}
+      {events.length === 0 ? <View style={[styles.empty, { backgroundColor: theme.card }]}><Text style={{ color: theme.muted, ...fonts.regular, fontSize: 13 }}>{status === 'live' ? copyText("곧 새 소식이 올라옵니다...") : copyText("아직 표시할 이벤트가 없습니다.")}</Text></View> : <View style={styles.timeline}><View pointerEvents="none" style={[styles.timelineLine, { backgroundColor: theme.accent }]} />{events.map((event, index) => <View key={event.id} style={[styles.eventRow, { backgroundColor: theme.card }]}><TimelineMarker latest={index === 0} /><Text style={{ color: theme.muted, ...fonts.medium, fontSize: 12, width: 40 }}>{clock(event.time)}</Text><EventContent event={event} teamA={teamA} teamB={teamB} /></View>)}</View>}
     </View>
   );
 }

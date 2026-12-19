@@ -1,3 +1,4 @@
+import { getServerCopy } from "@/i18n/server";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -15,9 +16,10 @@ export async function generateMetadata({
 }: {
   params: Promise<{ teamSlug: string }>;
 }): Promise<Metadata> {
+  const translateMeta = await getServerCopy();
   const { teamSlug } = await params;
   const fanSlug = getTeamByRouteKey(teamSlug)?.fanSiteHost ?? teamSlug;
-  return { title: "경기 일정", alternates: { canonical: `/fan/${fanSlug}/matches` } };
+  return { title: translateMeta("경기 일정"), alternates: { canonical: `/fan/${fanSlug}/matches` } };
 }
 
 export default async function FanSchedulePage({

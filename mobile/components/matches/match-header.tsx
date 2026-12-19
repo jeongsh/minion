@@ -1,3 +1,5 @@
+import { useLocale } from 'use-intl';
+import { useCopy } from "@/lib/i18n";
 import { Image } from 'expo-image';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -37,6 +39,7 @@ function CompactTeamBlock({ align, team, teamName }: { align: 'left' | 'right'; 
 }
 
 function PlayerHighlight({ label, player }: { label: string; player: MobileMatchHeader['pomPlayer'] }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   const uri = player?.profileImage?.url;
   return (
@@ -48,18 +51,20 @@ function PlayerHighlight({ label, player }: { label: string; player: MobileMatch
           <Text style={[styles.pomAvatarFallback, { color: theme.muted, ...fonts.medium }]}>{player?.name?.slice(0, 2) ?? '-'}</Text>
         )}
       </View>
-      <Text style={[styles.pomLabel, { color: theme.muted, ...fonts.medium }]}>{label}</Text>
-      <Text numberOfLines={1} style={[styles.pomName, { color: theme.ink, ...fonts.medium }]}>{player?.name ?? '집계 전'}</Text>
+      <Text style={[styles.pomLabel, { color: theme.muted, ...fonts.medium }]}>{copyText(label)}</Text>
+      <Text numberOfLines={1} style={[styles.pomName, { color: theme.ink, ...fonts.medium }]}>{player?.name ?? copyText("집계 전")}</Text>
     </View>
   );
 }
 
 export function MatchHeader({ header, match }: { header: MobileMatchHeader; match: MobileMatchSummary }) {
+  const copyText = useCopy();
+  const locale = useLocale();
   const { fonts, theme } = useMinionTheme();
   const teamAResult: 'WIN' | 'LOSS' | null = match.winnerTeamId ? (match.winnerTeamId === match.teamA?.id ? 'WIN' : 'LOSS') : null;
   const teamBResult: 'WIN' | 'LOSS' | null = match.winnerTeamId ? (match.winnerTeamId === match.teamB?.id ? 'WIN' : 'LOSS') : null;
   const hasScore = match.teamAScore !== null || match.teamBScore !== null;
-  const dateLabel = formatDateTime(match.startsAt);
+  const dateLabel = formatDateTime(match.startsAt, locale);
 
   return (
     <View style={styles.root}>
@@ -69,11 +74,11 @@ export function MatchHeader({ header, match }: { header: MobileMatchHeader; matc
           <PlayerHighlight label="POM" player={header.pomPlayer} />
         ) : (
           <View style={[styles.statusBadge, { backgroundColor: theme.ink }]}>
-            <Text style={[styles.statusBadgeText, { color: theme.surface, ...fonts.medium }]}>{header.statusLabel}</Text>
+            <Text style={[styles.statusBadgeText, { color: theme.surface, ...fonts.medium }]}>{copyText(header.statusLabel)}</Text>
           </View>
         )}
         <Text numberOfLines={1} style={[styles.stageLabel, { color: theme.muted, ...fonts.medium }]}>
-          {header.stageName} · BO{header.bestOf ?? '-'}
+          {copyText(header.stageName)} · BO{header.bestOf ?? '-'}
         </Text>
       </View>
 
@@ -106,9 +111,9 @@ export function MatchHeader({ header, match }: { header: MobileMatchHeader; matc
   );
 }
 
-function formatDateTime(iso: string) {
+function formatDateTime(iso: string, locale: string) {
   const date = new Date(iso);
-  const formatter = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
+  const formatter = new Intl.DateTimeFormat(locale, { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
   return formatter.format(date).replace(/\.$/, '');
 }
 

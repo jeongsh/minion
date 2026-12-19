@@ -1,3 +1,5 @@
+import { useCopy } from "@/components/use-copy";
+import { Copy } from "@/components/i18n";
 import type { CSSProperties } from "react";
 import { championImage } from "@/lib/champions";
 import { TeamLogo } from "@/components/ui/team-logo";
@@ -52,17 +54,18 @@ export function Legend({ names, colors, variant = "dot" }: { names: string[]; co
 
 /** 반원 게이지. 왼쪽 호가 teamA, 오른쪽 호가 teamB이고 가운데에 우세 팀 승률을 쓴다. */
 export function WinProbabilityGauge({ names, colors, probabilityA }: { names: string[]; colors: string[]; probabilityA: number }) {
+  const copyText = useCopy();
   const length = Math.PI * 80;
   const favored = probabilityA >= 50 ? 0 : 1;
   const favoredProbability = favored === 0 ? probabilityA : 100 - probabilityA;
   return (
     <ChartReveal className="w-full">
-      <svg viewBox="0 0 200 116" className="mx-auto block w-full max-w-[200px]" role="img" aria-label={`AI 예상 승률 ${names[0]} ${probabilityA}%, ${names[1]} ${100 - probabilityA}%`}>
+      <svg viewBox="0 0 200 116" className="mx-auto block w-full max-w-[200px]" role="img" aria-label={copyText("AI 예상 승률 {0} {1}%, {2} {3}%", [names[0], probabilityA, names[1], 100 - probabilityA])}>
         <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke={colors[1]} strokeWidth="16" />
         <path data-arc d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke={colors[0]} strokeWidth="16" strokeDasharray={`${length} ${length}`}
           style={{ "--arc-length": length, "--arc-offset": length * (1 - probabilityA / 100) } as Style} />
         <text x="100" y="84" textAnchor="middle" className="fill-[var(--ui-ink)] text-[28px] font-black tabular-nums">{favoredProbability}%</text>
-        <text x="100" y="108" textAnchor="middle" className="fill-[var(--ui-muted)] text-[13px] font-medium">{names[favored]} 승리 확률</text>
+        <text x="100" y="108" textAnchor="middle" className="fill-[var(--ui-muted)] text-[13px] font-medium">{names[favored]} <Copy source={"승리 확률"} /></text>
       </svg>
     </ChartReveal>
   );
@@ -88,7 +91,7 @@ function LaneSide({ lane, color, max, side, index, playerName }: {
   );
   return (
     <div className={`flex min-w-0 items-center gap-2 ${side === "left" ? "justify-end" : "justify-start"}`}>
-      {side === "left" ? <>{label}{bar}</> : <>{bar}{label}</>}
+      {side === "left" ? <><Copy source={label} />{bar}</> : <>{bar}<Copy source={label} /></>}
     </div>
   );
 }
@@ -99,9 +102,10 @@ export function LaneGoldChart({ lanes, colors, playerName }: {
   colors: string[];
   playerName: (id: string) => string;
 }) {
+  const copyText = useCopy();
   const max = Math.max(300, ...lanes.flat().map((lane) => Math.abs(lane.goldDiffAt15 ?? 0)));
   return (
-    <div className="grid gap-3.5" role="list" aria-label="라인별 평균 15분 골드 격차">
+    <div className="grid gap-3.5" role="list" aria-label={copyText("라인별 평균 15분 골드 격차")}>
       {LANE_POSITIONS.map((position, index) => {
         const [a, b] = lanes.map((items) => items.find((lane) => lane.position === position));
         return (
@@ -125,6 +129,7 @@ const DRAGON_MAX = 16;
 
 /** 팀별 첫 드래곤 처치 시각 점그림. 같은 시각대 점은 위아래로 번갈아 쌓는다. */
 export function FirstDragonChart({ names, colors, minutes }: { names: string[]; colors: string[]; minutes: number[][] }) {
+  const copyText = useCopy();
   const position = (value: number) => (Math.min(DRAGON_MAX, Math.max(DRAGON_MIN, value)) - DRAGON_MIN) / (DRAGON_MAX - DRAGON_MIN) * 100;
   return (
     <div className="grid gap-3">
@@ -134,7 +139,7 @@ export function FirstDragonChart({ names, colors, minutes }: { names: string[]; 
         return (
           <div key={row} className="grid grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-3">
             <span className="truncate text-sm font-medium text-[var(--ui-ink)]">{names[row]}</span>
-            <div className="relative h-10" role="img" aria-label={`${names[row]} 첫 드래곤 ${values.map(minuteLabel).join(", ") || "기록 없음"}`}>
+            <div className="relative h-10" role="img" aria-label={copyText("{0} 첫 드래곤 {1}", [names[row], values.map(minuteLabel).join(", ") || copyText("기록 없음")])}>
               <span aria-hidden className="absolute inset-x-0 top-1/2 h-px bg-[var(--ui-border)]" />
               {values.map((value, index) => {
                 const bucket = Math.round(value * 2);
@@ -156,10 +161,10 @@ export function FirstDragonChart({ names, colors, minutes }: { names: string[]; 
         <span />
         <div className="relative h-5">
           {[5, 10, 15].map((tick) => (
-            <span key={tick} className={`absolute -translate-x-1/2 whitespace-nowrap ${META}`} style={{ left: `${position(tick)}%` }}>{tick}분</span>
+            <span key={tick} className={`absolute -translate-x-1/2 whitespace-nowrap ${META}`} style={{ left: `${position(tick)}%` }}>{tick}<Copy source={"분"} /></span>
           ))}
         </div>
-        <span className={`text-right ${META}`}>평균</span>
+        <span className={`text-right ${META}`}><Copy source={"평균"} /></span>
       </div>
     </div>
   );
@@ -185,12 +190,12 @@ export function SideWinRates({ names, teams, logos }: { names: string[]; teams: 
             const rate = record.games ? Math.round(record.wins / record.games * 100) : null;
             return (
               <div key={side.key} className="grid grid-cols-[36px_minmax(0,1fr)_40px_44px] items-center gap-3">
-                <span className={META}>{side.label}</span>
+                <span className={META}><Copy source={side.label} /></span>
                 <span className={`flex ${BAR}`} style={{ background: TRACK }}>
                   {rate == null ? null : <Bar percent={rate} color={side.color} index={row * 2 + index} />}
                 </span>
                 <span className={`text-right ${VALUE}`}>{rate == null ? "-" : `${rate}%`}</span>
-                <span className={`text-right ${META}`}>{record.games}세트</span>
+                <span className={`text-right ${META}`}>{record.games}<Copy source={"세트"} /></span>
               </div>
             );
           })}
@@ -210,6 +215,7 @@ export function ChampionPriorityMap({ names, colors, items, champions }: {
 }
 
 export function LeagueRecordBar({ record, colors }: { record: LeagueSetRecord; colors: string[] }) {
+  const copyText = useCopy();
   const total = record.winsA + record.winsB;
   const rateA = Math.round(record.winsA / total * 100);
   const leagues = [regionLeague(record.regionA), regionLeague(record.regionB)];
@@ -223,12 +229,12 @@ export function LeagueRecordBar({ record, colors }: { record: LeagueSetRecord; c
           </span>
         ))}
       </div>
-      <div className={`flex overflow-hidden ${BAR}`} style={{ background: colors[1] }} role="img" aria-label={`${leagues[0]} ${record.winsA}세트, ${leagues[1]} ${record.winsB}세트`}>
+      <div className={`flex overflow-hidden ${BAR}`} style={{ background: colors[1] }} role="img" aria-label={copyText("{0} {1}세트, {2} {3}세트", [leagues[0], record.winsA, leagues[1], record.winsB])}>
         <span data-bar className="block h-full" style={{ width: `${rateA}%`, background: colors[0] }} />
       </div>
       <div className={`flex justify-between tabular-nums ${META}`}>
-        <span>{record.winsA}세트 승리</span>
-        <span>{record.winsB}세트 승리</span>
+        <span>{record.winsA}<Copy source={"세트 승리"} /></span>
+        <span>{record.winsB}<Copy source={"세트 승리"} /></span>
       </div>
     </div>
   );
@@ -238,13 +244,13 @@ function AccuracyRow({ label, bucket, index }: { label: string; bucket: Accuracy
   const rate = accuracyRate(bucket, ACCURACY_MIN_SEGMENT);
   return (
     <div className="grid grid-cols-[88px_minmax(0,1fr)_64px] items-center gap-3">
-      <span className="text-sm font-medium text-[var(--ui-text)]">{label}</span>
+      <span className="text-sm font-medium text-[var(--ui-text)]"><Copy source={label} /></span>
       <span className={`flex ${BAR}`} style={{ background: TRACK }}>
         {rate == null ? null : <Bar percent={rate} color={ACCURACY_FILL} index={index} />}
       </span>
       <span className="text-right">
         {rate == null
-          ? <span className={META}>{bucket.graded}경기</span>
+          ? <span className={META}>{bucket.graded}<Copy source={"경기"} /></span>
           : <span className={VALUE}>{rate}%</span>}
       </span>
     </div>
@@ -252,6 +258,7 @@ function AccuracyRow({ label, bucket, index }: { label: string; bucket: Accuracy
 }
 
 export function AccuracySummary({ accuracy }: { accuracy: MatchPreviewAccuracy }) {
+  const copyText = useCopy();
   const rate = accuracyRate(accuracy.all);
   const circumference = 2 * Math.PI * 40;
   const misses = accuracy.recent.filter((hit) => !hit).length;
@@ -259,7 +266,7 @@ export function AccuracySummary({ accuracy }: { accuracy: MatchPreviewAccuracy }
     <div className="grid gap-5">
       <div className="grid grid-cols-1 items-center gap-5 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-8">
         <div className="flex items-center gap-4">
-          <svg viewBox="0 0 100 100" className="h-24 w-24 shrink-0" role="img" aria-label={rate == null ? "적중률 집계 중" : `적중률 ${rate}%`}>
+          <svg viewBox="0 0 100 100" className="h-24 w-24 shrink-0" role="img" aria-label={rate == null ? "적중률 집계 중" : copyText("적중률 {0}%", [rate])}>
             <circle cx="50" cy="50" r="40" fill="none" stroke={TRACK} strokeWidth="10" />
             {rate != null ? (
               <circle data-arc cx="50" cy="50" r="40" fill="none" stroke={ACCURACY_FILL} strokeWidth="10" strokeLinecap="round"
@@ -269,27 +276,27 @@ export function AccuracySummary({ accuracy }: { accuracy: MatchPreviewAccuracy }
             <text x="50" y="57" textAnchor="middle" className="fill-[var(--ui-ink)] text-[20px] font-black tabular-nums">{rate == null ? "-" : `${rate}%`}</text>
           </svg>
           <div className="min-w-0">
-            <strong className="block text-base font-bold text-[var(--ui-ink)]">{accuracy.season} 시즌</strong>
+            <strong className="block text-base font-bold text-[var(--ui-ink)]">{accuracy.season} <Copy source={"시즌"} /></strong>
             <span className={`block tabular-nums ${META}`}>
-              {rate == null ? `${ACCURACY_MIN_GRADED}경기부터 공개` : `${accuracy.all.graded}경기 중 ${accuracy.all.hits}경기 적중`}
+              {rate == null ? copyText("{0}경기부터 공개", [ACCURACY_MIN_GRADED]) : copyText("{0}경기 중 {1}경기 적중", [accuracy.all.graded, accuracy.all.hits])}
             </span>
           </div>
         </div>
         <div className="grid gap-3">
-          <AccuracyRow label="국내 대회" bucket={accuracy.domestic} index={0} />
-          <AccuracyRow label="국제 대회" bucket={accuracy.international} index={1} />
-          <AccuracyRow label="확신 70% 이상" bucket={accuracy.confident} index={2} />
+          <AccuracyRow label={copyText("국내 대회")} bucket={accuracy.domestic} index={0} />
+          <AccuracyRow label={copyText("국제 대회")} bucket={accuracy.international} index={1} />
+          <AccuracyRow label={copyText("확신 70% 이상")} bucket={accuracy.confident} index={2} />
         </div>
       </div>
       {accuracy.recent.length ? (
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--ui-border)] pt-4">
-          <span className="text-sm font-medium text-[var(--ui-text)]">최근 {accuracy.recent.length}경기</span>
+          <span className="text-sm font-medium text-[var(--ui-text)]"><Copy source={"최근"} /> {accuracy.recent.length}<Copy source={"경기"} /></span>
           <span className="flex gap-1.5" role="img" aria-label={accuracy.recent.toReversed().map((hit) => hit ? "적중" : "빗나감").join(" ")}>
             {accuracy.recent.toReversed().map((hit, index) => (
               <span key={index} data-pop className="h-4 w-4 rounded" style={{ background: hit ? ACCURACY_FILL : NEUTRAL_FILL, "--i": index } as Style} />
             ))}
           </span>
-          <span className={`tabular-nums ${META}`}>{accuracy.recent.length - misses}적중 {misses}빗나감</span>
+          <span className={`tabular-nums ${META}`}>{accuracy.recent.length - misses}<Copy source={"적중"} /> {misses}<Copy source={"빗나감"} /></span>
         </div>
       ) : null}
     </div>

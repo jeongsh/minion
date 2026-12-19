@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -10,6 +11,7 @@ import type { Team } from "@/lib/types";
 const SWITCHABLE_TABS = new Set(["matches", "players", "community", "instagram", "videos"]);
 
 export function TeamSwitcher({ team, pathname }: { team?: Team; pathname: string }) {
+  const copyText = useCopy();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -43,7 +45,7 @@ export function TeamSwitcher({ team, pathname }: { team?: Team; pathname: string
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-haspopup="menu"
-        aria-label={team ? `현재 ${team.name} 팬페이지, 팀 전환` : "팬사이트 이동"}
+        aria-label={team ? copyText("현재 {0} 팬페이지, 팀 전환", [copyText(team.name)]) : copyText("팬사이트 이동")}
         className="flex items-center gap-2 rounded-full border border-[#e8eaf0] bg-[#f8f9fb] py-1 pl-1.5 pr-2.5 transition hover:border-[#cfd4df]"
       >
         {team?.logoUrl ? (
@@ -52,7 +54,7 @@ export function TeamSwitcher({ team, pathname }: { team?: Team; pathname: string
         ) : (
           <span className="h-2 w-2 rounded-full bg-accent" />
         )}
-        <span className="text-sm font-black text-[#111827]">{team?.shortName ?? "팬사이트"}</span>
+        <span className="text-sm font-black text-[#111827]">{team?.shortName ?? copyText("팬사이트")}</span>
         <svg
           aria-hidden="true"
           viewBox="0 0 16 16"
@@ -70,7 +72,7 @@ export function TeamSwitcher({ team, pathname }: { team?: Team; pathname: string
       {open ? (
         <div
           role="menu"
-          aria-label="팀 팬페이지 이동"
+          aria-label={copyText("팀 팬페이지 이동")}
           className="absolute left-0 top-[calc(100%+10px)] z-50 w-60 rounded-2xl border border-[#e8eaf0] bg-surface p-2 shadow-xl shadow-black/10"
         >
           <div className="max-h-[60vh] overflow-y-auto">
@@ -84,7 +86,7 @@ export function TeamSwitcher({ team, pathname }: { team?: Team; pathname: string
                 !team && pathname === "/" ? "bg-[#f4f5f8] text-[#111827]" : "text-[#667085] hover:bg-[#f8f9fb] hover:text-[#111827]"
               }`}
             >
-              MINION 홈
+              {copyText("MINION 홈")}
             </Link>
             <div className="mb-1 border-t border-[#f0f2f5]" />
             {allTeams.map((item) => {
@@ -106,7 +108,7 @@ export function TeamSwitcher({ team, pathname }: { team?: Team; pathname: string
                     <img src={item.logoUrl} alt="" className="h-7 w-7 rounded-full bg-white object-contain p-0.5" />
                   ) : null}
                   <span className="text-sm font-bold text-[#111827]">{item.shortName}</span>
-                  <span className="min-w-0 flex-1 truncate text-[13px] text-[#98a2b3]">{item.name}</span>
+                  <span className="min-w-0 flex-1 truncate text-[13px] text-[#98a2b3]">{copyText(item.name)}</span>
                   {isCurrent ? <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" /> : null}
                 </Link>
               );

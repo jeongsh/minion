@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
@@ -9,6 +10,7 @@ function Bone({ style }: { style?: StyleProp<ViewStyle> }) {
 }
 
 export function TournamentLoadingSkeleton() {
+  const copyText = useCopy();
   const { theme } = useMinionTheme();
   const opacity = useRef(new Animated.Value(0.5)).current;
 
@@ -24,7 +26,7 @@ export function TournamentLoadingSkeleton() {
   }, [opacity]);
 
   return (
-    <Animated.View accessibilityLabel="대회 정보 불러오는 중" accessibilityRole="progressbar" accessibilityState={{ busy: true }} style={[styles.root, { opacity }]}>
+    <Animated.View accessibilityLabel={copyText("대회 정보 불러오는 중")} accessibilityRole="progressbar" accessibilityState={{ busy: true }} style={[styles.root, { opacity }]}>
       <Bone style={{ height: 28, maxWidth: '100%', width: 240 }} />
       <View style={[styles.bracket, { backgroundColor: theme.surface, borderColor: theme.border }]}>
         <View style={styles.rounds}>

@@ -1,3 +1,6 @@
+import { createCopy } from "@/components/use-copy";
+import { getTranslations } from "next-intl/server";
+import { Copy } from "@/components/i18n";
 import { Eye, ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
@@ -7,7 +10,7 @@ import { CommentForm } from "@/components/community/comment-form";
 import { CommentList } from "@/components/community/comment-list";
 import { CommentCount, CommentStateProvider } from "@/components/community/comment-state";
 import { PostContentViewer } from "@/components/community/editor/post-content-viewer";
-import { formatRelativeOrDate } from "@/components/community/format";
+import { RelativeDate } from "@/components/community/relative-date";
 import { PostOwnerActions } from "@/components/community/post-owner-actions";
 import { PostMobileActions } from "@/components/community/post-mobile-actions";
 import { PostNoticeAction } from "@/components/community/post-notice-action";
@@ -47,6 +50,7 @@ export async function PostView({
   currentGuestKey?: string | null;
   miniconPacks?: MiniconPack[];
 }) {
+  const copyText = createCopy(await getTranslations());
   canManage = canManage || await canManageStudioContent(post);
   const managedAiCommentIds = (await Promise.all(comments.map(async comment => await canManageStudioContent(comment) ? comment.id : null))).filter((id): id is string => id !== null);
   const boardHref = scope === "team" && teamSlug ? `/fan/${teamSlug}/community` : "/community";
@@ -69,14 +73,14 @@ export async function PostView({
       <section className="mobile-surface-section overflow-hidden rounded-[var(--ui-card-radius)] border border-[var(--ui-border)] bg-transparent">
         <header className="px-[14px] pb-5 pt-4 md:px-8 md:pb-6 md:pt-8">
           <div className="hidden items-center justify-between gap-4 md:flex">
-            <Link href={boardHref} className="hidden items-center gap-1 text-sm font-normal text-[var(--tp)] hover:opacity-70 md:inline-flex"><ArrowLeft size={16} strokeWidth={2} />목록으로</Link>
+            <Link href={boardHref} className="hidden items-center gap-1 text-sm font-normal text-[var(--tp)] hover:opacity-70 md:inline-flex"><ArrowLeft size={16} strokeWidth={2} /><Copy source={"목록으로"} /></Link>
             <div className="flex flex-wrap items-center justify-end gap-2">
               {canSetNotice ? <PostNoticeAction postId={post.id} scope={scope} teamSlug={teamSlug} isNotice={post.isNotice} isGlobalNotice={post.isGlobalNotice} /> : null}
               {canManage ? <PostOwnerActions postId={post.id} scope={scope} teamSlug={teamSlug} /> : isGuestOwner ? <PostOwnerActions postId={post.id} scope={scope} teamSlug={teamSlug} guest /> : null}
             </div>
           </div>
           <h1 className={`text-xl leading-[1.45] md:mt-2 md:leading-[1.35] ${blinded ? "font-medium text-[var(--ui-muted)]" : "font-bold text-[var(--ui-ink)]"}`}>
-            {blinded ? blindLabel(post.blindedSource, "post") : post.title}
+            {blinded ? copyText(blindLabel(post.blindedSource, "post")) : post.title}
           </h1>
 
           <div className="mt-3 flex items-center">
@@ -94,7 +98,7 @@ export async function PostView({
               teamSlug={teamSlug}
               detailMeta={(
                 <span className="inline-flex items-center gap-1.5">
-                  <span>{formatRelativeOrDate(post.createdAt)}</span>
+                  <span><RelativeDate value={post.createdAt} /></span>
                   <span aria-hidden>·</span>
                   <span className="inline-flex items-center gap-1"><Eye size={13} strokeWidth={1.8} />{post.viewCount.toLocaleString("ko-KR")}</span>
                 </span>
@@ -137,11 +141,11 @@ export async function PostView({
           </div>
         </div>
 
-        <section aria-label="댓글">
+        <section aria-label={copyText("댓글")}>
           <div className="flex items-baseline gap-1 px-[14px] py-4 md:px-8 md:py-4">
-            <h2 className="text-[15px] font-bold leading-[1.5] text-[var(--ui-ink)] md:text-lg">댓글</h2>
+            <h2 className="text-[15px] font-bold leading-[1.5] text-[var(--ui-ink)] md:text-lg"><Copy source={"댓글"} /></h2>
             <span className="text-[13px] font-medium leading-[1.5] text-[var(--tp)] md:text-base"><CommentCount fallback={post.commentCount} /></span>
-            <span className="ml-auto hidden text-[13px] font-normal text-[var(--ui-muted)] md:block">Ctrl + Enter로 등록</span>
+            <span className="ml-auto hidden text-[13px] font-normal text-[var(--ui-muted)] md:block"><Copy source={"Ctrl + Enter로 등록"} /></span>
           </div>
           <div className="hidden px-4 pb-5 md:block md:px-8 md:pb-8">
             <CommentForm postId={post.id} scope={scope} teamSlug={teamSlug} isGuest={!viewerId} miniconPacks={miniconPacks} />

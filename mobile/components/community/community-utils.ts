@@ -1,3 +1,4 @@
+import { localizedElapsedTime } from '@/lib/schedule-dates';
 import type { MobileCommunityPostSummary, TiptapDocument, TiptapNode } from '@/lib/api-client';
 
 export const HUB_BOARDS = [
@@ -37,7 +38,8 @@ export function displayAuthor(author: MobileCommunityPostSummary['author']) {
   return author.nickname ?? author.guestIpLabel ?? '작성자 없음';
 }
 
-export function formatCommunityDate(value: string) {
+export function formatCommunityDate(value: string, locale: string) {
+  if (locale !== 'ko') return localizedElapsedTime(value, locale);
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';
   const elapsed = Date.now() - date.getTime();

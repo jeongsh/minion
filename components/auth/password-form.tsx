@@ -1,5 +1,6 @@
 "use client";
 
+import { Copy, useCopy } from "@/components/i18n";
 import { useActionState, useEffect, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -7,6 +8,7 @@ import { INITIAL_PASSWORD_STATE } from "@/lib/auth/action-state";
 import { changePasswordAction } from "@/lib/auth/actions";
 
 export function PasswordForm() {
+  const copyText = useCopy();
   const [state, formAction, pending] = useActionState(
     changePasswordAction,
     INITIAL_PASSWORD_STATE,
@@ -27,21 +29,21 @@ export function PasswordForm() {
       <Field
         id="currentPassword"
         name="currentPassword"
-        label="현재 비밀번호"
+        label={copyText("현재 비밀번호")}
         autoComplete="current-password"
       />
       <Field
         id="newPassword"
         name="newPassword"
-        label="새 비밀번호"
+        label={copyText("새 비밀번호")}
         autoComplete="new-password"
         minLength={6}
-        hint="6자 이상 입력해주세요."
+        hint={copyText("6자 이상 입력해주세요.")}
       />
       <Field
         id="confirmPassword"
         name="confirmPassword"
-        label="새 비밀번호 확인"
+        label={copyText("새 비밀번호 확인")}
         autoComplete="new-password"
         minLength={6}
       />
@@ -52,12 +54,12 @@ export function PasswordForm() {
           className="text-sm"
           style={{ color: state.status === "error" ? "#dc2626" : "#16a34a" }}
         >
-          {state.message}
+          <Copy source={state.message} />
         </p>
       ) : null}
 
       <Button type="submit" disabled={pending} className="h-11 self-start rounded-lg px-5 font-bold">
-        {pending ? "변경 중..." : "비밀번호 변경"}
+        {pending ? copyText("변경 중...") : copyText("비밀번호 변경")}
       </Button>
     </form>
   );

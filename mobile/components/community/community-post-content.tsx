@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { Image } from 'expo-image';
 import Check from 'lucide-react-native/icons/check';
 import ExternalLink from 'lucide-react-native/icons/external-link';
@@ -17,6 +18,7 @@ export function CommunityPostContent({ document }: { document: TiptapDocument })
 }
 
 function BlockNode({ node, bodyStyle, depth = 0 }: { node: TiptapNode; bodyStyle: TextStyle; depth?: number }) {
+  const copyText = useCopy();
   const { colorScheme, fonts, theme } = useMinionTheme();
   const foreground = colorScheme === 'dark' ? '#f8f8f8' : '#111827';
   if (node.type === 'paragraph') return <Text style={[styles.paragraph, bodyStyle, { color: foreground }]}>{inlineContent(node, theme.accent)}</Text>;
@@ -51,13 +53,14 @@ function BlockNode({ node, bodyStyle, depth = 0 }: { node: TiptapNode; bodyStyle
     if (!href) return null;
     const provider = socialEmbedProvider(href, node.attrs?.type);
     if (provider) return <SocialEmbed href={href} key={`${href}:${provider}:${colorScheme}`} provider={provider} />;
-    return <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(href)} style={[styles.embed, { backgroundColor: theme.surfaceMuted }]}><View style={styles.embedShade} /><ExternalLink color="#fff" size={24} /><Text numberOfLines={2} style={{ color: '#fff', ...fonts.medium, fontSize: 14 }}>{String(node.attrs?.title ?? '외부 콘텐츠 열기')}</Text></Pressable>;
+    return <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(href)} style={[styles.embed, { backgroundColor: theme.surfaceMuted }]}><View style={styles.embedShade} /><ExternalLink color="#fff" size={24} /><Text numberOfLines={2} style={{ color: '#fff', ...fonts.medium, fontSize: 14 }}>{String(node.attrs?.title ?? copyText('외부 콘텐츠 열기'))}</Text></Pressable>;
   }
   if (node.type === 'poll') return <PollNode node={node} />;
   return node.content?.length ? <View>{node.content.map((child, index) => <BlockNode bodyStyle={bodyStyle} depth={depth + 1} key={index} node={child} />)}</View> : null;
 }
 
 function PostImage({ node, src }: { node: TiptapNode; src: string }) {
+  const copyText = useCopy();
   const { theme } = useMinionTheme();
   const requestedWidth = Number(node.attrs?.width ?? 0);
   const requestedHeight = Number(node.attrs?.height ?? 0);
@@ -90,8 +93,8 @@ function PostImage({ node, src }: { node: TiptapNode; src: string }) {
     <View onLayout={(event) => setAvailableWidth(event.nativeEvent.layout.width)} style={[styles.imageRow, { alignItems }]}>
       {displayWidth > 0 && displayHeight > 0 ? (
         <Image
-          accessibilityLabel={typeof node.attrs?.alt === 'string' ? node.attrs.alt : '게시글 이미지'}
-          alt={typeof node.attrs?.alt === 'string' ? node.attrs.alt : '게시글 이미지'}
+          accessibilityLabel={typeof node.attrs?.alt === 'string' ? node.attrs.alt : copyText("게시글 이미지")}
+          alt={typeof node.attrs?.alt === 'string' ? node.attrs.alt : copyText("게시글 이미지")}
           contentFit="contain"
           source={{ uri: src }}
           style={{ backgroundColor: theme.surfaceMuted, height: displayHeight, width: displayWidth }}
@@ -107,6 +110,7 @@ function youtubeVideoId(href: string) {
 }
 
 function YoutubeEmbed({ href }: { href: string }) {
+  const copyText = useCopy();
   const { theme } = useMinionTheme();
   const videoId = youtubeVideoId(href);
   if (!videoId) return <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(href)} style={[styles.embed, { backgroundColor: theme.surfaceMuted }]}><ExternalLink color="#fff" size={24} /></Pressable>;
@@ -114,7 +118,7 @@ function YoutubeEmbed({ href }: { href: string }) {
   const playerUrl = `https://www.youtube.com/embed/${videoId}?playsinline=1&rel=0&origin=${origin}`;
   const html = `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><style>*{box-sizing:border-box}html,body{background:#000;height:100%;margin:0;overflow:hidden;width:100%}iframe{border:0;height:100%;width:100%}</style></head><body><iframe src="${playerUrl}" title="YouTube 영상" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></body></html>`;
   return (
-    <View accessibilityLabel="YouTube 영상" style={[styles.youtube, { backgroundColor: theme.surfaceMuted }]}>
+    <View accessibilityLabel={copyText("YouTube 영상")} style={[styles.youtube, { backgroundColor: theme.surfaceMuted }]}>
       <WebView
         allowsFullscreenVideo
         domStorageEnabled
@@ -136,6 +140,7 @@ const VIDEO_MAX_HEIGHT = 640;
 // 웹 뷰어와 같은 <video controls playsinline preload="metadata">를 WebView로 재생한다.
 // 메타데이터로 받은 원본 비율에 맞춰 높이를 정하고 웹처럼 최대 640px로 제한한다.
 function PostVideo({ src }: { src: string }) {
+  const copyText = useCopy();
   const { theme } = useMinionTheme();
   const [aspectRatio, setAspectRatio] = useState(16 / 9);
   const [width, setWidth] = useState(0);
@@ -148,7 +153,7 @@ function PostVideo({ src }: { src: string }) {
   };
   const height = width > 0 ? Math.min(width / aspectRatio, VIDEO_MAX_HEIGHT) : undefined;
   return (
-    <View accessibilityLabel="동영상" onLayout={(event) => setWidth(event.nativeEvent.layout.width)} style={[styles.video, { backgroundColor: theme.surfaceMuted, height, aspectRatio: height ? undefined : aspectRatio }]}>
+    <View accessibilityLabel={copyText("동영상")} onLayout={(event) => setWidth(event.nativeEvent.layout.width)} style={[styles.video, { backgroundColor: theme.surfaceMuted, height, aspectRatio: height ? undefined : aspectRatio }]}>
       <WebView
         allowsFullscreenVideo
         allowsInlineMediaPlayback
@@ -185,6 +190,7 @@ function escapeHtmlAttribute(value: string) {
 }
 
 function SocialEmbed({ href, provider }: { href: string; provider: SocialEmbedProvider }) {
+  const copyText = useCopy();
   const { colorScheme, fonts, theme } = useMinionTheme();
   const [height, setHeight] = useState<number | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -255,7 +261,7 @@ function SocialEmbed({ href, provider }: { href: string; provider: SocialEmbedPr
     }
   };
   return (
-    <View accessibilityLabel={provider === 'twitter' ? 'X 게시물' : 'Instagram 게시물'} style={[styles.socialEmbed, { backgroundColor: theme.surfaceMuted, maxWidth: 540 }, height === null ? { aspectRatio: 4 / 5 } : { height }]}>
+    <View accessibilityLabel={provider === 'twitter' ? copyText("X 게시물") : copyText("Instagram 게시물")} style={[styles.socialEmbed, { backgroundColor: theme.surfaceMuted, maxWidth: 540 }, height === null ? { aspectRatio: 4 / 5 } : { height }]}>
       <WebView
         domStorageEnabled
         javaScriptEnabled
@@ -269,8 +275,8 @@ function SocialEmbed({ href, provider }: { href: string; provider: SocialEmbedPr
         style={[styles.socialWebView, { backgroundColor: theme.surface, opacity: status === 'ready' ? 1 : 0 }]}
         thirdPartyCookiesEnabled
       />
-      {status === 'loading' ? <View accessibilityLabel="SNS 게시물 불러오는 중" accessibilityLiveRegion="polite" accessibilityRole="progressbar" pointerEvents="none" style={[StyleSheet.absoluteFill, styles.socialStatus, { backgroundColor: `${theme.muted}33` }]}><ActivityIndicator color={theme.accent} size="large" /></View> : null}
-      {status === 'error' ? <View style={[StyleSheet.absoluteFill, styles.socialStatus, { backgroundColor: theme.surfaceMuted }]}><Text style={{ color: theme.muted, ...fonts.medium, fontSize: 14 }}>게시물을 불러오지 못했습니다.</Text><Pressable accessibilityRole="link" onPress={() => void Linking.openURL(href)}><Text style={{ color: theme.accent, ...fonts.medium, fontSize: 14 }}>원문 보기</Text></Pressable></View> : null}
+      {status === 'loading' ? <View accessibilityLabel={copyText("SNS 게시물 불러오는 중")} accessibilityLiveRegion="polite" accessibilityRole="progressbar" pointerEvents="none" style={[StyleSheet.absoluteFill, styles.socialStatus, { backgroundColor: `${theme.muted}33` }]}><ActivityIndicator color={theme.accent} size="large" /></View> : null}
+      {status === 'error' ? <View style={[StyleSheet.absoluteFill, styles.socialStatus, { backgroundColor: theme.surfaceMuted }]}><Text style={{ color: theme.muted, ...fonts.medium, fontSize: 14 }}>{copyText("게시물을 불러오지 못했습니다.")}</Text><Pressable accessibilityRole="link" onPress={() => void Linking.openURL(href)}><Text style={{ color: theme.accent, ...fonts.medium, fontSize: 14 }}>{copyText("원문 보기")}</Text></Pressable></View> : null}
     </View>
   );
 }
@@ -348,6 +354,7 @@ function optimisticTally(current: MobileCommunityPollDto, storageOptionId: strin
 }
 
 function PollNode({ node }: { node: TiptapNode }) {
+  const copyText = useCopy();
   const pollId = typeof node.attrs?.pollId === 'string' ? node.attrs.pollId : '';
   const options = Array.isArray(node.attrs?.options) ? node.attrs.options.filter((item): item is PollOption => Boolean(item && typeof item === 'object' && 'id' in item && 'label' in item)) : [];
   const question = typeof node.attrs?.question === 'string' ? node.attrs.question : '';
@@ -374,7 +381,7 @@ function PollNode({ node }: { node: TiptapNode }) {
       setTally(await mutateMobileApi<MobileCommunityPollDto>(`/api/mobile/v1/community/polls/${storagePollId}`, 'POST', { optionId: storageOptionId }));
     } catch (caught) {
       setTally(previousTally);
-      setError(caught instanceof Error ? caught.message : '투표를 처리하지 못했습니다.');
+      setError(caught instanceof Error ? caught.message : copyText('투표를 처리하지 못했습니다.'));
     } finally { setLoading(false); }
   };
   const voted = Boolean(tally?.myOptionId);
@@ -386,9 +393,9 @@ function PollNode({ node }: { node: TiptapNode }) {
         const count = tally?.counts[storageOptionId] ?? 0;
         const percent = voted && tally?.total ? Math.round(count / tally.total * 100) : 0;
         const mine = tally?.myOptionId === storageOptionId;
-        return <Pressable disabled={loading} key={option.id} onPress={() => void vote(option.id)} style={[styles.pollOption, { backgroundColor: mine ? `${theme.accent}0d` : theme.surface, borderColor: mine ? theme.accent : theme.border }]}><View style={[styles.pollFill, { backgroundColor: `${theme.accent}1f`, width: `${percent}%` }]} /><Text numberOfLines={1} style={[styles.pollLabel, { color: theme.ink, ...fonts.medium }]}>{option.label || '(빈 선택지)'}</Text>{voted ? <View style={styles.pollResult}>{mine ? <Check color={theme.accent} size={15} strokeWidth={2.5} /> : null}<Text style={{ color: theme.text, ...fonts.medium, fontSize: 13 }}>{percent}%</Text><Text style={{ color: theme.muted, ...fonts.medium, fontSize: 13 }}>{count}표</Text></View> : null}</Pressable>;
+        return <Pressable disabled={loading} key={option.id} onPress={() => void vote(option.id)} style={[styles.pollOption, { backgroundColor: mine ? `${theme.accent}0d` : theme.surface, borderColor: mine ? theme.accent : theme.border }]}><View style={[styles.pollFill, { backgroundColor: `${theme.accent}1f`, width: `${percent}%` }]} /><Text numberOfLines={1} style={[styles.pollLabel, { color: theme.ink, ...fonts.medium }]}>{option.label || copyText("(빈 선택지)")}</Text>{voted ? <View style={styles.pollResult}>{mine ? <Check color={theme.accent} size={15} strokeWidth={2.5} /> : null}<Text style={{ color: theme.text, ...fonts.medium, fontSize: 13 }}>{percent}%</Text><Text style={{ color: theme.muted, ...fonts.medium, fontSize: 13 }}>{copyText('{0}표', [count])}</Text></View> : null}</Pressable>;
       })}
-      <View style={styles.pollStatus}>{loading ? <ActivityIndicator color={theme.accent} size="small" /> : error ? <Text style={{ color: '#ef4444', ...fonts.medium, fontSize: 13, lineHeight: 19.5 }}>{error}</Text> : <><Text style={{ color: theme.muted, ...fonts.medium, fontSize: 13, lineHeight: 19.5 }}>총 {tally?.total ?? 0}명 참여</Text><Text style={[styles.pollHint, { color: theme.muted, ...fonts.medium }]}>{voted ? '선택을 다시 누르면 취소할 수 있어요.' : '선택하면 결과를 확인할 수 있어요.'}</Text></>}</View>
+      <View style={styles.pollStatus}>{loading ? <ActivityIndicator color={theme.accent} size="small" /> : error ? <Text style={{ color: '#ef4444', ...fonts.medium, fontSize: 13, lineHeight: 19.5 }}>{copyText(error)}</Text> : <><Text style={{ color: theme.muted, ...fonts.medium, fontSize: 13, lineHeight: 19.5 }}>{copyText('{0}명 참여', [tally?.total ?? 0])}</Text><Text style={[styles.pollHint, { color: theme.muted, ...fonts.medium }]}>{voted ? copyText("선택을 다시 누르면 취소할 수 있어요.") : copyText("선택하면 결과를 확인할 수 있어요.")}</Text></>}</View>
     </View>
   );
 }

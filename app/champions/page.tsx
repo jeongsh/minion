@@ -1,3 +1,6 @@
+import { localizedMetadata } from "@/i18n/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { createCopy } from "@/components/use-copy";
 import type { Metadata } from "next";
 import { AutoAdContent } from "@/components/ads/auto-ad-content";
 import { AdSlot } from "@/components/ui/ad-slot";
@@ -9,10 +12,14 @@ import { championSearchText } from "@/lib/champions";
 import { getChampionDirectoryStats, getChampionPageReferenceData, resolveChampionScope } from "@/lib/data/champion-page";
 import type { PlayerPosition } from "@/lib/types";
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: "챔피언 통계 | MINION",
   description: "챔피언 픽·밴, 포지션별 승률과 빌드를 확인하세요.",
 };
+
+export function generateMetadata() {
+  return localizedMetadata(metadata);
+}
 
 type DirectorySearchParams = {
   season?: string;
@@ -26,6 +33,9 @@ type DirectorySearchParams = {
 const POSITIONS = new Set<PlayerPosition>(["TOP", "JGL", "MID", "BOT", "SUP"]);
 
 export default async function ChampionsPage({ searchParams }: { searchParams: Promise<DirectorySearchParams> }) {
+  const copyText = createCopy(await getTranslations());
+  const locale = await getLocale();
+  const localizedName = (name: string) => copyText("champion:" + name);
   const query = await searchParams;
   const references = await getChampionPageReferenceData(query);
   const scope = resolveChampionScope(references, query);
@@ -38,10 +48,10 @@ export default async function ChampionsPage({ searchParams }: { searchParams: Pr
   let rows = buildChampionDirectoryFromAggregates(references.champions, directoryStats, position === "all" ? {} : { position })
     .filter((row) => row.draft.picks > 0 || row.draft.bans > 0)
     .filter((row) => position === "all" || row.record.picks > 0)
-    .filter((row) => !search || championSearchText(row.champion).includes(search.toLowerCase()));
+    .filter((row) => !search || championSearchText(row.champion).includes(search.toLowerCase()) || localizedName(row.champion.name).toLowerCase().includes(search.toLowerCase()));
 
   rows = [...rows].sort((left, right) => {
-    if (sort === "name") return left.champion.name.localeCompare(right.champion.name, "ko");
+    if (sort === "name") return localizedName(left.champion.name).localeCompare(localizedName(right.champion.name), locale);
     if (sort === "picks") return right.record.picks - left.record.picks || right.draft.bans - left.draft.bans;
     if (sort === "bans") return right.draft.bans - left.draft.bans || right.draft.picks - left.draft.picks;
     if (sort === "winRate") return (right.record.winRate ?? -1) - (left.record.winRate ?? -1) || right.record.games - left.record.games;
@@ -63,7 +73,7 @@ export default async function ChampionsPage({ searchParams }: { searchParams: Pr
   return (
     <main className="layout-wide min-h-screen pb-16 pt-6 text-[var(--ui-text)] sm:pt-8">
       <AutoAdContent enabled={!search && rows.length > 0} />
-      <section className="md:grid md:grid-cols-[180px_minmax(0,1fr)] md:items-start md:gap-6 lg:grid-cols-[200px_minmax(0,1fr)]" aria-label="챔피언 탐색">
+      <section className="md:grid md:grid-cols-[180px_minmax(0,1fr)] md:items-start md:gap-6 lg:grid-cols-[200px_minmax(0,1fr)]" aria-label={copyText("챔피언 탐색")}>
         <ChampionDirectoryFilters
           params={baseParams}
           position={position}

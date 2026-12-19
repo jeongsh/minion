@@ -1,3 +1,4 @@
+import { useCopy } from "@/components/use-copy";
 import { createElement, Fragment, type ReactNode } from "react";
 
 import { PollVoter, type PollOption } from "@/components/community/poll-voter";
@@ -33,11 +34,11 @@ function markedText(node: ContentNode): ReactNode {
   return text;
 }
 
-function renderNode(node: ContentNode, key: string, depth = 0): ReactNode {
+function renderNode(node: ContentNode, key: string, videoTitle: string, depth = 0): ReactNode {
   if (!node || typeof node !== "object" || depth > 100) return null;
   if (node.type === "text") return <Fragment key={key}>{markedText(node)}</Fragment>;
   const attrs = node.attrs ?? {};
-  const children = Array.isArray(node.content) ? node.content.map((child, index) => renderNode(child, `${key}.${index}`, depth + 1)) : [];
+  const children = Array.isArray(node.content) ? node.content.map((child, index) => renderNode(child, `${key}.${index}`, videoTitle, depth + 1)) : [];
   switch (node.type) {
     case "doc": return <Fragment key={key}>{children}</Fragment>;
     case "paragraph": return <p key={key}>{children}{!children.length || node.content?.at(-1)?.type === "hardBreak" ? <br className="ProseMirror-trailingBreak" /> : null}</p>;
@@ -65,7 +66,7 @@ function renderNode(node: ContentNode, key: string, depth = 0): ReactNode {
     }
     case "youtube": {
       const src = youtubeEmbedUrl(attrs.src, attrs.start);
-      return src ? <div key={key} data-youtube-video=""><iframe src={src} title="YouTube 영상" width={Number(attrs.width) || 480} height={Number(attrs.height) || 270} allowFullScreen loading="lazy" className="my-4 rounded" /></div> : null;
+      return src ? <div key={key} data-youtube-video=""><iframe src={src} title={videoTitle} width={Number(attrs.width) || 480} height={Number(attrs.height) || 270} allowFullScreen loading="lazy" className="my-4 rounded" /></div> : null;
     }
     case "video": {
       const src = contentUrl(attrs.src);
@@ -91,7 +92,8 @@ function renderNode(node: ContentNode, key: string, depth = 0): ReactNode {
 
 // Render document nodes on the server without loading an editing runtime.
 export function PostContentViewer({ content }: { content: string }) {
+  const copyText = useCopy();
   const document = contentDocument(content);
   if (!document) return <div className="whitespace-pre-wrap text-base leading-7">{content}</div>;
-  return <PostVideoPlayback><div translate="no" className="tiptap ProseMirror community-prose max-w-none text-base leading-7">{renderNode(document, "doc")}</div></PostVideoPlayback>;
+  return <PostVideoPlayback><div translate="no" className="tiptap ProseMirror community-prose max-w-none text-base leading-7">{renderNode(document, "doc", copyText("YouTube 영상"))}</div></PostVideoPlayback>;
 }

@@ -1,3 +1,5 @@
+import { getServerCopy } from "@/i18n/server";
+import { Copy } from "@/components/i18n";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PlayerCard } from "@/components/domain/player-card";
@@ -12,9 +14,10 @@ export async function generateMetadata({
 }: {
   params: Promise<{ teamSlug: string }>;
 }): Promise<Metadata> {
+  const translateMeta = await getServerCopy();
   const { teamSlug } = await params;
   const fanSlug = getTeamByRouteKey(teamSlug)?.fanSiteHost ?? teamSlug;
-  return { title: "선수단", alternates: { canonical: `/fan/${fanSlug}/players` } };
+  return { title: translateMeta("선수단"), alternates: { canonical: `/fan/${fanSlug}/players` } };
 }
 
 const POSITION_ORDER: Player["position"][] = ["TOP", "JGL", "MID", "BOT", "SUP"];
@@ -52,12 +55,12 @@ export default async function FanPlayersPage({
   return (
     <FanPageShell>
       <RailAdContent enabled={players.length > 0} />
-      <h1 className="sr-only">선수</h1>
+      <h1 className="sr-only"><Copy source={"선수"} /></h1>
       <section className="fan-card grid grid-cols-2 gap-2.5 py-2 sm:grid-cols-3 md:py-4 lg:grid-cols-4 xl:grid-cols-5">
         {players.map((player) => (
           <PlayerCard key={player.id} player={player} hrefBase={`/fan/${teamSlug}/players`} teamLabel={team.shortName} variant="fan" />
         ))}
-        {!players.length ? <p className="col-span-full rounded-[var(--ui-card-radius)] border border-[var(--ui-border)] bg-[var(--ui-surface)] px-5 py-12 text-center text-sm text-[var(--ui-muted)]">등록된 선수가 없습니다.</p> : null}
+        {!players.length ? <p className="col-span-full rounded-[var(--ui-card-radius)] border border-[var(--ui-border)] bg-[var(--ui-surface)] px-5 py-12 text-center text-sm text-[var(--ui-muted)]"><Copy source={"등록된 선수가 없습니다."} /></p> : null}
       </section>
     </FanPageShell>
   );

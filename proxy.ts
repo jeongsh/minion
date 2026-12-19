@@ -56,7 +56,15 @@ export async function proxy(request: NextRequest) {
     !fanSiteHosts.includes(subdomain as (typeof fanSiteHosts)[number]) ||
     pathname.startsWith(`/fan/${subdomain}`)
   ) {
-    response = NextResponse.next();
+    // The app opens policy documents in a web view with its own cookie store.
+    const language = request.nextUrl.searchParams.get("lang");
+    if (language && ["ko", "en", "zh"].includes(language) &&
+        ["/terms", "/privacy", "/about", "/advertising", "/policies", "/community/rules"].includes(pathname)) {
+      request.cookies.set("minion-locale", language);
+      response = NextResponse.next({ request: { headers: request.headers } });
+    } else {
+      response = NextResponse.next();
+    }
   } else {
     const rewriteUrl = request.nextUrl.clone();
     rewriteUrl.pathname = `/fan/${subdomain}${pathname === "/" ? "" : pathname}`;

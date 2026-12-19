@@ -1,3 +1,5 @@
+import { useCopy } from "@/components/use-copy";
+import { Copy } from "@/components/i18n";
 export type StatRadarAxis = { label: string; title?: string };
 
 export type StatRadarSeries = {
@@ -22,6 +24,7 @@ export function StatRadar({
   showComparisonValues?: boolean;
   className?: string;
 }) {
+  const copyText = useCopy();
   const center = 140;
   const maxRadius = 90;
   const pointFor = (index: number, value: number) => {
@@ -31,8 +34,8 @@ export function StatRadar({
   };
 
   return (
-    <svg viewBox="0 0 280 280" className={`mx-auto block h-[280px] w-full max-w-[280px] shrink-0 ${className}`} role="img" aria-label={label}>
-      <desc>{axes.map((axis, index) => `${axis.title ?? axis.label}: ${series.map((item) => `${item.label} ${item.values?.[index] ?? item.scores[index] ?? "기록 없음"}`).join(", ")}`).join(". ")}</desc>
+    <svg viewBox="0 0 280 280" className={`mx-auto block h-[280px] w-full max-w-[280px] shrink-0 ${className}`} role="img" aria-label={copyText(label)}>
+      <desc>{axes.map((axis, index) => `${copyText(axis.title ?? axis.label)}: ${series.map((item) => `${item.label} ${item.values?.[index] ?? item.scores[index] ?? copyText("기록 없음")}`).join(", ")}`).join(". ")}</desc>
       {[1, 0.75, 0.5, 0.25].map((scale, index) => (
         <polygon key={scale} points={axes.map((_, i) => pointFor(i, scale * 100)).join(" ")} fill={index % 2 === 0 ? "var(--ui-surface-muted)" : "var(--ui-surface)"} stroke="var(--ui-border)" />
       ))}
@@ -55,7 +58,7 @@ export function StatRadar({
               const score = item.scores[i];
               if (score == null) return null;
               const [x, y] = pointFor(i, score).split(",");
-              return <circle key={axis.label} cx={x} cy={y} r="2.5" fill={item.color}><title>{`${item.label} ${axis.title ?? axis.label}: ${item.values?.[i] ?? Math.round(score)}`}</title></circle>;
+              return <circle key={axis.label} cx={x} cy={y} r="2.5" fill={item.color}><title>{`${item.label} ${copyText(axis.title ?? axis.label)}: ${item.values?.[i] ?? Math.round(score)}`}</title></circle>;
             })}
           </g>
         );
@@ -68,7 +71,7 @@ export function StatRadar({
         const visibleSeries = showComparisonValues ? series : series.slice(0, 1);
         return (
           <g key={axis.label} className="text-[13px] font-medium">
-            <text x={x} y={y} textAnchor="middle" fill="var(--ui-ink)">{axis.label}</text>
+            <text x={x} y={y} textAnchor="middle" fill="var(--ui-ink)"><Copy source={axis.label} /></text>
             {visibleSeries.map((item, i) => (
               <text key={item.label} x={x + (i - (visibleSeries.length - 1) / 2) * 30} y={y + 17} textAnchor="middle" fill={item.color}>
                 {item.scores[index] == null ? "-" : Math.round(item.scores[index]!)}

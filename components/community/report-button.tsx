@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
 import { Flag } from "lucide-react";
 import { useId, useState, useTransition } from "react";
 
@@ -11,6 +12,7 @@ import { reportCommentAction, reportPostAction } from "@/lib/community/actions";
 import type { BoardScope } from "@/lib/community/boards";
 
 export function ReportButton({ target, postId, commentId, scope, teamSlug }: { target: "post" | "comment"; postId: string; commentId?: string; scope: BoardScope; teamSlug?: string }) {
+  const copyText = useCopy();
   const { showToast } = useToast();
   const [done, setDone] = useState(false);
   const [open, setOpen] = useState(false);
@@ -55,21 +57,21 @@ export function ReportButton({ target, postId, commentId, scope, teamSlug }: { t
           setOpen(true);
         }}
         disabled={pending || done}
-        aria-label={postButton ? undefined : "리폿"}
+        aria-label={postButton ? undefined : copyText("리폿")}
         aria-haspopup="dialog"
         aria-expanded={open}
         className={postButton
           ? "inline-flex h-9 items-center gap-1.5 rounded-[var(--ui-control-radius)] border border-[var(--ui-border)] bg-[var(--ui-surface)] px-3 text-[13px] font-medium text-[var(--ui-muted)] transition-colors hover:bg-[var(--ui-surface-muted)] hover:text-[var(--ui-ink)] disabled:opacity-50 md:h-10 md:px-4 md:text-sm"
           : "grid h-8 w-8 place-items-center rounded-full text-[var(--ui-muted)] transition-colors hover:bg-[var(--ui-surface-muted)] hover:text-[var(--ui-ink)] disabled:opacity-50"}
       >
-        {postButton ? <><Flag size={15} strokeWidth={1.8} />리폿</> : <Flag size={17} strokeWidth={1.8} />}
+        {postButton ? <><Flag size={15} strokeWidth={1.8} />{copyText("리폿")}</> : <Flag size={17} strokeWidth={1.8} />}
       </button>
       {<ControlledDialog open={open} onClose={close} labelledBy={titleId} panelClassName="sm:max-w-md">
-                <DialogSheetHeader onClose={close} title={`${postButton ? "게시글" : "댓글"} 리폿`} titleId={titleId} />
+                <DialogSheetHeader onClose={close} title={copyText(postButton ? "게시글 리폿" : "댓글 리폿")} titleId={titleId} />
                 <form className={dialogBodyClassName} onSubmit={(event) => { event.preventDefault(); submit(); }}>
-                  <p className="text-sm font-normal leading-[21px] text-[var(--ui-text)]">리폿 사유를 입력해주세요. 운영자가 해당 내용을 확인합니다.</p>
-                  <textarea value={reason} onChange={(event) => setReason(event.target.value)} maxLength={1000} placeholder="리폿 사유" className="mt-3.5 block h-28 w-full resize-none rounded-[10px] border border-[var(--ui-border)] bg-[var(--ui-surface)] p-3 text-sm font-normal leading-[21px] text-[var(--ui-text)] outline-none placeholder:text-[var(--ui-muted)] focus-visible:border-[var(--ui-muted)]" />
-                  <Button type="submit" disabled={!reason.trim() || pending} className="mt-3 w-full" style={{ backgroundColor: reason.trim() && !pending ? "#dc2626" : "var(--ui-border)", color: "#fff", opacity: 1 }}>{pending ? "접수 중" : "리폿하기"}</Button>
+                  <p className="text-sm font-normal leading-[21px] text-[var(--ui-text)]">{copyText("리폿 사유를 입력해주세요. 운영자가 해당 내용을 확인합니다.")}</p>
+                  <textarea value={reason} onChange={(event) => setReason(event.target.value)} maxLength={1000} placeholder={copyText("리폿 사유")} className="mt-3.5 block h-28 w-full resize-none rounded-[10px] border border-[var(--ui-border)] bg-[var(--ui-surface)] p-3 text-sm font-normal leading-[21px] text-[var(--ui-text)] outline-none placeholder:text-[var(--ui-muted)] focus-visible:border-[var(--ui-muted)]" />
+                  <Button type="submit" disabled={!reason.trim() || pending} className="mt-3 w-full" style={{ backgroundColor: reason.trim() && !pending ? "#dc2626" : "var(--ui-border)", color: "#fff", opacity: 1 }}>{pending ? copyText("접수 중") : copyText("리폿하기")}</Button>
                 </form>
               </ControlledDialog>}
     </>

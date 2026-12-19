@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -39,12 +40,13 @@ export function SwiperNav({
   setNextEl: (el: HTMLButtonElement | null) => void;
   size?: number;
 }) {
+  const copyText = useCopy();
   return (
     <>
       <button
         ref={setPrevEl}
         type="button"
-        aria-label="이전"
+        aria-label={copyText("이전")}
         className="swiper-nav-btn swiper-nav-btn--prev"
       >
         <ChevronLeft size={size} strokeWidth={2.75} />
@@ -52,7 +54,7 @@ export function SwiperNav({
       <button
         ref={setNextEl}
         type="button"
-        aria-label="다음"
+        aria-label={copyText("다음")}
         className="swiper-nav-btn swiper-nav-btn--next"
       >
         <ChevronRight size={size} strokeWidth={2.75} />

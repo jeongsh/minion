@@ -1,3 +1,5 @@
+import { useCopy } from "@/components/use-copy";
+import { Copy } from "@/components/i18n";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { TeamLogo } from "@/components/ui/team-logo";
@@ -17,7 +19,7 @@ function CompareRow({ label, left, right, labelClassName = "w-28" }: {
   return (
     <div role="listitem" className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
       <div className="flex min-w-0 items-center justify-end gap-2">{left}</div>
-      <span className={`text-center ${labelClassName} ${META}`}>{label}</span>
+      <span className={`text-center ${labelClassName} ${META}`}><Copy source={label} /></span>
       <div className="flex min-w-0 items-center justify-start gap-2">{right}</div>
     </div>
   );
@@ -46,9 +48,10 @@ function RateRow({ label, records, colors, index }: { label: string; records: Ra
 }
 
 function FormChips({ form, name }: { form: Array<"W" | "L">; name: string }) {
+  const copyText = useCopy();
   if (!form.length) return <span className={VALUE}>-</span>;
   return (
-    <span className="flex shrink-0 gap-0.5" role="img" aria-label={`${name} 최근 ${form.length}경기 ${form.map((result) => result === "W" ? "승" : "패").join(" ")}`}>
+    <span className="flex shrink-0 gap-0.5" role="img" aria-label={copyText("{0} 최근 {1}경기 {2}", [name, form.length, form.map((result) => result === "W" ? copyText("승") : copyText("패")).join(" ")])}>
       {form.map((result, index) => (
         <span key={index} aria-hidden className={`grid h-5 w-5 place-items-center rounded text-xs font-medium ${
           result === "W" ? "bg-[var(--ui-ink)] text-[var(--ui-surface)]" : "bg-[var(--ui-card-bg)] text-[var(--ui-muted)]"
@@ -63,15 +66,16 @@ function TextRow({ label, values }: { label: string; values: string[] }) {
 }
 
 function RecentFlow({ names, colors, records }: { names: string[]; colors: string[]; records: PreviewTeamRecord[] }) {
+  const copyText = useCopy();
   return (
-    <ChartCard title="최근 흐름" legend={<Legend names={names} colors={colors} />}>
+    <ChartCard title={copyText("최근 흐름")} legend={<Legend names={names} colors={colors} />}>
       <div className="grid gap-3.5" role="list">
-        <CompareRow label="최근 5경기" labelClassName=""
+        <CompareRow label={copyText("최근 5경기")} labelClassName=""
           left={<FormChips form={records[0].form} name={names[0]} />}
           right={<FormChips form={records[1].form} name={names[1]} />} />
-        <RateRow label="세트 승률" records={records.map((record) => record.recentSets)} colors={colors} index={0} />
-        <TextRow label="평균 경기 시간" values={records.map((record) => recordMinuteLabel(record.averageMinutes))} />
-        <TextRow label="세트당 킬 합계" values={records.map((record) => record.averageTotalKills == null ? "-" : record.averageTotalKills.toFixed(1))} />
+        <RateRow label={copyText("세트 승률")} records={records.map((record) => record.recentSets)} colors={colors} index={0} />
+        <TextRow label={copyText("평균 경기 시간")} values={records.map((record) => recordMinuteLabel(record.averageMinutes))} />
+        <TextRow label={copyText("세트당 킬 합계")} values={records.map((record) => record.averageTotalKills == null ? "-" : record.averageTotalKills.toFixed(1))} />
         {/* 타임라인이 없는 해외팀 보충 표본만 있으면 행 자체를 내지 않는다. */}
         {FIRST_OBJECTIVE_KEYS.filter((key) => records.some((record) => record.firsts[key].games)).map((key, index) => (
           <RateRow key={key} label={FIRST_OBJECTIVE_LABELS[key]} records={records.map((record) => record.firsts[key])} colors={colors} index={index + 1} />
@@ -82,16 +86,17 @@ function RecentFlow({ names, colors, records }: { names: string[]; colors: strin
 }
 
 function SeriesFlow({ names, colors, records }: { names: string[]; colors: string[]; records: PreviewTeamRecord[] }) {
+  const copyText = useCopy();
   const outcomes = records[0].outcomes;
   return (
-    <ChartCard title="시리즈 흐름" legend={<Legend names={names} colors={colors} />}>
+    <ChartCard title={copyText("시리즈 흐름")} legend={<Legend names={names} colors={colors} />}>
       <div className="grid gap-3.5" role="list">
         {outcomes.map((outcome, index) => (
           <RateRow key={outcome.label} label={`${outcome.label} ${outcome.win ? "승" : "패"}`} colors={colors} index={index}
             records={records.map((record) => ({ wins: record.outcomes[index].count, games: record.seriesMatches }))} />
         ))}
-        <RateRow label="1세트 승률" records={records.map((record) => record.firstSet)} colors={colors} index={outcomes.length} />
-        <RateRow label="1세트 승리 시 승률" records={records.map((record) => record.afterFirstSetWin)} colors={colors} index={outcomes.length + 1} />
+        <RateRow label={copyText("1세트 승률")} records={records.map((record) => record.firstSet)} colors={colors} index={outcomes.length} />
+        <RateRow label={copyText("1세트 승리 시 승률")} records={records.map((record) => record.afterFirstSetWin)} colors={colors} index={outcomes.length + 1} />
       </div>
     </ChartCard>
   );
@@ -100,16 +105,17 @@ function SeriesFlow({ names, colors, records }: { names: string[]; colors: strin
 function Meetings({ teams, names, meetings, headToHead, formatDate }: {
   teams: Team[]; names: string[]; meetings: Match[]; headToHead: PreviewHeadToHead; formatDate: (value: string) => string;
 }) {
+  const copyText = useCopy();
   return (
-    <section className={`rounded-xl ${CARD_SURFACE} p-4 sm:p-5`} aria-label="맞대결">
-      <h3 className="text-lg font-bold leading-7 text-[var(--ui-ink)]">맞대결</h3>
+    <section className={`rounded-xl ${CARD_SURFACE} p-4 sm:p-5`} aria-label={copyText("맞대결")}>
+      <h3 className="text-lg font-bold leading-7 text-[var(--ui-ink)]"><Copy source={"맞대결"} /></h3>
       <div className="mt-3 flex items-center justify-between gap-3">
         {[0, 1].map((index) => (
           <span key={index} className={`flex min-w-0 items-baseline gap-2 ${index ? "flex-row-reverse text-right" : ""}`}>
             <strong className="truncate text-base font-bold leading-6 tabular-nums text-[var(--ui-ink)]">
-              {names[index]} {index ? headToHead.winsB : headToHead.winsA}승
+              {names[index]} {index ? headToHead.winsB : headToHead.winsA}<Copy source={"승"} />
             </strong>
-            <span className={`shrink-0 tabular-nums ${META}`}>세트 {index ? headToHead.setWinsB : headToHead.setWinsA}승</span>
+            <span className={`shrink-0 tabular-nums ${META}`}><Copy source={"세트"} /> {index ? headToHead.setWinsB : headToHead.setWinsA}<Copy source={"승"} /></span>
           </span>
         ))}
       </div>

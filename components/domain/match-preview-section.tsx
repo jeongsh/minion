@@ -1,5 +1,8 @@
 "use client";
+import { MatchDateTime } from "@/components/domain/match-time";
 
+import { useLocale } from "next-intl";
+import { useCopy } from "@/components/i18n";
 import { useState } from "react";
 import Link from "next/link";
 
@@ -15,17 +18,9 @@ export type MatchData = {
   standingB?: { rank: number; wins: number; losses: number; winRate: number };
 };
 
-function formatDateTime(dateStr: string) {
-  return new Intl.DateTimeFormat("ko-KR", {
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  }).format(new Date(dateStr));
-}
 
 function MatchCard({ match }: { match: MatchData }) {
+  const copyText = useCopy();
   const isLive = match.status === "live";
   const wrA = match.standingA?.winRate ?? 0.5;
   const wrB = match.standingB?.winRate ?? 0.5;
@@ -41,14 +36,14 @@ function MatchCard({ match }: { match: MatchData }) {
     >
       <div className="flex items-center justify-between border-b border-[#f0f2f5] px-4 py-3">
         <span className="text-[13px] font-semibold text-[#98a2b3]">
-          {formatDateTime(match.matchDate)}
+          <MatchDateTime value={match.matchDate} />
         </span>
         <span
           className={`rounded-full px-2.5 py-0.5 text-[13px] font-black ${
             isLive ? "bg-red-50 text-red-500" : "bg-[#f0f2f5] text-[#667085]"
           }`}
         >
-          {isLive ? "● LIVE" : match.bestOf ? `BO${match.bestOf}` : "예정"}
+          {isLive ? "● LIVE" : match.bestOf ? `BO${match.bestOf}` : copyText("예정")}
         </span>
       </div>
 
@@ -73,7 +68,7 @@ function MatchCard({ match }: { match: MatchData }) {
             </p>
             {match.standingA && (
               <p className="text-[13px] text-[#98a2b3]">
-                {match.standingA.rank}위 · {match.standingA.wins}승 {match.standingA.losses}패
+                {match.standingA.rank}{copyText("위 ·")} {match.standingA.wins}{copyText("승")} {match.standingA.losses}{copyText("패")}
               </p>
             )}
           </div>
@@ -101,7 +96,7 @@ function MatchCard({ match }: { match: MatchData }) {
             </p>
             {match.standingB && (
               <p className="text-[13px] text-[#98a2b3]">
-                {match.standingB.rank}위 · {match.standingB.wins}승 {match.standingB.losses}패
+                {match.standingB.rank}{copyText("위 ·")} {match.standingB.wins}{copyText("승")} {match.standingB.losses}{copyText("패")}
               </p>
             )}
           </div>
@@ -111,9 +106,9 @@ function MatchCard({ match }: { match: MatchData }) {
       <div className="border-t border-[#f0f2f5] bg-[#f8f9fc] px-4 py-4">
         <div className="mb-3 flex items-center gap-1.5">
           <span className="text-sm">✨</span>
-          <span className="text-[13px] font-black text-[#667085]">AI 프리뷰</span>
+          <span className="text-[13px] font-black text-[#667085]">{copyText("AI 프리뷰")}</span>
           <span className="ml-auto rounded-full bg-accent/10 px-2 py-0.5 text-[13px] font-black text-accent">
-            {favorA ? match.teamA?.shortName : match.teamB?.shortName} 예상 승리
+            {favorA ? match.teamA?.shortName : match.teamB?.shortName} {copyText("예상 승리")}
           </span>
         </div>
         <div className="flex overflow-hidden rounded-full">
@@ -152,6 +147,7 @@ export function MatchPreviewSection({
   allMatches: MatchData[];
   defaultMatches: MatchData[];
 }) {
+  const copyText = useCopy();
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
 
   const today = new Date();
@@ -181,7 +177,8 @@ export function MatchPreviewSection({
   ];
   while (cells.length % 7 !== 0) cells.push(null);
 
-  const monthLabel = new Intl.DateTimeFormat("ko-KR", {
+  const locale = useLocale();
+  const monthLabel = new Intl.DateTimeFormat(locale, {
     year: "numeric",
     month: "long",
   }).format(today);
@@ -193,12 +190,12 @@ export function MatchPreviewSection({
   return (
     <section className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
-        <h2 className="home-section-title text-[length:var(--ui-title-size)] text-[#111827]">예정 경기</h2>
+        <h2 className="home-section-title text-[length:var(--ui-title-size)] text-[#111827]">{copyText("예정 경기")}</h2>
         <Link
           href="/schedule"
           className="text-[13px] font-semibold text-[#98a2b3] hover:text-accent"
         >
-          전체 일정 →
+          {copyText("전체 일정 →")}
         </Link>
       </div>
 
@@ -207,8 +204,8 @@ export function MatchPreviewSection({
         {displayMatches.length === 0 ? (
           <p className="rounded-xl border border-[#e8eaf0] bg-surface-muted p-8 text-center text-sm text-[#98a2b3]">
             {selectedDay != null
-              ? `${selectedDay}일에는 경기가 없습니다.`
-              : "예정된 경기가 없습니다."}
+              ? copyText("{0}일에는 경기가 없습니다.", [selectedDay])
+              : copyText("예정된 경기가 없습니다.")}
           </p>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">
@@ -227,7 +224,7 @@ export function MatchPreviewSection({
                 onClick={() => setSelectedDay(null)}
                 className="text-[13px] font-semibold text-[#98a2b3] hover:text-accent"
               >
-                전체 보기
+                {copyText("전체 보기")}
               </button>
             )}
           </div>

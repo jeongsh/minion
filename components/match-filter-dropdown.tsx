@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -33,6 +34,7 @@ export function FilterDropdown({
   variant = "list",
   disabled = false,
   rootClassName = "",
+  iconOnly = false,
   triggerIcon,
   triggerClassName = "",
   placeholder = "-",
@@ -49,6 +51,7 @@ export function FilterDropdown({
   variant?: "list" | "grid";
   disabled?: boolean;
   rootClassName?: string;
+  iconOnly?: boolean;
   triggerIcon?: ReactNode;
   triggerClassName?: string;
   triggerTypography?: "default" | "ui";
@@ -58,6 +61,7 @@ export function FilterDropdown({
   searchPlaceholder?: string;
   mobileSheet?: { title: string; rows: "check" | "highlight" | "category" };
 }) {
+  const copyText = useCopy();
   const [open, setOpen] = useState(false);
   const [sheet, setSheet] = useState(false);
   const [parentDialog, setParentDialog] = useState<HTMLElement | null>(null);
@@ -118,7 +122,7 @@ export function FilterDropdown({
   const selectedIcon = triggerIcon ?? selectedOption?.icon;
   const searchKey = searchable ? normalizeSearch(query) : "";
   const visibleOptions = searchKey
-    ? options.filter((option) => [option.label, option.value, ...(option.keywords ?? [])].some((text) => normalizeSearch(text).includes(searchKey)))
+    ? options.filter((option) => [copyText(option.label), option.label, option.value, ...(option.keywords ?? [])].some((text) => normalizeSearch(text).includes(searchKey)))
     : options;
 
   useLayoutEffect(() => {
@@ -209,7 +213,7 @@ export function FilterDropdown({
         ref={triggerRef}
         aria-haspopup={sheet ? "dialog" : "listbox"}
         aria-expanded={open}
-        aria-label={ariaLabel}
+        aria-label={copyText(ariaLabel)}
         aria-controls={open ? popupId : undefined}
         disabled={disabled}
         onClick={() => {
@@ -226,22 +230,26 @@ export function FilterDropdown({
         className={`inline-flex shrink-0 items-center whitespace-nowrap text-sm font-medium text-[var(--ui-ink)] disabled:cursor-wait disabled:opacity-60 ${appearance === "plain" ? "h-10 gap-1.5 rounded-lg px-1.5 outline-none focus-visible:ring-2 focus-visible:ring-accent" : `${formControlClassName} justify-between gap-2 px-3`} ${triggerClassName}`}
       >
         {selectedIcon ? <span aria-hidden="true" className="flex shrink-0 items-center">{selectedIcon}</span> : null}
-        <span className="min-w-0 truncate">{triggerLabel}</span>
-        {selectedOption?.indicator}
-        <Chevron open={open} />
+        {!iconOnly && (
+          <>
+            <span className="min-w-0 truncate">{copyText(triggerLabel)}</span>
+            {selectedOption?.indicator}
+            <Chevron open={open} />
+          </>
+        )}
       </button>
 
       {open && sheet && mobileSheet ? (
         <ControlledDialog open onClose={() => setOpen(false)} labelledBy={`${popupId}-title`}>
           <DialogSheetHeader onClose={() => setOpen(false)} title={mobileSheet.title} titleId={`${popupId}-title`} />
-          <div ref={popupRef} id={popupId} role="listbox" aria-label={ariaLabel} onKeyDown={onOptionKeyDown} className={`${dialogBodyClassName} ${mobileSheet.rows === "check" ? "" : "space-y-1"}`}>
+          <div ref={popupRef} id={popupId} role="listbox" aria-label={copyText(ariaLabel)} onKeyDown={onOptionKeyDown} className={`${dialogBodyClassName} ${mobileSheet.rows === "check" ? "" : "space-y-1"}`}>
             {options.map((option) => {
               const active = option.value === selected;
               const rows = mobileSheet.rows;
               return (
                 <button key={option.value} type="button" role="option" aria-selected={active} onClick={() => choose(option.value)}
                   className={`flex w-full items-center justify-between rounded-[10px] text-left hover:bg-[var(--ui-card-hover)] focus-visible:outline-offset-[-2px] ${sheetRowClasses[rows]} ${active ? selectedSheetRowClasses[rows] : "text-[var(--ui-text)]"} ${active && rows === "category" ? "" : "font-medium"}`}>
-                  <span>{option.label}</span>
+                  <span>{copyText(option.label)}</span>
                   {rows === "check" && active ? <CheckIcon /> : null}
                 </button>
               );
@@ -254,7 +262,7 @@ export function FilterDropdown({
           popover={parentDialog && typeof HTMLElement.prototype.showPopover === "function" ? "manual" : undefined}
           id={popupId}
           role="listbox"
-          aria-label={ariaLabel}
+          aria-label={copyText(ariaLabel)}
           style={popupStyle}
           onKeyDown={onOptionKeyDown}
           onBlur={(event) => {
@@ -269,15 +277,15 @@ export function FilterDropdown({
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder={searchPlaceholder}
-                aria-label={`${ariaLabel} 검색`}
+                placeholder={copyText(searchPlaceholder)}
+                aria-label={[copyText(ariaLabel), copyText("검색")].join(" ")}
                 autoComplete="off"
                 className={`${formControlClassName} w-full min-w-0 px-3 text-sm font-normal text-[var(--ui-ink)] placeholder:text-[var(--ui-muted)]`}
               />
             </div>
           ) : null}
           {searchable && !visibleOptions.length ? (
-            <p className="px-3 py-2.5 text-sm font-normal text-[var(--ui-muted)]">검색 결과가 없습니다.</p>
+            <p className="px-3 py-2.5 text-sm font-normal text-[var(--ui-muted)]">{copyText("검색 결과가 없습니다.")}</p>
           ) : null}
           {variant === "grid" ? (
             <div className="grid grid-cols-3 gap-1">
@@ -301,7 +309,7 @@ export function FilterDropdown({
                   >
                     <span className="inline-flex items-center gap-2">
                       {option.icon ? <span aria-hidden="true" className="flex shrink-0 items-center">{option.icon}</span> : null}
-                      {option.label}
+                      {copyText(option.label)}
                       {option.indicator}
                     </span>
                   </button>
@@ -329,7 +337,7 @@ export function FilterDropdown({
                 >
                   <span className="flex items-center gap-2">
                     {option.icon ? <span aria-hidden="true" className="flex shrink-0 items-center">{option.icon}</span> : null}
-                    {option.label}
+                    {copyText(option.label)}
                     {option.indicator}
                   </span>
                   {isSelected ? <CheckIcon /> : null}

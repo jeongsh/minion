@@ -1,3 +1,6 @@
+import { localizedMetadata } from "@/i18n/server";
+import { getLocale } from "next-intl/server";
+import { Copy } from "@/components/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -8,11 +11,15 @@ import { MiniconSubmissionForm } from "./minicon-submission-form";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: "미니콘 신청 · MINION",
   description: "직접 만든 미니콘 패키지를 MINION 커뮤니티에 공개할 수 있도록 검토 신청합니다.",
   robots: { index: false, follow: false },
 };
+
+export function generateMetadata() {
+  return localizedMetadata(metadata);
+}
 
 type ApplicationRow = {
   id: string;
@@ -111,8 +118,8 @@ function applicationStatus(status: string) {
   }
 }
 
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat("ko-KR", {
+function formatDate(value: string, locale: string) {
+  return new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
     timeStyle: "short",
     timeZone: "Asia/Seoul",
@@ -128,19 +135,19 @@ export default async function MiniconApplyPage() {
         <MiniconTabs active="apply" />
         {!user ? (
           <section className="mt-5 rounded-lg bg-[var(--ui-surface-muted)] p-5 text-center">
-            <p className="text-[16px] font-normal text-[var(--ui-muted)]">로그인 후 미니콘을 신청할 수 있습니다.</p>
+            <p className="text-[16px] font-normal text-[var(--ui-muted)]"><Copy source={"로그인 후 미니콘을 신청할 수 있습니다."} /></p>
             <div className="mt-4 flex flex-col justify-center gap-2 sm:flex-row">
               <Link
                 href="/login?next=/minicons/apply"
                 className="flex min-h-11 items-center justify-center rounded-[var(--ui-control-radius)] bg-[var(--ui-ink)] px-5 text-[14px] font-medium text-[var(--ui-surface)]"
               >
-                로그인
+                <Copy source={"로그인"} />
               </Link>
               <Link
                 href="/signup"
                 className="flex min-h-11 items-center justify-center rounded-[var(--ui-control-radius)] border border-[var(--ui-border)] px-5 text-[14px] font-medium text-[var(--ui-ink)]"
               >
-                회원가입
+                <Copy source={"회원가입"} />
               </Link>
             </div>
           </section>
@@ -151,6 +158,7 @@ export default async function MiniconApplyPage() {
 }
 
 async function AuthenticatedApplicationContent({ userId }: { userId: string }) {
+  const locale = await getLocale();
   const { applications, error } = await listOwnApplications(userId);
   const pendingApplicationCount = applications.filter((application) => application.status === "pending_review").length;
 
@@ -158,7 +166,7 @@ async function AuthenticatedApplicationContent({ userId }: { userId: string }) {
     <>
       <section className="mt-6" aria-labelledby="minicon-application-form-title">
         <h2 id="minicon-application-form-title" className="home-section-title text-[20px] text-[var(--ui-ink)]">
-          새 미니콘 신청
+          <Copy source={"새 미니콘 신청"} />
         </h2>
         <div className="mt-3">
           <MiniconSubmissionForm pendingApplicationCount={pendingApplicationCount} />
@@ -168,14 +176,14 @@ async function AuthenticatedApplicationContent({ userId }: { userId: string }) {
       <section className="mt-8" aria-labelledby="my-minicon-applications-title">
         <div className="flex items-end justify-between gap-4">
           <h2 id="my-minicon-applications-title" className="home-section-title text-[20px] text-[var(--ui-ink)]">
-            내 신청 내역
+            <Copy source={"내 신청 내역"} />
           </h2>
-          <span className="text-[13px] font-normal text-[var(--ui-muted)]">총 {applications.length}건</span>
+          <span className="text-[13px] font-normal text-[var(--ui-muted)]"><Copy source="총 {0}건" values={[applications.length]} /></span>
         </div>
 
         {error ? (
           <div className="mt-4 rounded-[var(--ui-card-radius)] border border-dashed border-[var(--ui-border)] bg-[var(--ui-surface)] px-5 py-10 text-center">
-            <p className="text-[16px] font-normal text-[var(--ui-muted)]">{error}</p>
+            <p className="text-[16px] font-normal text-[var(--ui-muted)]"><Copy source={error} /></p>
           </div>
         ) : applications.length > 0 ? (
           <div className="mt-4 grid gap-3">
@@ -201,22 +209,22 @@ async function AuthenticatedApplicationContent({ userId }: { userId: string }) {
                         <h3 className="min-w-0 truncate text-[16px] font-bold text-[var(--ui-ink)]">{application.name}</h3>
                         <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--ui-surface-muted)] px-2.5 py-1 text-[13px] font-medium text-[var(--ui-text)]">
                           <span className={`h-2 w-2 rounded-full ${status.dotClassName}`} aria-hidden="true" />
-                          {status.label}
+                          <Copy source={status.label} />
                         </span>
                       </div>
                       <p className="mt-2 line-clamp-2 text-[16px] font-normal leading-6 text-[var(--ui-muted)]">
-                        {application.description || "설명 없이 신청한 미니콘 패키지입니다."}
+                        {application.description || <Copy source={"설명 없이 신청한 미니콘 패키지입니다."} />}
                       </p>
                       <p className="mt-3 text-[13px] font-normal leading-5 text-[var(--ui-muted)]">
-                        미니콘 {application.itemCount}개 · {formatDate(application.submittedAt)} 신청
-                        {application.reviewedAt ? ` · ${formatDate(application.reviewedAt)} 처리` : ""}
+                        <Copy source="미니콘 {0}개 신청일 {1}" values={[application.itemCount, formatDate(application.submittedAt, locale)]} />
+                        {application.reviewedAt ? <Copy source=" 처리일 {0}" values={[formatDate(application.reviewedAt, locale)]} /> : ""}
                       </p>
                     </div>
                   </div>
 
                   {application.reviewNote ? (
                     <div className="mt-4 rounded-xl bg-[var(--ui-surface-muted)] p-4">
-                      <p className="text-[13px] font-medium text-[var(--ui-muted)]">심사 안내</p>
+                      <p className="text-[13px] font-medium text-[var(--ui-muted)]"><Copy source={"심사 안내"} /></p>
                       <p className="mt-1 text-[16px] font-normal leading-6 text-[var(--ui-text)]">{application.reviewNote}</p>
                     </div>
                   ) : null}
@@ -226,7 +234,7 @@ async function AuthenticatedApplicationContent({ userId }: { userId: string }) {
           </div>
         ) : (
           <div className="mt-4 rounded-[var(--ui-card-radius)] border border-dashed border-[var(--ui-border)] bg-[var(--ui-surface)] px-5 py-12 text-center">
-            <p className="text-[16px] font-normal text-[var(--ui-muted)]">아직 신청한 미니콘이 없습니다.</p>
+            <p className="text-[16px] font-normal text-[var(--ui-muted)]"><Copy source={"아직 신청한 미니콘이 없습니다."} /></p>
           </div>
         )}
       </section>

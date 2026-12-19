@@ -1,5 +1,8 @@
 "use client";
 
+import { useLocale } from "next-intl";
+
+import { useCopy } from "@/components/i18n";
 import { useEffect, useState } from "react";
 import { NewsCard } from "@/components/news/news-card";
 import { NewsThumbnail } from "@/components/news/news-thumbnail";
@@ -19,6 +22,7 @@ function isOsenArticle(article: NewsArticle) {
 }
 
 function LeadNewsCard({ article }: { article: NewsArticle }) {
+  const locale = useLocale();
   const { pending, src } = useNewsThumbnail(article.url, article.thumbnailUrl);
   const [errored, setErrored] = useState(false);
   const showThumbnail = !errored && (pending || Boolean(src));
@@ -46,7 +50,7 @@ function LeadNewsCard({ article }: { article: NewsArticle }) {
         <div className="mt-1.5 flex items-center gap-1 text-[11px] font-medium text-[var(--ui-muted)] min-[390px]:mt-2 min-[390px]:gap-1.5 min-[390px]:text-[12px]">
           <span className="text-[var(--ui-ink)]">{article.source}</span>
           <span aria-hidden>·</span>
-          <time dateTime={article.publishedAt}>{formatNewsDate(article.publishedAt)}</time>
+          <time dateTime={article.publishedAt}>{formatNewsDate(article.publishedAt, false, locale)}</time>
         </div>
       </div>
     </a>
@@ -91,6 +95,7 @@ export function NewsFeedLayout({
 }
 
 function CompactHomeNewsCard({ article }: { article: NewsArticle }) {
+  const locale = useLocale();
   const { pending, src } = useNewsThumbnail(article.url, article.thumbnailUrl);
   const [errored, setErrored] = useState(false);
   const [originalTitle, setOriginalTitle] = useState<{ url: string; title: string } | null>(null);
@@ -138,7 +143,7 @@ function CompactHomeNewsCard({ article }: { article: NewsArticle }) {
         </h3>
         <div className="type-meta mt-card-copy flex items-center gap-2 text-[var(--ui-muted)]">
           <span className="truncate">{article.source}</span>
-          <time className="shrink-0" dateTime={article.publishedAt}>{formatNewsDate(article.publishedAt)}</time>
+          <time className="shrink-0" dateTime={article.publishedAt}>{formatNewsDate(article.publishedAt, false, locale)}</time>
         </div>
       </div>
     </a>
@@ -146,12 +151,13 @@ function CompactHomeNewsCard({ article }: { article: NewsArticle }) {
 }
 
 export function HomeNewsSection({ articles }: { articles: NewsArticle[] }) {
+  const copyText = useCopy();
   if (articles.length === 0) return null;
 
   return (
     <section aria-labelledby="home-news-heading" className="mt-section-stack">
       <SectionHeading href="/news">
-        <span id="home-news-heading">LCK 뉴스</span>
+        <span id="home-news-heading">{copyText("LCK 뉴스")}</span>
       </SectionHeading>
       <ul className="grid gap-x-8 md:grid-cols-2">
         {articles.slice(0, 6).map((article) => (

@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import EyeOff from 'lucide-react-native/icons/eye-off';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -18,6 +19,7 @@ export function MatchSpoilerGate({
   teamALabel: string;
   teamBLabel: string;
 }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   const { enabled, isRevealed, reveal } = useSpoilerFree();
   const spoiled = enabled && finished && !isRevealed(matchId);
@@ -29,10 +31,10 @@ export function MatchSpoilerGate({
   return (
     <View style={[styles.blind, { backgroundColor: theme.surfaceMuted }]}>
       <EyeOff color={theme.muted} size={28} strokeWidth={1.6} />
-      <Text style={[styles.blindTitle, { color: theme.ink, ...fonts.bold }]}>이 경기 결과가 가려져 있어요</Text>
+      <Text style={[styles.blindTitle, { color: theme.ink, ...fonts.bold }]}>{copyText("이 경기 결과가 가려져 있어요")}</Text>
       <Text style={[styles.blindSubtitle, { color: theme.muted, ...fonts.regular }]}>{teamALabel} vs {teamBLabel}</Text>
       <Pressable onPress={() => reveal(matchId)} style={[styles.reveal, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-        <Text style={{ color: theme.text, ...fonts.bold, fontSize: 14 }}>결과 보기</Text>
+        <Text style={{ color: theme.text, ...fonts.bold, fontSize: 14 }}>{copyText("결과 보기")}</Text>
       </Pressable>
     </View>
   );

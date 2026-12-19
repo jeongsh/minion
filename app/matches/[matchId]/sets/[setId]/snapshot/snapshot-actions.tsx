@@ -1,5 +1,6 @@
 "use client";
 
+import { Copy, useCopy } from "@/components/i18n";
 import { Download, LoaderCircle, Share2 } from "lucide-react";
 import { useState } from "react";
 import { toBlob } from "html-to-image";
@@ -39,6 +40,7 @@ function downloadFile(file: File, filename: string) {
 }
 
 export function SnapshotActions({ filename, imageWidth = DEFAULT_IMAGE_WIDTH, imageHeight = DEFAULT_IMAGE_HEIGHT }: { filename: string; imageWidth?: number; imageHeight?: number }) {
+  const copyText = useCopy();
   const [working, setWorking] = useState<"save" | "share" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -82,15 +84,15 @@ export function SnapshotActions({ filename, imageWidth = DEFAULT_IMAGE_WIDTH, im
       <div className="grid grid-cols-2 gap-2">
         <button type="button" onClick={save} disabled={working !== null} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[var(--ui-ink)] px-4 text-sm font-bold text-[var(--ui-surface)] disabled:opacity-55">
           {working === "save" ? <LoaderCircle className="animate-spin" size={17} /> : <Download size={17} />}
-          이미지 저장
+          {copyText("이미지 저장")}
         </button>
         <button type="button" onClick={share} disabled={working !== null} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[var(--ui-border)] bg-[var(--ui-surface)] px-4 text-sm font-bold text-[var(--ui-ink)] disabled:opacity-55">
           {working === "share" ? <LoaderCircle className="animate-spin" size={17} /> : <Share2 size={17} />}
-          바로 공유
+          {copyText("바로 공유")}
         </button>
       </div>
-      {error ? <p className="text-center text-[13px] font-semibold text-red-500">{error}</p> : null}
-      <p className="text-center text-[13px] text-[var(--ui-muted)]">SNS 공유용 {imageWidth} × {imageHeight}px PNG로 저장됩니다.</p>
+      {error ? <p className="text-center text-[13px] font-semibold text-red-500"><Copy source={error} /></p> : null}
+      <p className="text-center text-[13px] text-[var(--ui-muted)]">{copyText("SNS 공유용")} {imageWidth} × {imageHeight}{copyText("px PNG로 저장됩니다.")}</p>
     </div>
   );
 }

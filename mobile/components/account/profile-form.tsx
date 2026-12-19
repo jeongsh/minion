@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import type * as ImagePicker from 'expo-image-picker';
 import Camera from 'lucide-react-native/icons/camera';
 import UserRound from 'lucide-react-native/icons/user-round';
@@ -15,6 +16,7 @@ export function ProfileForm({
   initialProfile: MobileMeDto['profile'];
   onSave: (formData: FormData) => Promise<MobileMeDto>;
 }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   const [nickname, setNickname] = useState(initialProfile.nickname ?? '');
   const [selectedImage, setSelectedImage] = useState<ImagePicker.ImagePickerAsset | null>(null);
@@ -29,7 +31,7 @@ export function ProfileForm({
       setSelectedImage(asset);
       setResult(null);
     } catch (error) {
-      setResult({ status: 'error', message: error instanceof Error ? error.message : '사진을 처리하지 못했습니다.' });
+      setResult({ status: 'error', message: error instanceof Error ? error.message : copyText('사진을 처리하지 못했습니다.') });
     } finally {
       setPicking(false);
     }
@@ -58,7 +60,7 @@ export function ProfileForm({
       setSelectedImage(null);
       setResult({ status: 'success', message: '프로필이 저장되었습니다.' });
     } catch (error) {
-      setResult({ status: 'error', message: error instanceof Error ? error.message : '프로필 변경에 실패했습니다.' });
+      setResult({ status: 'error', message: error instanceof Error ? error.message : copyText('프로필 변경에 실패했습니다.') });
     } finally {
       setPending(false);
     }
@@ -68,28 +70,28 @@ export function ProfileForm({
     <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
       <View style={styles.headingRow}>
         <View style={[styles.headingIcon, { backgroundColor: theme.surfaceMuted }]}><UserRound color={theme.muted} size={16} /></View>
-        <Text style={[styles.heading, { color: theme.ink, ...fonts.black }]}>프로필</Text>
+        <Text style={[styles.heading, { color: theme.ink, ...fonts.black }]}>{copyText("프로필")}</Text>
       </View>
 
       <View style={styles.form}>
         <View style={styles.imageActions}>
             <Pressable accessibilityRole="button" disabled={pending || picking} hitSlop={4} onPress={() => void pickImage()} style={[styles.imageButton, { backgroundColor: theme.surface, borderColor: theme.border }]}>
               <Camera color={theme.ink} size={14} />
-              <Text style={[styles.imageButtonText, { color: theme.ink, ...fonts.medium }]}>프로필 이미지 변경</Text>
+              <Text style={[styles.imageButtonText, { color: theme.ink, ...fonts.medium }]}>{copyText("프로필 이미지 변경")}</Text>
             </Pressable>
-            <Text style={[styles.imageHint, { color: theme.muted, ...fonts.medium }]}>사진은 프로필 크기에 맞춰 변환됩니다.</Text>
+            <Text style={[styles.imageHint, { color: theme.muted, ...fonts.medium }]}>{copyText("사진은 프로필 크기에 맞춰 변환됩니다.")}</Text>
         </View>
 
         <View style={styles.field}>
-          <Text style={[styles.label, { color: theme.ink, ...fonts.medium }]}>닉네임</Text>
-          <TextInput accessibilityLabel="닉네임" editable={!pending} maxLength={16} onChangeText={(value) => { setNickname(value); setResult(null); }} style={[styles.input, { backgroundColor: theme.surface, borderColor: theme.border, color: theme.ink, ...fonts.regular }]} value={nickname} />
-          <Text style={[styles.nicknameHint, { color: theme.muted, ...fonts.regular }]}>2~16자, 다른 사용자와 중복될 수 없습니다.</Text>
+          <Text style={[styles.label, { color: theme.ink, ...fonts.medium }]}>{copyText("닉네임")}</Text>
+          <TextInput accessibilityLabel={copyText("닉네임")} editable={!pending} maxLength={16} onChangeText={(value) => { setNickname(value); setResult(null); }} style={[styles.input, { backgroundColor: theme.surface, borderColor: theme.border, color: theme.ink, ...fonts.regular }]} value={nickname} />
+          <Text style={[styles.nicknameHint, { color: theme.muted, ...fonts.regular }]}>{copyText("2~16자, 다른 사용자와 중복될 수 없습니다.")}</Text>
         </View>
 
-        {result ? <Text accessibilityLiveRegion="polite" style={[styles.result, { color: result.status === 'error' ? '#dc2626' : '#16a34a', ...fonts.regular }]}>{result.message}</Text> : null}
+        {result ? <Text accessibilityLiveRegion="polite" style={[styles.result, { color: result.status === 'error' ? '#dc2626' : '#16a34a', ...fonts.regular }]}>{copyText(result.message)}</Text> : null}
 
         <Pressable accessibilityRole="button" disabled={pending || picking} hitSlop={4} onPress={() => void submit()} style={[styles.submit, { backgroundColor: theme.accent, opacity: pending || picking ? 0.65 : 1 }]}>
-          {pending ? <ActivityIndicator color={theme.accentForeground} size="small" /> : <Text style={[styles.submitText, { color: theme.accentForeground, ...fonts.medium }]}>프로필 저장</Text>}
+          {pending ? <ActivityIndicator color={theme.accentForeground} size="small" /> : <Text style={[styles.submitText, { color: theme.accentForeground, ...fonts.medium }]}>{copyText("프로필 저장")}</Text>}
         </Pressable>
       </View>
     </View>

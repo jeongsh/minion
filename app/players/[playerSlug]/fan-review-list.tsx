@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
 import Link from "next/link";
 import { ChevronDown, LoaderCircle, Star } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -10,6 +11,8 @@ import { Button } from "@/components/ui/button";
 import type { FanReviewItem, FanReviewPage } from "@/lib/player-reviews";
 
 function FanReviewComment({ rating, meta, href }: FanReviewItem) {
+  const copyText = useCopy();
+  const labels = meta.map((part) => copyText(part));
   return (
     <article className="flex min-w-0 gap-3 rounded-xl bg-[var(--ui-card-bg)] p-3.5 sm:p-4">
       <div className="min-w-0 flex-1">
@@ -29,10 +32,10 @@ function FanReviewComment({ rating, meta, href }: FanReviewItem) {
         <p className="mt-2 whitespace-pre-wrap break-words type-reading-body text-[var(--ui-text)] [overflow-wrap:anywhere] sm:mt-1.5">{rating.review}</p>
         {href ? (
           <Link href={href} className="mt-2 flex w-fit flex-wrap gap-x-2 text-[13px] font-medium text-[var(--ui-muted)] transition-colors hover:text-[var(--ui-ink)]">
-            {meta.map((part, index) => <span key={index}>{part}</span>)}
+            {labels.map((part, index) => <span key={index}>{part}</span>)}
           </Link>
         ) : (
-          <p className="mt-2 flex flex-wrap gap-x-2 text-[13px] font-medium text-[var(--ui-muted)]">{meta.map((part, index) => <span key={index}>{part}</span>)}</p>
+          <p className="mt-2 flex flex-wrap gap-x-2 text-[13px] font-medium text-[var(--ui-muted)]">{labels.map((part, index) => <span key={index}>{part}</span>)}</p>
         )}
       </div>
     </article>
@@ -45,6 +48,7 @@ export function FanReviewList({ initialPage, playerSlug, season, segment }: {
   season: number;
   segment: string;
 }) {
+  const copyText = useCopy();
   const [items, setItems] = useState(initialPage.items);
   const [nextCursor, setNextCursor] = useState(initialPage.nextCursor);
   const [loading, setLoading] = useState(false);
@@ -107,16 +111,16 @@ export function FanReviewList({ initialPage, playerSlug, season, segment }: {
       {nextCursor ? (
         <div ref={sentinelRef} className="flex min-h-11 flex-wrap items-center justify-center gap-1.5 text-[13px] font-medium text-[var(--ui-muted)]" aria-live="polite">
           {error ? (
-            <><span>리뷰를 불러오지 못했습니다.</span><Button variant="secondary" className="border-0 bg-transparent" onClick={() => void loadMore()}>다시 시도</Button></>
+            <><span>{copyText("리뷰를 불러오지 못했습니다.")}</span><Button variant="secondary" className="border-0 bg-transparent" onClick={() => void loadMore()}>{copyText("다시 시도")}</Button></>
           ) : loading ? (
-            <><LoaderCircle aria-hidden="true" className="h-4 w-4 animate-spin" />불러오는 중</>
+            <><LoaderCircle aria-hidden="true" className="h-4 w-4 animate-spin" />{copyText("불러오는 중")}</>
           ) : (
-            <Button variant="secondary" className="gap-1.5 border-0 bg-transparent" onClick={() => void loadMore()}><ChevronDown aria-hidden="true" className="h-4 w-4" />아래로 스크롤해 더 보기</Button>
+            <Button variant="secondary" className="gap-1.5 border-0 bg-transparent" onClick={() => void loadMore()}><ChevronDown aria-hidden="true" className="h-4 w-4" />{copyText("아래로 스크롤해 더 보기")}</Button>
           )}
         </div>
       ) : null}
       <span className="sr-only" aria-live="polite">
-        팬 리뷰 {items.length}개 표시 중
+        {copyText("팬 리뷰")} {items.length}{copyText("개 표시 중")}
       </span>
     </>
   );

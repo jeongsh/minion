@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -16,6 +17,7 @@ const TAB_LABELS: Record<MatchTabKey, string> = {
 
 /** 웹 SegmentedControl과 동일한 탭 트랙. */
 export function MatchTabNav({ activeTab, availableTabs, onSelect, setSelector }: { activeTab: MatchTabKey; availableTabs: MatchTabKey[]; onSelect: (tab: MatchTabKey) => void; setSelector?: ReactNode }) {
+  const copyText = useCopy();
   const { colorScheme, fonts, theme } = useMinionTheme();
 
   return (
@@ -31,7 +33,7 @@ export function MatchTabNav({ activeTab, availableTabs, onSelect, setSelector }:
             onPress={() => onSelect(tab)}
             style={[styles.pill, { borderColor: active ? theme.border : 'transparent', backgroundColor: active ? colorScheme === 'dark' ? theme.border : theme.surface : 'transparent' }]}
           >
-            <Text numberOfLines={1} style={[styles.pillText, { color: active ? theme.ink : theme.muted, ...fonts.medium }]}>{TAB_LABELS[tab]}</Text>
+            <Text numberOfLines={1} style={[styles.pillText, { color: active ? theme.ink : theme.muted, ...fonts.medium }]}>{copyText(TAB_LABELS[tab])}</Text>
           </Pressable>
         );
       })}

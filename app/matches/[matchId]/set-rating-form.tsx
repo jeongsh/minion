@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
 import { useEffect, useRef, useState, type FormEvent, type FormEventHandler } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -51,6 +52,7 @@ function PlayerChip({
   disabled: boolean;
   onSelect: () => void;
 }) {
+  const copyText = useCopy();
   return (
     <button
       type="button"
@@ -80,7 +82,7 @@ function PlayerChip({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={player.championImageUrl}
-              alt={player.championName ?? ""}
+              alt={copyText("champion:" + (player.championName ?? ""))}
               className="h-full w-full object-cover"
             />
           </span>
@@ -98,7 +100,7 @@ function PlayerChip({
         </span>
         {player.myRating != null ? (
           <span className="rounded-md bg-white/90 px-1.5 py-0.5 text-[13px] font-normal leading-4 text-black shadow-sm">
-            내 평점 {formatFanRating(player.myRating)}
+            {copyText("내 평점")} {formatFanRating(player.myRating)}
           </span>
         ) : null}
       </span>
@@ -123,7 +125,7 @@ function PlayerChip({
             ) : null}
           </span>
           <span className="mt-1 block text-xs font-normal text-[var(--ui-muted)]">
-            {player.myRating != null ? `내 평점 ${formatFanRating(player.myRating)}` : "눌러서 평가하기"}
+            {player.myRating != null ? copyText("내 평점 {0}", [formatFanRating(player.myRating)]) : copyText("눌러서 평가하기")}
           </span>
         </span>
         <span className="shrink-0 text-right">
@@ -131,7 +133,7 @@ function PlayerChip({
             <Star className={`h-3.5 w-3.5 ${player.averageRating == null ? "text-[var(--ui-border)]" : "fill-amber-400 text-amber-400"}`} />
             <b className="text-lg tabular-nums">{formatFanRating(player.averageRating)}</b>
           </span>
-          <span className="block text-[13px] font-normal text-[var(--ui-muted)]">{player.ratingCount}명 참여</span>
+          <span className="block text-[13px] font-normal text-[var(--ui-muted)]">{player.ratingCount}{copyText("명 참여")}</span>
         </span>
       </span>
     </button>
@@ -155,13 +157,14 @@ function HalfStar({
   side: "left" | "right";
   onSelect: (value: number) => void;
 }) {
+  const copyText = useCopy();
   const sidePosition = side === "left" ? "left-0" : "right-0";
   return (
     <button
       type="button"
       disabled={disabled}
       onClick={() => onSelect(value)}
-      aria-label={`${fanRatingDisplayValue(value).toFixed(1)}점`}
+      aria-label={copyText("{0}점", [fanRatingDisplayValue(value).toFixed(1)])}
       className="relative h-5 w-2.5 shrink-0 overflow-hidden disabled:cursor-not-allowed"
     >
       <Star aria-hidden="true" className={`absolute top-0 h-5 w-5 text-[var(--ui-border)] ${sidePosition}`} />
@@ -185,9 +188,10 @@ function StarRatingPicker({
   disabled: boolean;
   onChange: (value: number) => void;
 }) {
+  const copyText = useCopy();
   return (
     <div className="flex h-6 items-center gap-2">
-      <div className="flex items-center" role="radiogroup" aria-label="평점 선택">
+      <div className="flex items-center" role="radiogroup" aria-label={copyText("평점 선택")}>
         {[1, 2, 3, 4, 5].map((star) => {
           const leftValue = star * 2 - 1;
           const rightValue = star * 2;
@@ -229,6 +233,7 @@ export function SetRatingForm({
   ratingStatusNote?: string;
   playerOptions: RatingPlayerOption[];
 }) {
+  const copyText = useCopy();
   const formRef = useRef<HTMLFormElement>(null);
   const router = useRouter();
   const { showToast } = useToast();
@@ -320,12 +325,12 @@ export function SetRatingForm({
 
       {!isLoggedIn ? (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[var(--ui-card-bg)] px-3 py-2.5">
-          <p className="text-sm font-normal text-[var(--ui-muted)]">평점을 남기려면 로그인이 필요합니다.</p>
+          <p className="text-sm font-normal text-[var(--ui-muted)]">{copyText("평점을 남기려면 로그인이 필요합니다.")}</p>
           <Link
             href={loginHref}
             className="shrink-0 rounded-lg bg-[var(--ui-ink)] px-3 py-1.5 text-[15px] font-bold text-[var(--ui-surface)] transition-opacity hover:opacity-85"
           >
-            로그인
+            {copyText("로그인")}
           </Link>
         </div>
       ) : null}
@@ -365,7 +370,7 @@ export function SetRatingForm({
                   <div className="hidden rounded-lg bg-[var(--ui-card-bg)] px-3 py-2.5 sm:block">
                     <div className="flex items-center justify-between gap-4">
                       <p className="truncate text-[15px] font-bold text-[var(--ui-ink)]">
-                        {selectedPlayer.name} 평가
+                        {selectedPlayer.name} {copyText("평가")}
                       </p>
                       <StarRatingPicker value={selectedRating} disabled={disabled} onChange={setSelectedRating} />
                     </div>
@@ -376,13 +381,13 @@ export function SetRatingForm({
                       value={review}
                       onChange={(event) => setReview(event.target.value)}
                       onInput={resizeCommentInput}
-                      placeholder="평가 코멘트 (선택)"
+                      placeholder={copyText("평가 코멘트 (선택)")}
                       className="mt-2 block w-full resize-none overflow-hidden rounded-lg bg-[var(--ui-surface)] px-3 py-2 text-[15px] leading-6 text-[var(--ui-text)] outline-none placeholder:text-[var(--ui-muted)] disabled:cursor-not-allowed disabled:opacity-60"
                     />
                     <div className="mt-2 flex items-center justify-end gap-3">
-                      <span className="text-[13px] tabular-nums text-[var(--ui-muted)]">{review.length}/240자</span>
+                      <span className="text-[13px] tabular-nums text-[var(--ui-muted)]">{review.length}{copyText("/240자")}</span>
                       <Button type="submit" variant="secondary" disabled={!canSubmit}>
-                        {isPending ? "등록 중" : "등록"}
+                        {isPending ? copyText("등록 중") : copyText("등록")}
                       </Button>
                     </div>
                   </div>
@@ -396,9 +401,9 @@ export function SetRatingForm({
       {selectedPlayer && mobileComposerOpen && isSmallScreen ? (
         <ControlledDialog open portal={false} onClose={() => setMobileComposerOpen(false)} labelledBy="rating-composer-title" backdropClassName="!bottom-[var(--shell-bottom-nav-height)] sm:hidden">
             <DialogSheetHeader
-              closeLabel="평가 입력 닫기"
+              closeLabel={copyText("평가 입력 닫기")}
               onClose={() => setMobileComposerOpen(false)}
-              title={`${selectedPlayer.name} 평가`}
+              title={copyText("{0} 평가", [selectedPlayer.name])}
               titleId="rating-composer-title"
             />
             <div className={dialogBodyClassName}>
@@ -428,13 +433,13 @@ export function SetRatingForm({
                 value={review}
                 onChange={(event) => setReview(event.target.value)}
                 onInput={resizeCommentInput}
-                placeholder="평가 코멘트 (선택)"
+                placeholder={copyText("평가 코멘트 (선택)")}
                 className="mt-4 block w-full resize-none overflow-hidden rounded-xl bg-[var(--ui-surface-muted)] p-3 text-[14px] leading-[22px] text-[var(--ui-text)] outline-none placeholder:text-[var(--ui-muted)] disabled:cursor-not-allowed disabled:opacity-60"
               />
               <div className="mt-3 flex items-center justify-end gap-3">
-                <span className="text-[13px] tabular-nums text-[var(--ui-muted)]">{review.length}/240자</span>
+                <span className="text-[13px] tabular-nums text-[var(--ui-muted)]">{review.length}{copyText("/240자")}</span>
                 <Button type="submit" variant="secondary" disabled={!canSubmit}>
-                  {isPending ? "등록 중" : "등록"}
+                  {isPending ? copyText("등록 중") : copyText("등록")}
                 </Button>
               </div>
             </div>

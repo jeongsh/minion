@@ -1,5 +1,7 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
+
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { useNavigationTransition } from "@/components/navigation/navigation-transition-provider";
@@ -20,6 +22,7 @@ export function SeasonSegmentFilter({
   preserveKeys?: string[];
   seasonYear?: number;
 }) {
+  const copyText = useCopy();
   const router = useRouter();
   const searchParams = useSearchParams();
   const { isNavigating, startNavigation } = useNavigationTransition();
@@ -56,7 +59,7 @@ export function SeasonSegmentFilter({
             key={segment.key}
             type="button"
             disabled={isNavigating}
-            title={segment.key === "all" ? `${seasonYear} 시즌 전체 경기` : segment.description}
+            title={segment.key === "all" ? copyText("{0} 시즌 전체 경기", [seasonYear]) : copyText(segment.description)}
             onClick={() => navigate(segment.key)}
             className={`rounded-md border px-3 py-2 text-sm font-semibold disabled:cursor-wait disabled:opacity-60 ${
               activeSegment === segment.key
@@ -64,7 +67,7 @@ export function SeasonSegmentFilter({
                 : "border-border bg-surface text-muted hover:bg-surface-muted hover:text-foreground"
               }`}
           >
-            {segment.key === "all" ? `${seasonYear} 전체` : segment.label}
+            {segment.key === "all" ? copyText("{0} 전체", [seasonYear]) : segment.label}
           </button>
         ))}
       </div>

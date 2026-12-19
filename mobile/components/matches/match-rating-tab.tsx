@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
@@ -18,11 +19,12 @@ import { useAuth } from '@/providers/auth-provider';
 const MAX_REVIEW_LENGTH = 240;
 
 function RatingPlayerRow({ disabled, myRating, onSelect, player, selected }: { disabled: boolean; myRating: number | null; onSelect: () => void; player: MobileFanRatingPlayer; selected: boolean }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   const profileUrl = resolveApiAssetUrl(player.profileImage?.url);
   return (
     <Pressable
-      accessibilityLabel={`${player.name} ${player.position ?? ''} ${myRating == null ? '눌러서 평가하기' : `내 평점 ${formatFanRating(myRating)}`} 평균 ${formatFanRating(player.averageRating)} ${player.ratingCount}명 참여`}
+      accessibilityLabel={copyText("{0} {1} {2} 평균 {3} {4}명 참여", [player.name, player.position ?? '', myRating == null ? copyText('눌러서 평가하기') : copyText('내 평점 {0}', [formatFanRating(myRating)]), formatFanRating(player.averageRating), player.ratingCount])}
       accessibilityRole="button"
       accessibilityState={{ disabled, selected }}
       disabled={disabled}
@@ -37,11 +39,11 @@ function RatingPlayerRow({ disabled, myRating, onSelect, player, selected }: { d
           <Text style={{ color: theme.muted, ...fonts.regular, fontSize: 13 }}>{player.position}</Text>
           {player.isPog ? <View style={styles.pog}><Text style={{ color: '#000000', ...fonts.regular, fontSize: 12 }}>POG</Text></View> : null}
         </View>
-        <Text style={{ color: theme.muted, ...fonts.regular, fontSize: 13, lineHeight: 17 }}>{myRating == null ? '눌러서 평가하기' : `내 평점 ${formatFanRating(myRating)}`}</Text>
+        <Text style={{ color: theme.muted, ...fonts.regular, fontSize: 13, lineHeight: 17 }}>{myRating == null ? copyText("눌러서 평가하기") : copyText("내 평점 {0}", [formatFanRating(myRating)])}</Text>
       </View>
       <View style={styles.ratingSummary}>
         <View style={styles.ratingValue}><Star color={player.averageRating === null ? theme.border : '#fbbf24'} fill={player.averageRating === null ? 'transparent' : '#fbbf24'} size={14} /><Text style={{ color: theme.ink, ...fonts.bold, fontSize: 18 }}>{formatFanRating(player.averageRating)}</Text></View>
-        <Text style={{ color: theme.muted, ...fonts.regular, fontSize: 13 }}>{player.ratingCount}명 참여</Text>
+        <Text style={{ color: theme.muted, ...fonts.regular, fontSize: 13 }}>{player.ratingCount}{copyText("명 참여")}</Text>
       </View>
     </Pressable>
   );
@@ -60,6 +62,7 @@ function TeamRatingGroup({ disabled, localRatings, onSelect, players, selectedPl
 }
 
 function RatingComment({ item }: { item: MobileFanRatingComment }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   return (
     <View style={[styles.comment, { backgroundColor: theme.card }]}>
@@ -70,16 +73,17 @@ function RatingComment({ item }: { item: MobileFanRatingComment }) {
         <View style={styles.commentScore}><Star color="#fbbf24" fill="#fbbf24" size={14} /><Text style={{ color: theme.ink, ...fonts.bold, fontSize: 15 }}>{formatFanRating(item.rating)}</Text></View>
       </View>
       <Text style={{ color: theme.text, ...fonts.regular, fontSize: 14, lineHeight: 22, marginTop: 6 }}>{item.review}</Text>
-      <View style={styles.commentActions}><View style={styles.commentAction}><ThumbsUp color={theme.muted} size={14} /><Text style={{ color: theme.muted, ...fonts.regular, fontSize: 13 }}>좋아요 {item.honorCount}</Text></View><View style={styles.commentAction}><ThumbsDown color={theme.muted} size={14} /><Text style={{ color: theme.muted, ...fonts.regular, fontSize: 13 }}>싫어요 {item.dislikeCount}</Text></View></View>
+      <View style={styles.commentActions}><View style={styles.commentAction}><ThumbsUp color={theme.muted} size={14} /><Text style={{ color: theme.muted, ...fonts.regular, fontSize: 13 }}>{copyText("좋아요")} {item.honorCount}</Text></View><View style={styles.commentAction}><ThumbsDown color={theme.muted} size={14} /><Text style={{ color: theme.muted, ...fonts.regular, fontSize: 13 }}>{copyText("싫어요")} {item.dislikeCount}</Text></View></View>
     </View>
   );
 }
 
 function StarRatingPicker({ disabled, onChange, value }: { disabled: boolean; onChange: (value: number) => void; value: number | null }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   const current = value ?? 0;
   return (
-    <View accessibilityLabel="평점 선택" accessibilityRole="radiogroup" style={styles.starPicker}>
+    <View accessibilityLabel={copyText("평점 선택")} accessibilityRole="radiogroup" style={styles.starPicker}>
       <View style={styles.starList}>
         {[1, 2, 3, 4, 5].map((star) => {
           const fillWidth = current >= star ? 20 : current >= star - 0.5 ? 10 : 0;
@@ -87,8 +91,8 @@ function StarRatingPicker({ disabled, onChange, value }: { disabled: boolean; on
             <View key={star} style={styles.starSlot}>
               <Star color={theme.border} size={20} />
               {fillWidth > 0 ? <View pointerEvents="none" style={[styles.starFillClip, { width: fillWidth }]}><Star color="#fbbf24" fill="#fbbf24" size={20} /></View> : null}
-              <Pressable accessibilityLabel={`${formatFanRating(star - 0.5)}점`} accessibilityRole="radio" accessibilityState={{ checked: value === star - 0.5, disabled }} disabled={disabled} hitSlop={{ bottom: 10, top: 10 }} onPress={() => onChange(star - 0.5)} style={styles.leftHalf} />
-              <Pressable accessibilityLabel={`${formatFanRating(star)}점`} accessibilityRole="radio" accessibilityState={{ checked: value === star, disabled }} disabled={disabled} hitSlop={{ bottom: 10, top: 10 }} onPress={() => onChange(star)} style={styles.rightHalf} />
+              <Pressable accessibilityLabel={copyText("{0}점", [formatFanRating(star - 0.5)])} accessibilityRole="radio" accessibilityState={{ checked: value === star - 0.5, disabled }} disabled={disabled} hitSlop={{ bottom: 10, top: 10 }} onPress={() => onChange(star - 0.5)} style={styles.leftHalf} />
+              <Pressable accessibilityLabel={copyText("{0}점", [formatFanRating(star)])} accessibilityRole="radio" accessibilityState={{ checked: value === star, disabled }} disabled={disabled} hitSlop={{ bottom: 10, top: 10 }} onPress={() => onChange(star)} style={styles.rightHalf} />
             </View>
           );
         })}
@@ -99,6 +103,7 @@ function StarRatingPicker({ disabled, onChange, value }: { disabled: boolean; on
 }
 
 export function MatchRatingTab({ matchId, panel, setId }: { matchId: string; panel: MobileFanRatingPanel | null; setId: string }) {
+  const copyText = useCopy();
   const router = useRouter();
   const { loading: authLoading, session } = useAuth();
   const { fonts, showToast, theme } = useMinionTheme();
@@ -133,12 +138,12 @@ export function MatchRatingTab({ matchId, panel, setId }: { matchId: string; pan
       setCommentPage(current => ({ ...next, comments: append ? [...new Map([...current.comments, ...next.comments].map(item => [item.id, item])).values()] : next.comments }));
       setPlayerId(selected);
     } catch (error) {
-      if (version === commentRequest.current) showToast(error instanceof Error ? error.message : '코멘트를 불러오지 못했습니다.', 'error');
+      if (version === commentRequest.current) showToast(error instanceof Error ? error.message : copyText('코멘트를 불러오지 못했습니다.'), 'error');
     } finally {
       if (version === commentRequest.current) { commentBusy.current = false; setCommentsLoading(false); }
     }
   }
-  if (!panel) return <View style={[styles.empty, { borderColor: theme.border }]}><Text style={{ color: theme.muted, ...fonts.regular, fontSize: 14, lineHeight: 22 }}>투표할 세트가 없습니다.</Text></View>;
+  if (!panel) return <View style={[styles.empty, { borderColor: theme.border }]}><Text style={{ color: theme.muted, ...fonts.regular, fontSize: 14, lineHeight: 22 }}>{copyText("투표할 세트가 없습니다.")}</Text></View>;
   const teams = [...new Set(panel.players.map((player) => player.team?.id).filter(Boolean))];
   const filterPlayers = panel.commentPlayers ?? [];
   const commentCount = filterPlayers.reduce((sum, player) => sum + player.count, 0);
@@ -171,10 +176,10 @@ export function MatchRatingTab({ matchId, panel, setId }: { matchId: string; pan
       setComposerOpen(false);
       setSelectedPlayer(null);
       setReview('');
-      showToast('평점이 제출되었습니다!', 'success');
+      showToast(copyText('평점이 제출되었습니다!'), 'success');
       await invalidateApiCache(`/api/mobile/v1/matches/${matchId}`);
     } catch (caught) {
-      const message = caught instanceof Error ? caught.message : '평점 제출에 실패했습니다.';
+      const message = caught instanceof Error ? caught.message : copyText('평점 제출에 실패했습니다.');
       setMutationError(message);
       showToast(message, 'error');
     } finally {
@@ -184,25 +189,25 @@ export function MatchRatingTab({ matchId, panel, setId }: { matchId: string; pan
 
   return (
     <View style={styles.root}>
-      {!session ? <View style={[styles.loginBanner, { backgroundColor: theme.card }]}><Text style={{ color: theme.muted, flex: 1, ...fonts.regular, fontSize: 14, lineHeight: 22 }}>평점을 남기려면 로그인이 필요합니다.</Text><Pressable disabled={authLoading} onPress={() => router.push(`/login?next=${encodeURIComponent(`/matches/${matchId}?tab=rating&set=${setId}`)}` as never)} style={({ pressed }) => [styles.loginButton, { backgroundColor: theme.ink, opacity: authLoading ? 0.45 : pressed ? 0.78 : 1 }]}><Text style={{ color: theme.surface, ...fonts.medium, fontSize: 15 }}>로그인</Text></Pressable></View> : null}
+      {!session ? <View style={[styles.loginBanner, { backgroundColor: theme.card }]}><Text style={{ color: theme.muted, flex: 1, ...fonts.regular, fontSize: 14, lineHeight: 22 }}>{copyText("평점을 남기려면 로그인이 필요합니다.")}</Text><Pressable disabled={authLoading} onPress={() => router.push(`/login?next=${encodeURIComponent(`/matches/${matchId}?tab=rating&set=${setId}`)}` as never)} style={({ pressed }) => [styles.loginButton, { backgroundColor: theme.ink, opacity: authLoading ? 0.45 : pressed ? 0.78 : 1 }]}><Text style={{ color: theme.surface, ...fonts.medium, fontSize: 15 }}>{copyText("로그인")}</Text></Pressable></View> : null}
       {teams.map((teamId) => <TeamRatingGroup disabled={ratingDisabled} key={teamId} localRatings={localRatings} onSelect={openComposer} players={panel.players.filter((player) => player.team?.id === teamId)} selectedPlayerId={selectedPlayer?.id ?? null} />)}
-      <Text style={{ color: theme.muted, ...fonts.regular, fontSize: 14, lineHeight: 22 }}>{panel.statusNote}</Text>
+      <Text style={{ color: theme.muted, ...fonts.regular, fontSize: 14, lineHeight: 22 }}>{copyText(panel.statusNote)}</Text>
       <View style={styles.commentsSection}>
-        <View style={styles.commentsHead}><Text style={{ color: theme.ink, ...fonts.black, fontSize: 18 }}>평가 코멘트</Text>{commentCount > 0 ? <Pressable onPress={() => setFilterOpen(true)} style={[styles.filter, { backgroundColor: theme.card }]}><Text numberOfLines={1} style={{ color: theme.ink, ...fonts.medium, fontSize: 14 }}>{playerId ? `${filterPlayers.find((item) => item.id === playerId)?.name} (${filterPlayers.find(item => item.id === playerId)?.count ?? 0})` : `전체 선수 (${commentCount})`}</Text><ChevronDown color={theme.muted} size={16} /></Pressable> : null}</View>
-        {comments.length === 0 ? <Text style={{ color: theme.muted, ...fonts.regular, fontSize: 14, lineHeight: 22, marginTop: 8 }}>아직 작성된 평가 코멘트가 없습니다.</Text> : <View style={styles.commentList}>{comments.map((item) => <RatingComment item={item} key={item.id} />)}</View>}
-        {commentPage.nextCursor ? <Pressable disabled={commentsLoading} onPress={() => void loadComments(playerId, true)} style={{ alignItems: 'center', padding: 12 }}><Text style={{ color: theme.muted, ...fonts.medium, fontSize: 13 }}>{commentsLoading ? '불러오는 중' : '더 보기'}</Text></Pressable> : null}
+        <View style={styles.commentsHead}><Text style={{ color: theme.ink, ...fonts.black, fontSize: 18 }}>{copyText("평가 코멘트")}</Text>{commentCount > 0 ? <Pressable onPress={() => setFilterOpen(true)} style={[styles.filter, { backgroundColor: theme.card }]}><Text numberOfLines={1} style={{ color: theme.ink, ...fonts.medium, fontSize: 14 }}>{playerId ? `${filterPlayers.find((item) => item.id === playerId)?.name} (${filterPlayers.find(item => item.id === playerId)?.count ?? 0})` : copyText("전체 선수 ({0})", [commentCount])}</Text><ChevronDown color={theme.muted} size={16} /></Pressable> : null}</View>
+        {comments.length === 0 ? <Text style={{ color: theme.muted, ...fonts.regular, fontSize: 14, lineHeight: 22, marginTop: 8 }}>{copyText("아직 작성된 평가 코멘트가 없습니다.")}</Text> : <View style={styles.commentList}>{comments.map((item) => <RatingComment item={item} key={item.id} />)}</View>}
+        {commentPage.nextCursor ? <Pressable disabled={commentsLoading} onPress={() => void loadComments(playerId, true)} style={{ alignItems: 'center', padding: 12 }}><Text style={{ color: theme.muted, ...fonts.medium, fontSize: 13 }}>{commentsLoading ? copyText("불러오는 중") : copyText("더 보기")}</Text></Pressable> : null}
       </View>
-      <BottomSheet onClose={() => setFilterOpen(false)} open={filterOpen} title="선수별 코멘트 필터" titleStyle={styles.sheetTitle}><View><Pressable onPress={() => { void loadComments(null, false); setFilterOpen(false); }} style={styles.filterItem}><Text style={{ color: theme.ink, ...fonts.medium, fontSize: 14 }}>전체 선수 ({panel.comments.length})</Text></Pressable>{filterPlayers.map((player) => <Pressable key={player.id} onPress={() => { void loadComments(player.id, false); setFilterOpen(false); }} style={styles.filterItem}><Text style={{ color: theme.ink, ...fonts.medium, fontSize: 14 }}>{player.name} ({player.count})</Text></Pressable>)}</View></BottomSheet>
-      <BottomSheet contentStyle={styles.composerBody} onClose={closeComposer} open={composerOpen && Boolean(selectedPlayer)} scrollable title={selectedPlayer ? `${selectedPlayer.name} 평가` : '선수 평가'} titleStyle={styles.sheetTitle}>
+      <BottomSheet onClose={() => setFilterOpen(false)} open={filterOpen} title={copyText("선수별 코멘트 필터")} titleStyle={styles.sheetTitle}><View><Pressable onPress={() => { void loadComments(null, false); setFilterOpen(false); }} style={styles.filterItem}><Text style={{ color: theme.ink, ...fonts.medium, fontSize: 14 }}>{copyText("전체 선수 (")}{panel.comments.length})</Text></Pressable>{filterPlayers.map((player) => <Pressable key={player.id} onPress={() => { void loadComments(player.id, false); setFilterOpen(false); }} style={styles.filterItem}><Text style={{ color: theme.ink, ...fonts.medium, fontSize: 14 }}>{player.name} ({player.count})</Text></Pressable>)}</View></BottomSheet>
+      <BottomSheet contentStyle={styles.composerBody} onClose={closeComposer} open={composerOpen && Boolean(selectedPlayer)} scrollable title={selectedPlayer ? copyText("{0} 평가", [selectedPlayer.name]) : copyText("선수 평가")} titleStyle={styles.sheetTitle}>
         {selectedPlayer ? <>
           <View style={styles.composerPlayer}>
             <View style={[styles.composerAvatar, { backgroundColor: theme.surfaceMuted }]}>{selectedPlayer.profileImage?.url ? <Image accessibilityLabel="" contentFit="cover" contentPosition="top" source={{ uri: resolveApiAssetUrl(selectedPlayer.profileImage.url) ?? undefined }} style={styles.fill} /> : null}</View>
-            <View style={styles.composerIdentity}><Text numberOfLines={1} style={{ color: theme.ink, ...fonts.bold, fontSize: 15 }}>{selectedPlayer.name}</Text><Text style={{ color: theme.muted, ...fonts.regular, fontSize: 13 }}>{selectedPlayer.team?.name} · {selectedPlayer.position}</Text></View>
+            <View style={styles.composerIdentity}><Text numberOfLines={1} style={{ color: theme.ink, ...fonts.bold, fontSize: 15 }}>{selectedPlayer.name}</Text><Text style={{ color: theme.muted, ...fonts.regular, fontSize: 13 }}>{selectedPlayer.team?.name && copyText(selectedPlayer.team.name)} · {selectedPlayer.position}</Text></View>
           </View>
           <StarRatingPicker disabled={pending} onChange={setSelectedRating} value={selectedRating} />
-          <TextInput maxLength={MAX_REVIEW_LENGTH} multiline onChangeText={setReview} placeholder="평가 코멘트 (선택)" placeholderTextColor={theme.muted} style={[styles.reviewInput, { backgroundColor: theme.surfaceMuted, color: theme.text, ...fonts.regular }]} textAlignVertical="top" value={review} />
-          {mutationError ? <Text style={{ color: '#ef4444', ...fonts.regular, fontSize: 13, lineHeight: 19 }}>{mutationError}</Text> : null}
-          <View style={styles.composerActions}><Text style={{ color: theme.muted, ...fonts.regular, fontSize: 13 }}>{review.length}/{MAX_REVIEW_LENGTH}자</Text><Pressable disabled={selectedRating == null || pending} onPress={() => void submitRating()} style={({ pressed }) => [styles.submitButton, { backgroundColor: theme.surface, borderColor: theme.border, opacity: selectedRating == null || pending ? 0.45 : pressed ? 0.78 : 1 }]}><Text style={{ color: theme.ink, ...fonts.medium, fontSize: 14 }}>{pending ? '등록 중' : '등록'}</Text></Pressable></View>
+          <TextInput maxLength={MAX_REVIEW_LENGTH} multiline onChangeText={setReview} placeholder={copyText("평가 코멘트 (선택)")} placeholderTextColor={theme.muted} style={[styles.reviewInput, { backgroundColor: theme.surfaceMuted, color: theme.text, ...fonts.regular }]} textAlignVertical="top" value={review} />
+          {mutationError ? <Text style={{ color: '#ef4444', ...fonts.regular, fontSize: 13, lineHeight: 19 }}>{copyText(mutationError)}</Text> : null}
+          <View style={styles.composerActions}><Text style={{ color: theme.muted, ...fonts.regular, fontSize: 13 }}>{review.length}/{MAX_REVIEW_LENGTH}{copyText("자")}</Text><Pressable disabled={selectedRating == null || pending} onPress={() => void submitRating()} style={({ pressed }) => [styles.submitButton, { backgroundColor: theme.surface, borderColor: theme.border, opacity: selectedRating == null || pending ? 0.45 : pressed ? 0.78 : 1 }]}><Text style={{ color: theme.ink, ...fonts.medium, fontSize: 14 }}>{pending ? copyText("등록 중") : copyText("등록")}</Text></Pressable></View>
         </> : null}
       </BottomSheet>
     </View>

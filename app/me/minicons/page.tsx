@@ -1,3 +1,5 @@
+import { localizedMetadata } from "@/i18n/server";
+import { Copy } from "@/components/i18n";
 import Link from "next/link";
 
 import { getCurrentUser } from "@/lib/auth/current-user";
@@ -8,10 +10,14 @@ import { MiniconSettingsForm } from "./minicon-settings-form";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
+const metadata = {
   title: "내 미니콘 · MINION",
   robots: { index: false, follow: false },
 };
+
+export function generateMetadata() {
+  return localizedMetadata(metadata);
+}
 
 type MiniconPackRow = {
   id: string;
@@ -111,8 +117,8 @@ export default async function MyMiniconsPage() {
     return (
       <main className="layout-form py-10">
         <section className="mt-5 rounded-lg bg-[var(--ui-surface-muted)] p-5 text-center">
-          <p className="text-[16px] font-normal text-[var(--ui-muted)]">로그인 후 사용할 미니콘을 선택할 수 있습니다.</p>
-          <Link href="/login?next=/me/minicons" className="mt-4 inline-flex min-h-10 items-center justify-center rounded-lg bg-[var(--accent)] px-5 text-[14px] font-medium text-[var(--accent-foreground)]">로그인</Link>
+          <p className="text-[16px] font-normal text-[var(--ui-muted)]"><Copy source={"로그인 후 사용할 미니콘을 선택할 수 있습니다."} /></p>
+          <Link href="/login?next=/me/minicons" className="mt-4 inline-flex min-h-10 items-center justify-center rounded-lg bg-[var(--accent)] px-5 text-[14px] font-medium text-[var(--accent-foreground)]"><Copy source={"로그인"} /></Link>
         </section>
       </main>
     );
@@ -126,7 +132,7 @@ export default async function MyMiniconsPage() {
     return (
       <main className="layout-wide max-w-6xl py-10">
         <section className="mt-5 rounded-lg bg-[var(--ui-surface-muted)] px-5 py-10 text-center">
-          <p className="text-[16px] font-normal text-[var(--ui-muted)]">미니콘 설정을 불러오지 못했습니다.</p>
+          <p className="text-[16px] font-normal text-[var(--ui-muted)]"><Copy source={"미니콘 설정을 불러오지 못했습니다."} /></p>
         </section>
       </main>
     );

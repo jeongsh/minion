@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
 import { ControlledDialog, dialogBodyClassName, DialogSheetHeader } from "@/components/responsive/adaptive-dialog";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
@@ -47,6 +48,7 @@ function ChampionPickerModal({
   onSelect: (championId: string) => void;
   onClose: () => void;
 }) {
+  const copyText = useCopy();
   const inputRef = useRef<HTMLInputElement>(null);
   const filtered = useMemo(() => {
     const sorted = [...filterChampions(champions, query)].sort((a, b) =>
@@ -61,8 +63,8 @@ function ChampionPickerModal({
 
 
   return (
-    <ControlledDialog open onClose={onClose} ariaLabel="챔피언 선택" panelClassName="sm:max-w-3xl">
-      <DialogSheetHeader onClose={onClose} title="챔피언 선택" />
+    <ControlledDialog open onClose={onClose} ariaLabel={copyText("챔피언 선택")} panelClassName="sm:max-w-3xl">
+      <DialogSheetHeader onClose={onClose} title={copyText("챔피언 선택")} />
       <div className={dialogBodyClassName}>
         <div className="mb-4">
           <div className="flex items-center gap-3">
@@ -71,7 +73,7 @@ function ChampionPickerModal({
               type="search"
               value={query}
               onChange={(event) => onQueryChange(event.target.value)}
-              placeholder="챔피언 검색 (한글/영문)"
+              placeholder={copyText("챔피언 검색 (한글/영문)")}
               className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm font-semibold text-foreground outline-none ring-accent focus:ring-2"
             />
             <button
@@ -79,13 +81,13 @@ function ChampionPickerModal({
               onClick={() => onSelect("")}
               className="shrink-0 rounded-md border border-border px-3 py-2 text-sm font-semibold text-muted hover:bg-background"
             >
-              선택 해제
+              {copyText("선택 해제")}
             </button>
           </div>
         </div>
         <div>
           {filtered.length === 0 ? (
-            <p className="py-8 text-center text-sm text-muted">검색 결과가 없습니다.</p>
+            <p className="py-8 text-center text-sm text-muted">{copyText("검색 결과가 없습니다.")}</p>
           ) : (
             <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-8">
               {filtered.map((champion) => {
@@ -101,7 +103,7 @@ function ChampionPickerModal({
                       {image ? (
                         <Image
                           src={image}
-                          alt={championLabel(champion)}
+                          alt={copyText("champion:" + (championLabel(champion)))}
                           fill
                           sizes="80px"
                           className="object-cover transition group-hover:scale-105"
@@ -109,7 +111,7 @@ function ChampionPickerModal({
                       ) : null}
                     </div>
                     <p className="line-clamp-2 px-1 py-1.5 text-center text-[13px] font-semibold leading-tight">
-                      {championLabel(champion)}
+                      {copyText("champion:" + (championLabel(champion)))}
                     </p>
                   </button>
                 );
@@ -123,6 +125,7 @@ function ChampionPickerModal({
 }
 
 export function ChampionPicker(props: ChampionPickerProps) {
+  const copyText = useCopy();
   const {
     name,
     champions,
@@ -177,7 +180,7 @@ export function ChampionPicker(props: ChampionPickerProps) {
             />
           ) : (
             <div className="absolute inset-0 grid place-items-center bg-surface-muted text-[13px] font-semibold text-muted">
-              클릭하여 선택
+              {copyText("클릭하여 선택")}
             </div>
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
@@ -229,7 +232,7 @@ export function ChampionPicker(props: ChampionPickerProps) {
             <Image src={image} alt="" width={32} height={32} className="h-full w-full object-cover" />
           ) : null}
         </span>
-        <span className="min-w-0 flex-1 truncate">{selected ? championLabel(selected) : placeholder}</span>
+        <span className="min-w-0 flex-1 truncate">{selected ? copyText("champion:" + championLabel(selected)) : copyText(placeholder)}</span>
       </button>
       {open ? (
         <div id={dialogId}>

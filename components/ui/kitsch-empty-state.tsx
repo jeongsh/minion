@@ -1,3 +1,4 @@
+import { Copy } from "@/components/i18n";
 import megapon from "@/assets/characters/megapon-1.png";
 import marker from "@/assets/characters/pen-4.png";
 import flag from "@/assets/characters/flag-4.png";
@@ -48,9 +49,9 @@ export function KitschEmptyState({
           }`}
         />
         <p className={`font-bold text-[18px] text-[var(--ui-ink)] ${compact ? "text-[16px]" : ""}`}>
-          {title}
+          <Copy source={title} />
         </p>
-        {body ? <p className="mt-1.5 type-body text-[var(--ui-muted)]">{body}</p> : null}
+        {body ? <p className="mt-1.5 type-body text-[var(--ui-muted)]"><Copy source={body} /></p> : null}
         {action ? <div className="mt-4">{action}</div> : null}
       </div>
     </div>

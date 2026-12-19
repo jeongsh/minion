@@ -1,3 +1,5 @@
+import { useLocale } from 'use-intl';
+import { useCopy } from "@/lib/i18n";
 import { Image } from 'expo-image';
 import * as Linking from 'expo-linking';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -33,6 +35,7 @@ function newsHref(team: string, query: string, page = 1) {
 }
 
 export function NewsScreen() {
+  const copyText = useCopy();
   const params = useLocalSearchParams<{ page?: string | string[]; q?: string | string[]; team?: string | string[] }>();
   const selectedTeam = first(params.team);
   const query = first(params.q).trim();
@@ -45,12 +48,13 @@ export function NewsScreen() {
 
   if (loading && !data) return <MinionScreen refreshControl={refreshControl} contentStyle={styles.screen}><NewsLoadingSkeleton /></MinionScreen>;
   if (error && !data) return <MinionScreen refreshControl={refreshControl} contentStyle={styles.screen}><ErrorState onRetry={refresh} title={error} /></MinionScreen>;
-  if (!data) return <MinionScreen refreshControl={refreshControl} contentStyle={styles.screen}><ErrorState onRetry={refresh} title="뉴스를 불러오지 못했습니다." /></MinionScreen>;
+  if (!data) return <MinionScreen refreshControl={refreshControl} contentStyle={styles.screen}><ErrorState onRetry={refresh} title={copyText("뉴스를 불러오지 못했습니다.")} /></MinionScreen>;
 
   return <NewsContent data={data} refreshControl={refreshControl} />;
 }
 
 function NewsContent({ data, refreshControl }: { data: MobileNewsDto; refreshControl: import('react-native').ScrollViewProps['refreshControl'] }) {
+  const copyText = useCopy();
   const router = useRouter();
   const { fonts, showToast, theme } = useMinionTheme();
   const [draft, setDraft] = useState(data.query);
@@ -65,17 +69,17 @@ function NewsContent({ data, refreshControl }: { data: MobileNewsDto; refreshCon
     if (scrollTop) setScrollRequest({ animated: false, y: 0 });
   };
   const submitSearch = () => navigate(data.teamSlug ?? '', draft.trim());
-  const title = data.query ? '검색 결과' : selectedTeamData ? `${selectedTeamData.shortName} 뉴스` : '최신 뉴스';
+  const title = data.query ? '검색 결과' : selectedTeamData ? copyText("{0} 뉴스", [selectedTeamData.shortName]) : copyText('최신 뉴스');
 
   return (
     <>
     <MinionScreen refreshControl={refreshControl} contentStyle={styles.screen} scrollRequest={scrollRequest}>
-      <View accessibilityLabel="뉴스 필터" style={[styles.filter, { backgroundColor: theme.card }]}>
+      <View accessibilityLabel={copyText("뉴스 필터")} style={[styles.filter, { backgroundColor: theme.card }]}>
         <View style={styles.toolbar}>
-          <Pressable accessibilityLabel="뉴스 팀 선택" accessibilityRole="button" accessibilityState={{ expanded: filterOpen }} onPress={() => setFilterOpen(true)} style={[styles.filterTrigger, { backgroundColor: theme.surface, borderColor: filterOpen ? theme.ink : theme.border }]}>
+          <Pressable accessibilityLabel={copyText("뉴스 팀 선택")} accessibilityRole="button" accessibilityState={{ expanded: filterOpen }} onPress={() => setFilterOpen(true)} style={[styles.filterTrigger, { backgroundColor: theme.surface, borderColor: filterOpen ? theme.ink : theme.border }]}>
             <View style={styles.filterTriggerIdentity}>
               {selectedTeamData ? <TeamLogo plain size={20} team={selectedTeamData} themeAware /> : <ListFilter color={theme.muted} size={17} />}
-              <Text numberOfLines={1} style={{ color: theme.text, flexShrink: 1, ...fonts.medium, fontSize: 13, lineHeight: 19.5 }}>{selectedTeamData?.shortName ?? '전체 팀'}</Text>
+              <Text numberOfLines={1} style={{ color: theme.text, flexShrink: 1, ...fonts.medium, fontSize: 13, lineHeight: 19.5 }}>{selectedTeamData?.shortName ?? copyText("전체 팀")}</Text>
             </View>
             <ChevronDown color={theme.muted} size={15} />
           </Pressable>
@@ -83,38 +87,38 @@ function NewsContent({ data, refreshControl }: { data: MobileNewsDto; refreshCon
           <View style={styles.searchInputWrap}>
             <Search color={theme.muted} pointerEvents="none" size={16} style={styles.searchIcon} />
             <TextInput
-              accessibilityLabel="뉴스 검색"
+              accessibilityLabel={copyText("뉴스 검색")}
               onChangeText={setDraft}
               onSubmitEditing={submitSearch}
-              placeholder="팀, 선수, 기사 제목 검색"
+              placeholder={copyText("팀, 선수, 기사 제목 검색")}
               placeholderTextColor={theme.muted}
               returnKeyType="search"
               style={[styles.searchInput, { backgroundColor: theme.surface, borderColor: theme.border, color: theme.ink, ...fonts.medium }]}
               value={draft}
             />
           </View>
-          <Pressable accessibilityRole="button" onPress={submitSearch} style={({ pressed }) => [styles.searchButton, { backgroundColor: theme.ink, opacity: pressed ? 0.82 : 1 }]}><Text style={{ color: theme.surface, ...fonts.medium, fontSize: 13, lineHeight: 19.5 }}>검색</Text></Pressable>
-          {data.query ? <Pressable accessibilityLabel="검색어 지우기" accessibilityRole="link" onPress={() => navigate(data.teamSlug ?? '', '')} style={[styles.clearButton, { borderColor: theme.border }]}><X color={theme.muted} size={17} /></Pressable> : null}
+          <Pressable accessibilityRole="button" onPress={submitSearch} style={({ pressed }) => [styles.searchButton, { backgroundColor: theme.ink, opacity: pressed ? 0.82 : 1 }]}><Text style={{ color: theme.surface, ...fonts.medium, fontSize: 13, lineHeight: 19.5 }}>{copyText("검색")}</Text></Pressable>
+          {data.query ? <Pressable accessibilityLabel={copyText("검색어 지우기")} accessibilityRole="link" onPress={() => navigate(data.teamSlug ?? '', '')} style={[styles.clearButton, { borderColor: theme.border }]}><X color={theme.muted} size={17} /></Pressable> : null}
           </View>
         </View>
       </View>
 
-      <View accessibilityLabel={title}>
+      <View accessibilityLabel={copyText(title)}>
         <View style={styles.latestRow}>
-          <View style={styles.latestIdentity}><Text accessibilityRole="header" aria-level={2} style={[styles.latestTitle, { color: theme.ink, ...fonts.display }]}>{title}</Text><Text style={{ color: theme.muted, ...fonts.medium, fontSize: 13, lineHeight: 19.5 }}>현재 {data.items.length}건</Text></View>
-          {data.teamSlug || data.query ? <Pressable onPress={() => navigate('', '')} style={styles.reset}><Text style={{ color: theme.muted, ...fonts.medium, fontSize: 13 }}>필터 초기화</Text></Pressable> : null}
+          <View style={styles.latestIdentity}><Text accessibilityRole="header" aria-level={2} style={[styles.latestTitle, { color: theme.ink, ...fonts.display }]}>{copyText(title)}</Text><Text style={{ color: theme.muted, ...fonts.medium, fontSize: 13, lineHeight: 19.5 }}>{copyText("현재")} {data.items.length}{copyText("건")}</Text></View>
+          {data.teamSlug || data.query ? <Pressable onPress={() => navigate('', '')} style={styles.reset}><Text style={{ color: theme.muted, ...fonts.medium, fontSize: 13 }}>{copyText("필터 초기화")}</Text></Pressable> : null}
         </View>
 
-        {data.items.length ? <View>{data.items.map((article, index) => <View key={article.id} style={[styles.newsItem, index < data.items.length - 1 ? { borderBottomColor: theme.divider, borderBottomWidth: 1 } : null, index === 0 && styles.firstNewsItem, index === data.items.length - 1 && styles.lastNewsItem]}><NewsRow article={article} onOpenError={() => showToast('기사 원문을 열지 못했습니다.', 'error')} /></View>)}</View> : <NewsEmpty />}
+        {data.items.length ? <View>{data.items.map((article, index) => <View key={article.id} style={[styles.newsItem, index < data.items.length - 1 ? { borderBottomColor: theme.divider, borderBottomWidth: 1 } : null, index === 0 && styles.firstNewsItem, index === data.items.length - 1 && styles.lastNewsItem]}><NewsRow article={article} onOpenError={() => showToast(copyText('기사 원문을 열지 못했습니다.'), 'error')} /></View>)}</View> : <NewsEmpty />}
       </View>
 
       {data.totalPages > 1 ? <Pagination onChange={(nextPage) => navigate(data.teamSlug ?? '', data.query, nextPage, true)} page={data.page} totalPages={data.totalPages} /> : null}
-      <Text style={[styles.footnote, { color: theme.muted, ...fonts.regular }]}>{data.isFallback ? '뉴스를 불러오지 못해 임시 데이터를 표시하고 있습니다.' : '기사 제목을 선택하면 해당 언론사의 원문으로 이동합니다.'}</Text>
+      <Text style={[styles.footnote, { color: theme.muted, ...fonts.regular }]}>{data.isFallback ? copyText("뉴스를 불러오지 못해 임시 데이터를 표시하고 있습니다.") : copyText("기사 제목을 선택하면 해당 언론사의 원문으로 이동합니다.")}</Text>
     </MinionScreen>
-    <BottomSheet onClose={() => setFilterOpen(false)} open={filterOpen} title="팀 필터">
-      <ScrollView accessibilityLabel="뉴스 팀" contentContainerStyle={styles.filterOptions} showsVerticalScrollIndicator={false}>
-        <FilterOption active={!data.teamSlug} detail="LCK 전체 뉴스" label="전체 팀" onPress={() => { setFilterOpen(false); navigate('', data.query); }} />
-        {data.teams.map((team) => <FilterOption active={team.slug === data.teamSlug} detail={team.name} key={team.id} label={team.shortName} onPress={() => { setFilterOpen(false); navigate(team.slug, data.query); }} team={team} />)}
+    <BottomSheet onClose={() => setFilterOpen(false)} open={filterOpen} title={copyText("팀 필터")}>
+      <ScrollView accessibilityLabel={copyText("뉴스 팀")} contentContainerStyle={styles.filterOptions} showsVerticalScrollIndicator={false}>
+        <FilterOption active={!data.teamSlug} detail="LCK 전체 뉴스" label={copyText("전체 팀")} onPress={() => { setFilterOpen(false); navigate('', data.query); }} />
+        {data.teams.map((team) => <FilterOption active={team.slug === data.teamSlug} detail={copyText(team.name)} key={team.id} label={team.shortName} onPress={() => { setFilterOpen(false); navigate(team.slug, data.query); }} team={team} />)}
       </ScrollView>
     </BottomSheet>
     </>
@@ -122,8 +126,9 @@ function NewsContent({ data, refreshControl }: { data: MobileNewsDto; refreshCon
 }
 
 function FilterOption({ active, detail, label, onPress, team }: { active: boolean; detail: string; label: string; onPress: () => void; team?: MobileNewsDto['teams'][number] }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
-  return <Pressable accessibilityRole="menuitem" accessibilityState={{ selected: active }} onPress={onPress} style={({ pressed }) => [styles.filterOption, active || pressed ? { backgroundColor: theme.surfaceMuted } : null]}>{team ? <TeamLogo plain size={28} team={team} themeAware /> : <View style={[styles.allTeamsIcon, { backgroundColor: theme.surfaceMuted }]}><ListFilter color={theme.muted} size={17} /></View>}<View style={styles.filterOptionCopy}><Text numberOfLines={1} style={{ color: theme.ink, ...fonts.medium, fontSize: 14, lineHeight: 21 }}>{label}</Text><Text numberOfLines={1} style={{ color: theme.muted, ...fonts.regular, fontSize: 13, lineHeight: 19.5 }}>{detail}</Text></View>{active ? <Check color={theme.ink} size={17} /> : null}</Pressable>;
+  return <Pressable accessibilityRole="menuitem" accessibilityState={{ selected: active }} onPress={onPress} style={({ pressed }) => [styles.filterOption, active || pressed ? { backgroundColor: theme.surfaceMuted } : null]}>{team ? <TeamLogo plain size={28} team={team} themeAware /> : <View style={[styles.allTeamsIcon, { backgroundColor: theme.surfaceMuted }]}><ListFilter color={theme.muted} size={17} /></View>}<View style={styles.filterOptionCopy}><Text numberOfLines={1} style={{ color: theme.ink, ...fonts.medium, fontSize: 14, lineHeight: 21 }}>{copyText(label)}</Text><Text numberOfLines={1} style={{ color: theme.muted, ...fonts.regular, fontSize: 13, lineHeight: 19.5 }}>{copyText(detail)}</Text></View>{active ? <Check color={theme.ink} size={17} /> : null}</Pressable>;
 }
 
 // 썸네일은 목록 응답에서 제외되어 있어, 렌더 후 기사 원문 URL로 개별 해석한다.
@@ -143,6 +148,7 @@ function useResolvedThumbnail(article: MobileNewsItem) {
 }
 
 function NewsRow({ article, onOpenError }: { article: MobileNewsItem; onOpenError: () => void }) {
+  const locale = useLocale();
   const { fonts, theme } = useMinionTheme();
   const { path, pending } = useResolvedThumbnail(article);
   const [errored, setErrored] = useState(false);
@@ -152,36 +158,39 @@ function NewsRow({ article, onOpenError }: { article: MobileNewsItem; onOpenErro
     try { await Linking.openURL(article.url); } catch { onOpenError(); }
   };
   return (
-    <Pressable accessibilityLabel={`${article.title} ${article.source} ${formatNewsDate(article.publishedAt)}`} accessibilityRole="link" onPress={() => void open()} style={styles.newsRow}>
+    <Pressable accessibilityLabel={`${article.title} ${article.source} ${formatNewsDate(article.publishedAt, locale)}`} accessibilityRole="link" onPress={() => void open()} style={styles.newsRow}>
       {showThumbnail ? <View style={[styles.thumbnail, { backgroundColor: theme.card }]}>{thumbnail ? <Image contentFit="cover" onError={() => setErrored(true)} source={{ uri: thumbnail }} style={StyleSheet.absoluteFill} transition={120} /> : null}</View> : null}
       <View style={styles.newsCopy}>
         <Text accessibilityRole="header" aria-level={3} numberOfLines={2} style={[styles.newsTitle, { color: theme.ink, ...fonts.display }]}>{article.title}</Text>
-        <View style={styles.newsMeta}><Text numberOfLines={1} style={[styles.newsSource, { color: theme.muted, ...fonts.medium }]}>{article.source}</Text><Text style={{ color: theme.muted, ...fonts.medium, fontSize: 13 }}>·</Text><Text style={{ color: theme.muted, ...fonts.medium, fontSize: 13, lineHeight: 19.5 }}>{formatNewsDate(article.publishedAt)}</Text></View>
+        <View style={styles.newsMeta}><Text numberOfLines={1} style={[styles.newsSource, { color: theme.muted, ...fonts.medium }]}>{article.source}</Text><Text style={{ color: theme.muted, ...fonts.medium, fontSize: 13 }}>·</Text><Text style={{ color: theme.muted, ...fonts.medium, fontSize: 13, lineHeight: 19.5 }}>{formatNewsDate(article.publishedAt, locale)}</Text></View>
       </View>
     </Pressable>
   );
 }
 
 function Pagination({ onChange, page, totalPages }: { onChange: (page: number) => void; page: number; totalPages: number }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   const start = Math.max(1, Math.min(page - 2, totalPages - 4));
   const pages = useMemo(() => Array.from({ length: Math.min(5, totalPages) }, (_, index) => start + index), [start, totalPages]);
-  return <View accessibilityLabel="페이지 이동" style={styles.pagination}><Pressable accessibilityRole="link" accessibilityState={{ disabled: page === 1 }} disabled={page === 1} onPress={() => onChange(page - 1)} style={[styles.sidePage, page === 1 && styles.disabled]}><Text style={{ color: theme.muted, ...fonts.medium, fontSize: 14 }}>이전</Text></Pressable>{pages.map((number) => { const active = number === page; return <Pressable accessibilityRole="link" accessibilityState={{ selected: active }} aria-current={active ? 'page' : undefined} key={number} onPress={() => onChange(number)} style={[styles.pageButton, active && { backgroundColor: theme.ink }]}><Text style={{ color: active ? theme.surface : theme.muted, ...fonts.medium, fontSize: 14 }}>{number}</Text></Pressable>; })}<Pressable accessibilityRole="link" accessibilityState={{ disabled: page === totalPages }} disabled={page === totalPages} onPress={() => onChange(page + 1)} style={[styles.sidePage, page === totalPages && styles.disabled]}><Text style={{ color: theme.muted, ...fonts.medium, fontSize: 14 }}>다음</Text></Pressable></View>;
+  return <View accessibilityLabel={copyText("페이지 이동")} style={styles.pagination}><Pressable accessibilityRole="link" accessibilityState={{ disabled: page === 1 }} disabled={page === 1} onPress={() => onChange(page - 1)} style={[styles.sidePage, page === 1 && styles.disabled]}><Text style={{ color: theme.muted, ...fonts.medium, fontSize: 14 }}>{copyText("이전")}</Text></Pressable>{pages.map((number) => { const active = number === page; return <Pressable accessibilityRole="link" accessibilityState={{ selected: active }} aria-current={active ? 'page' : undefined} key={number} onPress={() => onChange(number)} style={[styles.pageButton, active && { backgroundColor: theme.ink }]}><Text style={{ color: active ? theme.surface : theme.muted, ...fonts.medium, fontSize: 14 }}>{number}</Text></Pressable>; })}<Pressable accessibilityRole="link" accessibilityState={{ disabled: page === totalPages }} disabled={page === totalPages} onPress={() => onChange(page + 1)} style={[styles.sidePage, page === totalPages && styles.disabled]}><Text style={{ color: theme.muted, ...fonts.medium, fontSize: 14 }}>{copyText("다음")}</Text></Pressable></View>;
 }
 
 function NewsEmpty() {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
-  return <View style={[styles.empty, { backgroundColor: theme.card }]}><Search color={theme.muted} size={28} /><Text style={{ color: theme.ink, ...fonts.medium, fontSize: 16, lineHeight: 24, marginTop: 12 }}>조건에 맞는 뉴스가 없어요.</Text><Text style={{ color: theme.muted, ...fonts.regular, fontSize: 16, lineHeight: 24, marginTop: 4 }}>다른 팀이나 검색어로 다시 찾아보세요.</Text></View>;
+  return <View style={[styles.empty, { backgroundColor: theme.card }]}><Search color={theme.muted} size={28} /><Text style={{ color: theme.ink, ...fonts.medium, fontSize: 16, lineHeight: 24, marginTop: 12 }}>{copyText("조건에 맞는 뉴스가 없어요.")}</Text><Text style={{ color: theme.muted, ...fonts.regular, fontSize: 16, lineHeight: 24, marginTop: 4 }}>{copyText("다른 팀이나 검색어로 다시 찾아보세요.")}</Text></View>;
 }
 
 function NewsLoadingSkeleton() {
+  const copyText = useCopy();
   const { theme } = useMinionTheme();
   const block = { backgroundColor: theme.surfaceMuted };
-  return <View accessibilityLabel="뉴스를 불러오는 중"><View style={[styles.filter, { backgroundColor: theme.card }]}><View style={styles.toolbar}><View style={[styles.skeletonFilter, block]} /><View style={styles.searchRow}><View style={[styles.skeletonInput, block]} /><View style={[styles.skeletonSearch, block]} /></View></View></View><View style={styles.skeletonHeadingRow}><View style={[styles.skeletonHeading, block]} /><View style={[styles.skeletonCount, block]} /></View>{Array.from({ length: 7 }, (_, index) => <View key={index} style={[styles.skeletonNews, index < 6 ? { borderBottomColor: theme.divider, borderBottomWidth: 1 } : null]}><View style={[styles.skeletonThumb, block]} /><View style={styles.skeletonCopy}><View style={[styles.skeletonLine, block]} /><View style={[styles.skeletonLineShort, block]} /><View style={[styles.skeletonMeta, block]} /></View></View>)}</View>;
+  return <View accessibilityLabel={copyText("뉴스를 불러오는 중")}><View style={[styles.filter, { backgroundColor: theme.card }]}><View style={styles.toolbar}><View style={[styles.skeletonFilter, block]} /><View style={styles.searchRow}><View style={[styles.skeletonInput, block]} /><View style={[styles.skeletonSearch, block]} /></View></View></View><View style={styles.skeletonHeadingRow}><View style={[styles.skeletonHeading, block]} /><View style={[styles.skeletonCount, block]} /></View>{Array.from({ length: 7 }, (_, index) => <View key={index} style={[styles.skeletonNews, index < 6 ? { borderBottomColor: theme.divider, borderBottomWidth: 1 } : null]}><View style={[styles.skeletonThumb, block]} /><View style={styles.skeletonCopy}><View style={[styles.skeletonLine, block]} /><View style={[styles.skeletonLineShort, block]} /><View style={[styles.skeletonMeta, block]} /></View></View>)}</View>;
 }
 
-function formatNewsDate(value: string) {
-  return new Intl.DateTimeFormat('ko-KR', { day: 'numeric', hour: '2-digit', hour12: false, minute: '2-digit', month: 'long', timeZone: 'Asia/Seoul' }).format(new Date(value));
+function formatNewsDate(value: string, locale: string) {
+  return new Intl.DateTimeFormat(locale, { day: 'numeric', hour: '2-digit', hour12: false, minute: '2-digit', month: 'long', timeZone: 'Asia/Seoul' }).format(new Date(value));
 }
 
 const styles = StyleSheet.create({

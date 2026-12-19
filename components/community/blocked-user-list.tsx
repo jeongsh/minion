@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 
@@ -10,6 +11,7 @@ import type { CommunityUserSummary } from "@/lib/data/community-users";
 import type { BlockedCommunityGuest } from "@/lib/data/community-guests";
 
 export function BlockedUserList({ users, guests = [] }: { users: CommunityUserSummary[]; guests?: BlockedCommunityGuest[] }) {
+  const copyText = useCopy();
   const inFlight = useRef(new Set<string>());
   const [removed, setRemoved] = useState<Set<string>>(() => new Set());
   const sourceKey = JSON.stringify([users.map(user => user.id), guests.map(guest => guest.guestKey)]);
@@ -39,7 +41,7 @@ export function BlockedUserList({ users, guests = [] }: { users: CommunityUserSu
   };
 
   if (visibleUsers.length === 0 && visibleGuests.length === 0) {
-    return <p className="py-5 text-center text-[13px] text-[var(--ui-muted)] sm:py-8 sm:text-sm">차단한 사용자가 없습니다.</p>;
+    return <p className="py-5 text-center text-[13px] text-[var(--ui-muted)] sm:py-8 sm:text-sm">{copyText("차단한 사용자가 없습니다.")}</p>;
   }
 
   return (
@@ -53,7 +55,7 @@ export function BlockedUserList({ users, guests = [] }: { users: CommunityUserSu
             onClick={() => void unblock(`user:${user.id}`, () => setCommunityUserBlockedAction({ targetUserId: user.id, blocked: false }))}
             className="rounded-lg border border-[var(--ui-border)] px-3 py-1.5 text-[13px] font-medium hover:bg-[var(--ui-surface-muted)] disabled:opacity-50"
           >
-            차단 해제
+            {copyText("차단 해제")}
           </button>
         </li>
       ))}
@@ -66,7 +68,7 @@ export function BlockedUserList({ users, guests = [] }: { users: CommunityUserSu
             onClick={() => void unblock(`guest:${guest.guestKey}`, () => setCommunityGuestBlockedAction({ blocked: false, guestKey: guest.guestKey, guestNickname: guest.nickname }))}
             className="rounded-lg border border-[var(--ui-border)] px-3 py-1.5 text-[13px] font-medium hover:bg-[var(--ui-surface-muted)] disabled:opacity-50"
           >
-            차단 해제
+            {copyText("차단 해제")}
           </button>
         </li>
       ))}

@@ -11,8 +11,8 @@ export function ErrorState({
   digest,
 }: {
   code: string;
-  title: string;
-  body: string;
+  title: ReactNode;
+  body: ReactNode;
   action: ReactNode;
   digest?: string;
 }) {

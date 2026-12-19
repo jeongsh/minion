@@ -1,3 +1,5 @@
+import { useCopy } from "@/components/use-copy";
+import { Copy } from "@/components/i18n";
 import { Eye, ThumbsUp, MessageCircle, Megaphone, EyeOff } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -27,6 +29,7 @@ export function PostList({
   teamSlug?: string;
   viewerId?: string | null;
 }) {
+  const copyText = useCopy();
   const detailHref = (postId: string) => scope === "team" && teamSlug
     ? `/fan/${teamSlug}/community/post/${postId}`
     : `/community/post/${postId}`;
@@ -35,8 +38,8 @@ export function PostList({
     return (
       <KitschEmptyState
         character="marker"
-        title="이 말머리엔 아직 조용해요"
-        body="필터를 바꾸거나 첫 글을 톡 올려보세요."
+        title={copyText("이 말머리엔 아직 조용해요")}
+        body={copyText("필터를 바꾸거나 첫 글을 톡 올려보세요.")}
         animated
         plain
       />
@@ -52,7 +55,7 @@ export function PostList({
         <Link
           href={noticeLinks[post.id] ?? detailHref(post.id)}
           className="absolute inset-0 z-0 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--tp)]"
-          aria-label={`${blinded ? blindLabel(post.blindedSource, "post") : post.title} 게시글 보기`}
+          aria-label={copyText("{0} 게시글 보기", [blinded ? copyText(blindLabel(post.blindedSource, "post")) : post.title])}
         />
         <div
           className="pointer-events-none relative z-[1] grid min-h-[58px] grid-cols-[minmax(0,1fr)_auto] items-center gap-2.5 px-2.5 py-2 min-[390px]:min-h-[65px] min-[390px]:gap-3 min-[390px]:px-3 sm:min-h-[72px] sm:gap-4 sm:px-2 sm:py-3"
@@ -61,13 +64,13 @@ export function PostList({
             <div className="flex min-w-0 items-center gap-1.5">
               {isNoticeRow ? (
                 <span className="type-meta inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--ui-ink)] px-1.5 text-[length:var(--type-meta)] text-[var(--ui-surface)] sm:px-2">
-                  <Megaphone size={11} strokeWidth={2} />{post.isGlobalNotice ? "전체 공지" : "공지"}
+                  <Megaphone size={11} strokeWidth={2} />{post.isGlobalNotice ? <Copy source={"전체 공지"} /> : <Copy source={"공지"} />}
                 </span>
               ) : (
-                <span className="shrink-0 text-[10.5px] font-medium text-[var(--tp)] min-[390px]:text-[12px] sm:text-[13px]">{boardLabel(scope, post.boardType)}</span>
+                <span className="shrink-0 text-[10.5px] font-medium text-[var(--tp)] min-[390px]:text-[12px] sm:text-[13px]"><Copy source={boardLabel(scope, post.boardType)} /></span>
               )}
               {!blinded && isHotPost(post) ? (
-                <span className="shrink-0 rounded-full border border-[var(--tp)] px-1 py-0.5 text-[10.5px] font-medium leading-none text-[var(--tp)] min-[390px]:px-1.5 min-[390px]:text-[12px] sm:text-[13px]">인기</span>
+                <span className="shrink-0 rounded-full border border-[var(--tp)] px-1 py-0.5 text-[10.5px] font-medium leading-none text-[var(--tp)] min-[390px]:px-1.5 min-[390px]:text-[12px] sm:text-[13px]"><Copy source={"인기"} /></span>
               ) : null}
               {blinded ? (
                 <span className="inline-flex min-w-0 items-center gap-1.5 truncate text-[14px] font-medium text-[var(--ui-muted)] sm:text-base">
@@ -83,7 +86,7 @@ export function PostList({
                   ) : (
                     <EyeOff size={12} strokeWidth={1.8} className="shrink-0 sm:h-[14px] sm:w-[14px]" />
                   )}
-                  {blindLabel(post.blindedSource, "post")}
+                  {copyText(blindLabel(post.blindedSource, "post"))}
                 </span>
               ) : (
                 <span className="truncate text-[14px] font-medium text-[var(--ui-ink)] sm:text-base">{post.title}</span>

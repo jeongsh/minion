@@ -1,5 +1,6 @@
 "use client";
 
+import { Copy, useCopy } from "@/components/i18n";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
   Chart,
@@ -146,7 +147,7 @@ const MONSTER_KR: Record<string, string> = {
 // 포탑 위치(라인)의 한글 표기.
 const LANE_KR: Record<string, string> = { TOP: "탑", MID: "미드", MIDDLE: "미드", BOT: "봇", BOTTOM: "봇" };
 
-function makeTooltip(e: TimelineEvent, players: Player[]): string {
+function makeTooltip(e: TimelineEvent, players: Player[], copyText: ReturnType<typeof useCopy>): string {
   const min = Math.floor(e.timestampMs / 60000);
   const sec = Math.floor((e.timestampMs % 60000) / 1000);
   const t = `${min}:${String(sec).padStart(2, "0")}`;
@@ -158,12 +159,12 @@ function makeTooltip(e: TimelineEvent, players: Player[]): string {
   }
   if (e.eventType === "ELITE_MONSTER_KILL") {
     const p = players.find((p) => p.id === e.killerPlayerId)?.name;
-    const name = MONSTER_KR[getEventKind(e)] ?? "몬스터";
+    const name = copyText(MONSTER_KR[getEventKind(e)] ?? "몬스터");
     return `${t}  ${name}${p ? `  (${p})` : ""}`;
   }
   const laneRaw = e.laneType?.replace("_LANE", "") ?? "";
   const lane = LANE_KR[laneRaw.toUpperCase()] ?? laneRaw;
-  return `${t}  ${lane} 포탑`;
+  return copyText("{0}  {1} 포탑", [t, copyText(lane)]);
 }
 
 // ── 1분 윈도우 클러스터링 ─────────────────────────────────────────
@@ -181,6 +182,7 @@ function clusterTeamEvents(
   teamEvents: TimelineEvent[],
   windowMs: number,
   players: Player[],
+  copyText: ReturnType<typeof useCopy>,
 ): Cluster[] {
   // 종류별 그룹화
   const byKind = new Map<string, TimelineEvent[]>();
@@ -208,7 +210,7 @@ function clusterTeamEvents(
         count: group.length,
         ms: start,
         info: kind === "kill" ? null : getObjInfo(group[0]),
-        tooltipLines: group.map((e) => makeTooltip(e, players)),
+        tooltipLines: group.map((e) => makeTooltip(e, players, copyText)),
       });
       i = j;
     }
@@ -234,14 +236,15 @@ type TeamStats = { kills: number; towers: number; dragons: number; heralds: numb
 
 // 팀별 오브젝트 요약 스트립(킬 · 타워 · 용 · 전령 · 바론). 0 개여도 양쪽 정렬이 맞도록 항상 표시한다.
 function StatStrip({ stats, accent }: { stats: TeamStats; accent: "blue" | "red" }) {
+  const copyText = useCopy();
   const dot = accent === "blue" ? "bg-team-blue" : "bg-team-red";
   const items: { node: ReactNode; count: number; key: string }[] = [
     { node: <span className={`inline-block h-2 w-2 rounded-full ${dot}`} />, count: stats.kills, key: "k" },
     /* eslint-disable @next/next/no-img-element */
-    { node: <img src={OBJECTIVE_ICONS.tower}  alt="타워" className="h-3.5 w-3.5 object-contain" />, count: stats.towers,  key: "t" },
-    { node: <img src={OBJECTIVE_ICONS.dragon} alt="용"   className="h-3.5 w-3.5 object-contain" />, count: stats.dragons, key: "d" },
-    { node: <img src={OBJECTIVE_ICONS.herald} alt="전령" className="h-3.5 w-3.5 object-contain" />, count: stats.heralds, key: "h" },
-    { node: <img src={OBJECTIVE_ICONS.baron}  alt="바론" className="h-3.5 w-3.5 object-contain" />, count: stats.barons,  key: "b" },
+    { node: <img src={OBJECTIVE_ICONS.tower}  alt={copyText("타워")} className="h-3.5 w-3.5 object-contain" />, count: stats.towers,  key: "t" },
+    { node: <img src={OBJECTIVE_ICONS.dragon} alt={copyText("용")}   className="h-3.5 w-3.5 object-contain" />, count: stats.dragons, key: "d" },
+    { node: <img src={OBJECTIVE_ICONS.herald} alt={copyText("전령")} className="h-3.5 w-3.5 object-contain" />, count: stats.heralds, key: "h" },
+    { node: <img src={OBJECTIVE_ICONS.baron}  alt={copyText("바론")} className="h-3.5 w-3.5 object-contain" />, count: stats.barons,  key: "b" },
     /* eslint-enable @next/next/no-img-element */
   ];
   return (
@@ -283,6 +286,7 @@ export function GameTimeline({
   redGold?: number | null;
   winnerTeamId?: string | null;
 }) {
+  const copyText = useCopy();
   const [tooltip, setTooltip] = useState<{ id: string; lines: string[] } | null>(null);
   const [showObjectives, setShowObjectives] = useState(true);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -338,7 +342,7 @@ export function GameTimeline({
 
   const placeClusters = (teamId: string): PlacedCluster[] => {
     const rowEnds: number[] = [];
-    return clusterTeamEvents(markerEvents.filter((e) => e.teamId === teamId), 60_000, players).map((c) => {
+    return clusterTeamEvents(markerEvents.filter((e) => e.teamId === teamId), 60_000, players, copyText).map((c) => {
       const x = markerX(c.ms);
       let row = rowEnds.findIndex((end) => x - end >= slot);
       if (row < 0) row = rowEnds.length;
@@ -582,7 +586,7 @@ export function GameTimeline({
   }, [events, frames, durationSeconds, blueTeamId, redTeamId, svgW, containerWidth, showObjectives]);
 
   if (!events.length) {
-    return <div className="flex items-center justify-center py-6 text-[15px] text-muted">타임라인 데이터 없음</div>;
+    return <div className="flex items-center justify-center py-6 text-[15px] text-muted">{copyText("타임라인 데이터 없음")}</div>;
   }
 
   return (
@@ -692,7 +696,7 @@ export function GameTimeline({
             <span key={label} className="flex items-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={src} alt="" className="h-4 w-4 object-contain leading-none sm:h-5 sm:w-5" />
-              {label}
+              <Copy source={label} />
             </span>
           ))}
         </div>
@@ -701,7 +705,7 @@ export function GameTimeline({
           onClick={() => { setShowObjectives((v) => !v); setTooltip(null); }}
           className="min-h-11 shrink-0 rounded-full border border-border px-2.5 py-1 text-[13px] font-medium text-muted hover:bg-surface-muted sm:text-[13px]"
         >
-          {showObjectives ? "오브젝트 숨기기" : "오브젝트 보기"}
+          {showObjectives ? copyText("오브젝트 숨기기") : copyText("오브젝트 보기")}
         </button>
       </div>
     </div>

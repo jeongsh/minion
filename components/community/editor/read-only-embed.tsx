@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
 import { memo, useEffect, useRef, useState } from "react";
 import { observeEmbedLoading } from "./observe-embed-loading";
 
@@ -40,6 +41,7 @@ export function ReadOnlyEmbed(props: { url: string; provider: "twitter" | "insta
 }
 
 function ReadOnlyEmbedInstance({ url, provider }: { url: string; provider: "twitter" | "instagram" }) {
+  const copyText = useCopy();
   const root = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   useEffect(() => {
@@ -71,8 +73,8 @@ function ReadOnlyEmbedInstance({ url, provider }: { url: string; provider: "twit
   }, [provider, url]);
 
   return <div ref={root} className={`embed-block relative my-4 overflow-hidden rounded-lg ${status === "loading" ? "embed-loading" : ""}`} style={{ minHeight: status === "error" ? 80 : undefined, maxWidth: "100%" }} data-embed-url={url} data-embed-type={provider}>
-    {status === "loading" ? <div className="community-media-placeholder inset-0 z-10" style={{ position: "absolute" }} role="status" aria-label="SNS 게시물 불러오는 중"><span className="community-media-spinner" aria-hidden="true" /></div> : null}
-    {status === "error" ? <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 border border-[var(--ui-border)] bg-[var(--ui-surface-muted)]"><span className="text-[14px] font-medium text-[var(--ui-muted)]">게시물을 불러오지 못했습니다.</span><a className="text-[14px] font-medium text-[var(--accent)]" href={url} target="_blank" rel="noopener noreferrer">원문 보기</a></div> : null}
+    {status === "loading" ? <div className="community-media-placeholder inset-0 z-10" style={{ position: "absolute" }} role="status" aria-label={copyText("SNS 게시물 불러오는 중")}><span className="community-media-spinner" aria-hidden="true" /></div> : null}
+    {status === "error" ? <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 border border-[var(--ui-border)] bg-[var(--ui-surface-muted)]"><span className="text-[14px] font-medium text-[var(--ui-muted)]">{copyText("게시물을 불러오지 못했습니다.")}</span><a className="text-[14px] font-medium text-[var(--accent)]" href={url} target="_blank" rel="noopener noreferrer">{copyText("원문 보기")}</a></div> : null}
     <div className={status === "ready" ? "visible" : "invisible"}>
       <EmbedMarkup url={url} provider={provider} />
     </div>

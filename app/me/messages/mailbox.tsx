@@ -1,5 +1,8 @@
 "use client";
 
+import { useLocale } from "next-intl";
+
+import { Copy, useCopy } from "@/components/i18n";
 import Link from "next/link";
 import { Reply, Send, Trash2, UserRound } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -12,9 +15,11 @@ import type { DirectMessage } from "@/lib/messages/queries";
 
 type Recipient = { id: string; nickname: string };
 const iconActionClassName = "grid h-10 w-10 shrink-0 place-items-center transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50";
-const date = (value: string) => new Intl.DateTimeFormat("ko-KR", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Seoul" }).format(new Date(value));
+const date = (value: string, locale: string) => new Intl.DateTimeFormat(locale, { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Seoul" }).format(new Date(value));
 
 export function Mailbox({ box, messages, recipient }: { box: "inbox" | "sent"; messages: DirectMessage[]; recipient: Recipient | null }) {
+  const locale = useLocale();
+  const copyText = useCopy();
   const router = useRouter();
   const { showToast } = useToast();
   const [pending, startTransition] = useTransition();
@@ -70,20 +75,20 @@ export function Mailbox({ box, messages, recipient }: { box: "inbox" | "sent"; m
             } catch { setError("쪽지를 보내지 못했습니다. 다시 시도해주세요."); }
           });
         }}>
-          <p className="break-words text-base font-bold text-[var(--ui-ink)]">{draftRecipient.nickname}님에게</p>
-          <label htmlFor="message-body" className="sr-only">쪽지 내용</label>
-          <textarea id="message-body" autoFocus required maxLength={2000} value={body} disabled={pending} onChange={(event) => setBody(event.target.value)} placeholder="쪽지 내용을 입력해주세요." aria-describedby={error ? "message-error" : undefined} aria-invalid={!!error} className={`${formControlClassName} !h-40 w-full resize-y p-3 text-base font-normal text-[var(--ui-ink)]`} />
-          {error ? <p id="message-error" role="alert" className="type-body text-red-600">{error}</p> : null}
+          <p className="break-words text-base font-bold text-[var(--ui-ink)]">{copyText("{0}님에게", [draftRecipient.nickname])}</p>
+          <label htmlFor="message-body" className="sr-only">{copyText("쪽지 내용")}</label>
+          <textarea id="message-body" autoFocus required maxLength={2000} value={body} disabled={pending} onChange={(event) => setBody(event.target.value)} placeholder={copyText("쪽지 내용을 입력해주세요.")} aria-describedby={error ? "message-error" : undefined} aria-invalid={!!error} className={`${formControlClassName} !h-40 w-full resize-y p-3 text-base font-normal text-[var(--ui-ink)]`} />
+          {error ? <p id="message-error" role="alert" className="type-body text-red-600"><Copy source={error} /></p> : null}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="text-[13px] font-normal text-[var(--ui-muted)]">{body.length.toLocaleString("ko-KR")} / 2,000</span>
             <div className="flex gap-2">
-              <Button type="button" variant="secondary" disabled={pending} onClick={() => { setDraftRecipient(null); setError(null); }}>취소</Button>
-              <Button type="submit" disabled={pending || !body.trim()}>{pending ? "보내는 중" : "보내기"}</Button>
+              <Button type="button" variant="secondary" disabled={pending} onClick={() => { setDraftRecipient(null); setError(null); }}>{copyText("취소")}</Button>
+              <Button type="submit" disabled={pending || !body.trim()}>{pending ? copyText("보내는 중") : copyText("보내기")}</Button>
             </div>
           </div>
         </form>
       ) : null}
-      {messages.length === 0 ? <p className="py-12 text-center text-base text-[var(--ui-muted)]">{box === "inbox" ? "받은 쪽지가 없습니다." : "보낸 쪽지가 없습니다."}</p> : (
+      {messages.length === 0 ? <p className="py-12 text-center text-base text-[var(--ui-muted)]">{box === "inbox" ? copyText("받은 쪽지가 없습니다.") : copyText("보낸 쪽지가 없습니다.")}</p> : (
         <ul ref={listRef} className="divide-y divide-[var(--ui-border)]">
           {messages.map((message) => {
             const person = box === "inbox" ? message.sender : message.recipient;
@@ -93,17 +98,17 @@ export function Mailbox({ box, messages, recipient }: { box: "inbox" | "sent"; m
               <li key={message.id} data-message-id={message.id} data-unread={isUnread ? "" : undefined} className="min-w-0 px-3 py-2.5 first:rounded-t-lg last:rounded-b-lg data-unread:bg-[var(--ui-card-bg)]">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                    <h2 className="min-w-0 max-w-full text-[length:var(--type-ui)] font-medium leading-snug text-[var(--ui-ink)] [overflow-wrap:anywhere] sm:text-base sm:font-bold">{person?.nickname ?? "알 수 없는 사용자"}</h2>
-                    <time dateTime={message.created_at} className="text-[length:var(--type-meta)] font-normal leading-[18px] text-[color-mix(in_srgb,var(--ui-muted)_85%,var(--ui-ink))] tabular-nums">{date(message.created_at)}</time>
-                    {isUnread ? <span className="text-[length:var(--type-meta)] font-medium leading-[18px] text-[var(--ui-ink)] dark:text-[var(--accent)]">안 읽음</span> : null}
+                    <h2 className="min-w-0 max-w-full text-[length:var(--type-ui)] font-medium leading-snug text-[var(--ui-ink)] [overflow-wrap:anywhere] sm:text-base sm:font-bold">{person?.nickname ?? copyText("알 수 없는 사용자")}</h2>
+                    <time dateTime={message.created_at} className="text-[length:var(--type-meta)] font-normal leading-[18px] text-[color-mix(in_srgb,var(--ui-muted)_85%,var(--ui-ink))] tabular-nums">{date(message.created_at, locale)}</time>
+                    {isUnread ? <span className="text-[length:var(--type-meta)] font-medium leading-[18px] text-[var(--ui-ink)] dark:text-[var(--accent)]">{copyText("안 읽음")}</span> : null}
                   </div>
                   <div className="flex shrink-0 items-center">
-                    <button type="button" className={`${iconActionClassName} text-[var(--ui-ink)] dark:text-[var(--accent)]`} aria-label={box === "inbox" ? "답장" : "쪽지 보내기"} title={box === "inbox" ? "답장" : "쪽지 보내기"} disabled={pending} onClick={() => { setDraftRecipient({ id: personId, nickname: person?.nickname ?? "사용자" }); setBody(""); setError(null); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
+                    <button type="button" className={`${iconActionClassName} text-[var(--ui-ink)] dark:text-[var(--accent)]`} aria-label={box === "inbox" ? copyText("답장") : copyText("쪽지 보내기")} title={box === "inbox" ? copyText("답장") : copyText("쪽지 보내기")} disabled={pending} onClick={() => { setDraftRecipient({ id: personId, nickname: person?.nickname ?? copyText("사용자") }); setBody(""); setError(null); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
                       {box === "inbox" ? <Reply size={16} aria-hidden="true" /> : <Send size={16} aria-hidden="true" />}
                     </button>
-                    <Link href={`/community/user/${personId}`} aria-label="프로필 보기" title="프로필 보기" className={`${iconActionClassName} text-[var(--ui-muted)]`}><UserRound size={16} aria-hidden="true" /></Link>
-                    <button type="button" aria-label="쪽지 삭제" title="쪽지 삭제" className={`${iconActionClassName} text-red-500 dark:text-red-400`} disabled={pending} onClick={() => {
-                      if (!window.confirm("내 쪽지함에서 삭제할까요? 상대방의 쪽지는 유지됩니다.")) return;
+                    <Link href={`/community/user/${personId}`} aria-label={copyText("프로필 보기")} title={copyText("프로필 보기")} className={`${iconActionClassName} text-[var(--ui-muted)]`}><UserRound size={16} aria-hidden="true" /></Link>
+                    <button type="button" aria-label={copyText("쪽지 삭제")} title={copyText("쪽지 삭제")} className={`${iconActionClassName} text-red-500 dark:text-red-400`} disabled={pending} onClick={() => {
+                      if (!window.confirm(copyText("내 쪽지함에서 삭제할까요? 상대방의 쪽지는 유지됩니다."))) return;
                       startTransition(async () => {
                         try {
                           const result = await updateMessageAction({ id: message.id, operation: "delete" });

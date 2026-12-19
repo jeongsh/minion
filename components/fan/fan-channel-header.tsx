@@ -1,3 +1,6 @@
+import { createCopy } from "@/components/use-copy";
+import { getTranslations } from "next-intl/server";
+import { Copy } from "@/components/i18n";
 import { ImagePlus } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -15,6 +18,7 @@ import { checkFanHeaderUploadEligibility, getActiveFanHeaderUrl } from "@/lib/fa
 import { getFavoriteTeamId } from "@/lib/fan/favorite-team";
 
 export async function FanChannelHeader({ teamSlug, calendarSlot }: { teamSlug: string; calendarSlot?: ReactNode }) {
+  const copyText = createCopy(await getTranslations());
   const team = await getTeamByFanSiteHost(teamSlug).then((value) => value ?? getTeamBySlug(teamSlug));
 
   if (!team) return null;
@@ -85,7 +89,7 @@ export async function FanChannelHeader({ teamSlug, calendarSlot }: { teamSlug: s
                     : "truncate font-paperozi text-[24px] font-black leading-none tracking-[-0.035em] sm:text-[30px]"
                 }
               >
-                {team.shortName} 팬 커뮤니티
+                {team.shortName} <Copy source={"팬 커뮤니티"} />
               </h1>
               <div className="mt-1.5 flex items-center gap-2">
                 <FanFollowButton
@@ -127,11 +131,11 @@ export async function FanChannelHeader({ teamSlug, calendarSlot }: { teamSlug: s
               teamColor={team.primaryColor}
               blockedReason={uploadEligibility.ok ? null : uploadEligibility.reason}
               triggerClassName={fanHeaderIconButtonClass}
-              triggerAriaLabel="대문 신청"
+              triggerAriaLabel={copyText("대문 신청")}
               trigger={
                 <>
                   <ImagePlus size={16} aria-hidden="true" />
-                  <FanHeaderTooltip>대문 신청</FanHeaderTooltip>
+                  <FanHeaderTooltip><Copy source={"대문 신청"} /></FanHeaderTooltip>
                 </>
               }
             />

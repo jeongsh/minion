@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
 import { useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -39,6 +40,7 @@ function MiniCalendar({
   selectedDate: string | null;
   onSelect: (dateKey: string | null) => void;
 }) {
+  const copyText = useCopy();
   const today = new Date();
   const [year, setYear] = useState(today.getFullYear());
   const [month, setMonth] = useState(today.getMonth());
@@ -79,24 +81,24 @@ function MiniCalendar({
       <div className="flex items-center justify-between border-b border-[#e8eaf0] px-5 py-4">
         <div className="flex items-center gap-2">
           <span className="text-base">📅</span>
-          <span className="text-sm font-black text-[#111827]">캘린더</span>
+          <span className="text-sm font-black text-[#111827]">{copyText("캘린더")}</span>
         </div>
         <div className="flex items-center gap-3">
           <Link href="/schedule" className="text-[13px] font-semibold text-[#98a2b3] hover:text-accent">
-            전체 보기 →
+            {copyText("전체 보기 →")}
           </Link>
         </div>
       </div>
 
       {/* 월 네비게이션 */}
       <div className="flex items-center justify-between px-5 py-3">
-        <span className="text-sm font-black text-[#111827]">{year}년 {month + 1}월</span>
+        <span className="text-sm font-black text-[#111827]">{year}{copyText("년")} {month + 1}{copyText("월")}</span>
         <div className="flex gap-1">
-          <button onClick={prevMonth} type="button" aria-label="이전 달"
+          <button onClick={prevMonth} type="button" aria-label={copyText("이전 달")}
             className="flex h-7 w-7 items-center justify-center rounded-md text-[#667085] hover:bg-[#f4f5f8] hover:text-[#111827]">
             <ChevronLeft className="size-4" strokeWidth={2.25} />
           </button>
-          <button onClick={nextMonth} type="button" aria-label="다음 달"
+          <button onClick={nextMonth} type="button" aria-label={copyText("다음 달")}
             className="flex h-7 w-7 items-center justify-center rounded-md text-[#667085] hover:bg-[#f4f5f8] hover:text-[#111827]">
             <ChevronRight className="size-4" strokeWidth={2.25} />
           </button>
@@ -192,6 +194,7 @@ function MiniCalendar({
 // ── 경기 카드 ─────────────────────────────────────────────────
 
 function MatchCard({ match }: { match: ScheduleMatch }) {
+  const copyText = useCopy();
   const isLive = match.status === "live";
 
   return (
@@ -204,7 +207,7 @@ function MatchCard({ match }: { match: ScheduleMatch }) {
         <span className={`rounded-full px-2 py-0.5 text-[13px] font-black ${
           isLive ? "bg-red-50 text-red-500" : "bg-[#f0f2f5] text-[#667085]"
         }`}>
-          {isLive ? "● LIVE" : match.bestOf ? `BO${match.bestOf}` : "예정"}
+          {isLive ? "● LIVE" : match.bestOf ? `BO${match.bestOf}` : copyText("예정")}
         </span>
       </div>
 
@@ -240,6 +243,7 @@ function MatchCard({ match }: { match: ScheduleMatch }) {
 // ── 섹션 래퍼 ─────────────────────────────────────────────────
 
 export function ScheduleSection({ matches }: { matches: ScheduleMatch[] }) {
+  const copyText = useCopy();
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
 
   const displayMatches = selectedDate
@@ -249,7 +253,7 @@ export function ScheduleSection({ matches }: { matches: ScheduleMatch[] }) {
   const selectedLabel = selectedDate
     ? (() => {
         const [, mo, d] = selectedDate.split("-").map(Number);
-        return `${mo}월 ${d}일 경기`;
+        return copyText("{0}월 {1}일 경기", [mo, d]);
       })()
     : "예정 경기";
 
@@ -272,14 +276,14 @@ export function ScheduleSection({ matches }: { matches: ScheduleMatch[] }) {
               onClick={() => setSelectedDate(null)}
               className="text-[13px] font-semibold text-[#98a2b3] hover:text-accent"
             >
-              전체 보기
+              {copyText("전체 보기")}
             </button>
           )}
         </div>
 
         {displayMatches.length === 0 ? (
           <div className="rounded-xl border border-[#e8eaf0] bg-surface-muted p-8 text-center text-sm text-[#98a2b3]">
-            {selectedDate ? "이 날 예정된 경기가 없습니다." : "예정된 경기가 없습니다."}
+            {selectedDate ? copyText("이 날 예정된 경기가 없습니다.") : copyText("예정된 경기가 없습니다.")}
           </div>
         ) : (
           <div className="flex flex-col gap-2.5">

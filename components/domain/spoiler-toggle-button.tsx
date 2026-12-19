@@ -1,10 +1,12 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
 import { Eye, EyeOff } from "lucide-react";
 
 import { useSpoilerFree } from "@/lib/spoiler-free/spoiler-free-context";
 
 export function SpoilerToggleButton({ variant = "pill", className }: { variant?: "pill" | "fab"; className?: string }) {
+  const copyText = useCopy();
   const { enabled, toggle } = useSpoilerFree();
 
   if (variant === "fab") {
@@ -13,7 +15,7 @@ export function SpoilerToggleButton({ variant = "pill", className }: { variant?:
         type="button"
         onClick={toggle}
         aria-pressed={enabled}
-        aria-label={`스포방지 ${enabled ? "끄기" : "켜기"}`}
+        aria-label={copyText(enabled ? "스포방지 끄기" : "스포방지 켜기")}
         className={
           className ??
           `grid h-12 w-12 place-items-center rounded-full border shadow-[0_12px_34px_rgba(15,23,42,0.18)] transition-colors ${
@@ -39,7 +41,7 @@ export function SpoilerToggleButton({ variant = "pill", className }: { variant?:
       }
     >
       {enabled ? <EyeOff size={16} strokeWidth={1.8} /> : <Eye size={16} strokeWidth={1.8} />}
-      스포방지 {enabled ? "ON" : "OFF"}
+      {copyText("스포방지")} {enabled ? "ON" : "OFF"}
     </button>
   );
 }

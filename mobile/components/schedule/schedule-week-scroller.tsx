@@ -1,3 +1,5 @@
+import { useLocale } from 'use-intl';
+import { useCopy } from "@/lib/i18n";
 import { useEffect, useRef, useState } from 'react';
 import { type LayoutChangeEvent, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -24,6 +26,8 @@ export function ScheduleWeekScroller({
   onSelectDate: (dateKey: string) => void;
   todayKey: string;
 }) {
+  const locale = useLocale();
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   const scrollRef = useRef<ScrollView>(null);
   const [viewportWidth, setViewportWidth] = useState(0);
@@ -58,7 +62,7 @@ export function ScheduleWeekScroller({
           return (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`${date.day}일 ${date.weekday}요일${isToday ? ', 오늘' : ''}`}
+              accessibilityLabel={new Intl.DateTimeFormat(locale, { month: 'long', day: 'numeric', weekday: 'long', timeZone: 'UTC' }).format(new Date(date.key)) + (isToday ? copyText(', 오늘') : '')}
               accessibilityState={isActive ? { selected: true } : undefined}
               disabled={!targetKey}
               key={date.key}

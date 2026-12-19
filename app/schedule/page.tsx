@@ -1,3 +1,8 @@
+import { localizedMetadata } from "@/i18n/server";
+import { getTranslations } from "next-intl/server";
+import { createCopy } from "@/components/use-copy";
+import { getLocale } from "next-intl/server";
+import { Copy } from "@/components/i18n";
 import { calendarMonthRange } from "@/lib/calendar/range";
 import type { Metadata } from "next";
 import { CalendarDays, SlidersHorizontal } from "lucide-react";
@@ -22,10 +27,14 @@ import { dateKeyKST, formatTimeKST, getMonthKST, getYearKST, KST_TIMEZONE, match
 
 import { ScheduleFilters } from "./schedule-filters";
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: "LCK 경기 일정과 결과, 경기별 프리뷰 | MINION",
   description: "LCK와 국제 대회 경기 일정과 결과를 월별로 확인하세요. 예정 경기는 맞대결 전적과 최근 흐름을 담은 프리뷰와 승부예측으로, 끝난 경기는 세트별 기록으로 이어집니다.",
 };
+
+export function generateMetadata() {
+  return localizedMetadata(metadata);
+}
 
 function currentKSTMonthYear() {
   const now = new Date();
@@ -54,7 +63,8 @@ export default async function SchedulePage({
 }: {
   searchParams: Promise<{ month?: string; year?: string; segment?: string; team?: string }>;
 }) {
-  const params = await searchParams;
+  const copyText = createCopy(await getTranslations());
+  const [params, locale] = await Promise.all([searchParams, getLocale()]);
   const defaults = currentKSTMonthYear();
   const requestedMonth = params.month ? Number(params.month) : Number.NaN;
   const activeMonth = Number.isInteger(requestedMonth) && requestedMonth >= 1 && requestedMonth <= 12
@@ -71,6 +81,7 @@ export default async function SchedulePage({
   const yearCandidates = isSupportedSeasonYear(defaults.year) ? [...tournamentYears, defaults.year] : tournamentYears;
   const years = Array.from(new Set(yearCandidates)).sort((a, b) => b - a);
   const activeYear = years.includes(requestedYear) ? requestedYear : (years.includes(defaults.year) ? defaults.year : (years[0] ?? defaults.year));
+  const monthTitle = new Intl.DateTimeFormat(locale, { timeZone: "UTC", year: "numeric", month: "long" }).format(new Date(Date.UTC(activeYear, activeMonth - 1, 1)));
 
   const [matches, teams, stages, calendarEvents] = await Promise.all([
     getMatchesByMonth(activeYear, activeMonth),
@@ -110,12 +121,12 @@ export default async function SchedulePage({
   return (
     <main className="schedule-page text-[var(--ui-text)]">
       <RailAdContent enabled={filtered.length > 0} />
-      <h1 className="sr-only">경기 일정</h1>
+      <h1 className="sr-only"><Copy source={"경기 일정"} /></h1>
       <EventFilterHeader
         actions={
           <>
             <SpoilerToggleButton className="inline-flex h-10 items-center gap-1.5 rounded-lg px-2 text-[13px] font-medium text-[var(--ui-text)] hover:bg-[var(--ui-card-hover)]" />
-            <Link href="/schedule" className="inline-flex h-10 items-center px-1 text-[13px] font-medium text-[var(--ui-muted)] hover:text-[var(--ui-ink)]">초기화</Link>
+            <Link href="/schedule" className="inline-flex h-10 items-center px-1 text-[13px] font-medium text-[var(--ui-muted)] hover:text-[var(--ui-ink)]"><Copy source={"초기화"} /></Link>
           </>
         }
       >
@@ -130,8 +141,8 @@ export default async function SchedulePage({
       </div>
       <div className="fixed bottom-[calc(3.25rem+env(safe-area-inset-bottom)+18px)] right-4 z-40 flex gap-2 md:bottom-6 lg:hidden">
         <AdaptiveDialog
-          title={`${activeYear}년 ${activeMonth}월 캘린더`}
-          trigger={<><CalendarDays size={20} /><span className="sr-only">캘린더 열기</span></>}
+          title={locale === "ko" ? monthTitle + " 캘린더" : monthTitle}
+          trigger={<><CalendarDays size={20} /><span className="sr-only"><Copy source={"캘린더 열기"} /></span></>}
           triggerClassName="grid h-12 w-12 place-items-center rounded-full border border-[var(--ui-border)] bg-[var(--ui-surface)] text-[var(--ui-ink)] shadow-[0_12px_34px_rgba(15,23,42,0.18)] transition-colors hover:bg-[var(--ui-card-hover)]"
         >
           <HomeCalendar
@@ -141,15 +152,15 @@ export default async function SchedulePage({
             events={filteredCalendarEvents}
           />
         </AdaptiveDialog>
-        <AdaptiveDialog title="일정 필터" trigger={<SlidersHorizontal size={20} />} triggerAriaLabel="필터 열기" triggerClassName="grid h-12 w-12 place-items-center rounded-full border border-[var(--ui-border)] bg-[var(--ui-ink)] text-[var(--ui-surface)] shadow-[0_12px_34px_rgba(15,23,42,0.22)] transition-opacity hover:opacity-90">
+        <AdaptiveDialog title={copyText("일정 필터")} trigger={<SlidersHorizontal size={20} />} triggerAriaLabel={copyText("필터 열기")} triggerClassName="grid h-12 w-12 place-items-center rounded-full border border-[var(--ui-border)] bg-[var(--ui-ink)] text-[var(--ui-surface)] shadow-[0_12px_34px_rgba(15,23,42,0.22)] transition-opacity hover:opacity-90">
           <Suspense fallback={null}><ScheduleFilters activeYear={activeYear} activeMonth={activeMonth} activeSegment={activeSegment} activeTeam={activeTeam} years={years} teams={teams} layout="sheet" /></Suspense>
-          <div className="mt-4 flex items-center justify-between gap-2 rounded-xl border border-[var(--ui-border)] bg-[var(--ui-card-bg)] px-3 py-2.5"><span className="text-sm font-medium text-[var(--ui-ink)]">경기 결과 스포방지</span><SpoilerToggleButton /></div>
-          <Link href="/schedule" className="mt-4 flex min-h-11 items-center justify-center rounded-lg bg-[var(--ui-ink)] px-3 text-[13px] font-medium text-[var(--ui-surface)]">필터 초기화</Link>
+          <div className="mt-4 flex items-center justify-between gap-2 rounded-xl border border-[var(--ui-border)] bg-[var(--ui-card-bg)] px-3 py-2.5"><span className="text-sm font-medium text-[var(--ui-ink)]"><Copy source={"경기 결과 스포방지"} /></span><SpoilerToggleButton /></div>
+          <Link href="/schedule" className="mt-4 flex min-h-11 items-center justify-center rounded-lg bg-[var(--ui-ink)] px-3 text-[13px] font-medium text-[var(--ui-surface)]"><Copy source={"필터 초기화"} /></Link>
         </AdaptiveDialog>
       </div>
       <div className="layout-wide">
         <AdSlot enabled={filtered.length > 0} placement="horizontal" className="mt-6 h-[60px] xl:h-[90px]" />
-        <div className="mt-7 lg:mt-6"><ScheduleList matches={filtered} teams={teams} tournaments={tournaments} stages={stages} emptyMessage={`${activeYear}년 ${activeMonth}월 ${segmentLabel(activeSegment, activeYear)} 조건에 해당하는 경기가 없습니다.`} /></div>
+        <div className="mt-7 lg:mt-6"><ScheduleList matches={filtered} teams={teams} tournaments={tournaments} stages={stages} emptyMessage={locale === "ko" ? `${activeYear}년 ${activeMonth}월 ${segmentLabel(activeSegment, activeYear)} 조건에 해당하는 경기가 없습니다.` : [monthTitle, activeSegment === "all" ? "" : segmentLabel(activeSegment, activeYear)].filter(Boolean).join(" ")} /></div>
         <AdSlot enabled={filtered.length > 0} placement="horizontal" className="my-6 h-[60px] xl:h-[90px]" />
       </div>
     </main>

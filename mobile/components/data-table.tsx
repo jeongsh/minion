@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
@@ -8,6 +9,7 @@ import { useMinionTheme } from '@/hooks/use-minion-theme';
 export type DataTableColumn<T> = { key: string; label: string; width: number; flex?: boolean; align?: 'left' | 'center' | 'right'; render: (row: T) => ReactNode };
 
 export function DataTable<T>({ columns, rows, onPressRow, renderExpanded, rowLabel, getRowKey }: { columns: DataTableColumn<T>[]; rows: T[]; onPressRow?: (row: T) => void; renderExpanded?: (row: T) => ReactNode; rowLabel?: (row: T) => string; getRowKey?: (row: T, index: number) => string }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
   const [width, setWidth] = useState(0);
@@ -18,7 +20,7 @@ export function DataTable<T>({ columns, rows, onPressRow, renderExpanded, rowLab
   return <View onLayout={event => setWidth(event.nativeEvent.layout.width)} style={styles.root}>
     <ScrollView horizontal showsHorizontalScrollIndicator={false}>
       <View style={{ width: tableWidth }}>
-        <View style={[styles.header, { backgroundColor: theme.surfaceMuted }]}>{columns.map(column => <View key={column.key} style={[styles.cell, { width: cellWidth(column) }]}><Text style={[styles.headerText, { color: theme.muted, textAlign: column.align ?? 'left', ...fonts.medium }]}>{column.label}</Text></View>)}{renderExpanded ? <View style={{ width: 44 }} /> : null}</View>
+        <View style={[styles.header, { backgroundColor: theme.surfaceMuted }]}>{columns.map(column => <View key={column.key} style={[styles.cell, { width: cellWidth(column) }]}><Text style={[styles.headerText, { color: theme.muted, textAlign: column.align ?? 'left', ...fonts.medium }]}>{copyText(column.label)}</Text></View>)}{renderExpanded ? <View style={{ width: 44 }} /> : null}</View>
         {rows.map((row, index) => {
           const key = getRowKey?.(row, index) ?? String(index);
           const isExpanded = expanded.has(key);

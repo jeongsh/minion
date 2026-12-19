@@ -1,3 +1,5 @@
+import { useLocale } from 'use-intl';
+import { useChampionName, useCopy } from "@/lib/i18n";
 import { Image } from 'expo-image';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -13,10 +15,10 @@ import { BottomSheet } from '@/components/bottom-sheet';
 import { useMinionTheme } from '@/hooks/use-minion-theme';
 import { fetchMobileQuery, resolveApiAssetUrl, type MobilePlayerRecentMatch, type MobilePlayerRecentSet } from '@/lib/api-client';
 
-function compactDate(value: string) {
+function compactDate(value: string, locale: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '-';
-  return new Intl.DateTimeFormat('ko-KR', {
+  return new Intl.DateTimeFormat(locale, {
     timeZone: 'Asia/Seoul',
     year: 'numeric',
     month: '2-digit',
@@ -35,6 +37,8 @@ function AssetImage({ border = false, round = 4, url }: { border?: boolean; roun
 }
 
 function Loadout({ line }: { line: MobilePlayerRecentSet }) {
+  const championName = useChampionName();
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   const championUrl = line.loadout.champion.image?.url ?? null;
   return (
@@ -62,8 +66,8 @@ function Loadout({ line }: { line: MobilePlayerRecentSet }) {
         </View>
       </View>
       <View style={styles.loadoutCopy}>
-        <Text numberOfLines={1} style={{ color: theme.text, ...fonts.medium, fontSize: 14, lineHeight: 20 }}>{line.setNumber}세트</Text>
-        <Text numberOfLines={1} style={{ color: theme.muted, ...fonts.regular, fontSize: 13, lineHeight: 19.5 }}>{line.loadout.champion.name}</Text>
+        <Text numberOfLines={1} style={{ color: theme.text, ...fonts.medium, fontSize: 14, lineHeight: 20 }}>{copyText('{0}세트', [line.setNumber])}</Text>
+        <Text numberOfLines={1} style={{ color: theme.muted, ...fonts.regular, fontSize: 13, lineHeight: 19.5 }}>{championName(line.loadout.champion.name)}</Text>
       </View>
     </View>
   );
@@ -83,17 +87,19 @@ function ItemGrid({ line }: { line: MobilePlayerRecentSet }) {
 }
 
 function MatchSetTable({ match }: { match: MobilePlayerRecentMatch }) {
+  const locale = useLocale();
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   return (
     <View style={[styles.table, { borderColor: theme.border, backgroundColor: theme.surface }]}>
       <View style={[styles.tableHeader, { backgroundColor: theme.card }]}>
-        <Text numberOfLines={1} style={[styles.date, { color: theme.ink, ...fonts.medium }]}>{compactDate(match.startsAt)}</Text>
+        <Text numberOfLines={1} style={[styles.date, { color: theme.ink, ...fonts.medium }]}>{compactDate(match.startsAt, locale)}</Text>
         <Text style={[styles.headerCell, { color: theme.muted, ...fonts.medium }]}>KDA</Text>
-        <Text style={[styles.headerItems, { color: theme.muted, ...fonts.medium }]}>아이템</Text>
+        <Text style={[styles.headerItems, { color: theme.muted, ...fonts.medium }]}>{copyText("아이템")}</Text>
       </View>
       {match.sets.length === 0 ? (
         <View style={styles.emptyRows}>
-          <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 14 }}>이 매치에 연결된 선수 세트 기록이 없습니다.</Text>
+          <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 14 }}>{copyText("이 매치에 연결된 선수 세트 기록이 없습니다.")}</Text>
         </View>
       ) : match.sets.map((line, index) => (
         <View key={line.id} style={[styles.tableRow, index > 0 && { borderTopColor: theme.border, borderTopWidth: StyleSheet.hairlineWidth }]}>
@@ -110,6 +116,7 @@ function MatchSetTable({ match }: { match: MobilePlayerRecentMatch }) {
 }
 
 function MatchHistoryModal({ playerSlug, segment, onClose, open }: { playerSlug: string; segment: string; onClose: () => void; open: boolean }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   const [matches, setMatches] = useState<MobilePlayerRecentMatch[]>([]);
   const [loading, setLoading] = useState(false);
@@ -173,16 +180,16 @@ function MatchHistoryModal({ playerSlug, segment, onClose, open }: { playerSlug:
         onScroll: handleScroll,
         scrollEventThrottle: 16,
       }}
-      title="최근 경기 기록">
-      {loading && matches.length === 0 ? <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 13 }}>불러오는 중</Text> : matches.length === 0 ? (
+      title={copyText("최근 경기 기록")}>
+      {loading && matches.length === 0 ? <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 13 }}>{copyText("불러오는 중")}</Text> : matches.length === 0 ? (
         <View style={[styles.modalEmpty, { backgroundColor: theme.card }]}>
-          <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 14 }}>경기 기록이 없습니다.</Text>
+          <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 14 }}>{copyText("경기 기록이 없습니다.")}</Text>
         </View>
       ) : matches.map((match) => <MatchSetTable key={match.id} match={match} />)}
-      {error ? <Pressable onPress={() => void loadNext(Boolean(cursor.current))}><Text style={{ color: theme.muted, ...fonts.medium, fontSize: 13 }}>{error} 다시 시도</Text></Pressable> : null}
+      {error ? <Pressable onPress={() => void loadNext(Boolean(cursor.current))}><Text style={{ color: theme.muted, ...fonts.medium, fontSize: 13 }}>{copyText(error)} {copyText("다시 시도")}</Text></Pressable> : null}
       {hasMore ? (
         <View style={styles.loadMore}>
-          <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 13 }}>{loading ? '불러오는 중' : '아래로 스크롤해 더 보기'}</Text>
+          <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 13 }}>{loading ? copyText("불러오는 중") : copyText("아래로 스크롤해 더 보기")}</Text>
         </View>
       ) : null}
     </BottomSheet>
@@ -190,19 +197,20 @@ function MatchHistoryModal({ playerSlug, segment, onClose, open }: { playerSlug:
 }
 
 export function PlayerRecentMatches({ matches, playerSlug, segment }: { matches: MobilePlayerRecentMatch[]; playerSlug: string; segment: string }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   const [open, setOpen] = useState(false);
   return (
     <View>
       <View style={styles.sectionHeader}>
-        <Text style={{ color: theme.ink, ...fonts.display, fontSize: 16, lineHeight: 22 }}>최근 경기</Text>
+        <Text style={{ color: theme.ink, ...fonts.display, fontSize: 16, lineHeight: 22 }}>{copyText("최근 경기")}</Text>
         <Pressable accessibilityRole="button" onPress={() => setOpen(true)} style={[styles.recordsButton, { backgroundColor: theme.ink }]}>
-          <Text style={{ color: theme.surface, ...fonts.medium, fontSize: 14, lineHeight: 20 }}>전체 기록 보기</Text>
+          <Text style={{ color: theme.surface, ...fonts.medium, fontSize: 14, lineHeight: 20 }}>{copyText("전체 기록 보기")}</Text>
         </Pressable>
       </View>
       {matches.length === 0 ? (
         <View style={[styles.noRecent, { borderColor: theme.border }]}>
-          <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 14 }}>최근 경기 데이터가 없습니다.</Text>
+          <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 14 }}>{copyText("최근 경기 데이터가 없습니다.")}</Text>
         </View>
       ) : <MatchSetTable match={matches[0]} />}
       <MatchHistoryModal playerSlug={playerSlug} segment={segment} onClose={() => setOpen(false)} open={open} />

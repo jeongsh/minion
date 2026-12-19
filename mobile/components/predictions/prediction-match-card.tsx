@@ -1,3 +1,5 @@
+import { useLocale } from 'use-intl';
+import { useCopy } from "@/lib/i18n";
 import { useRouter } from 'expo-router';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import Clock3 from 'lucide-react-native/icons/clock-3';
@@ -12,6 +14,8 @@ import { deadlineLabel, predictionTimeLabel } from '@/lib/prediction-dates';
 import { isBlackPredictionColor, predictionSelectionOpacity } from '../../../lib/prediction-colors';
 
 export function PredictionMatchCard({ match, now, onChooseTeam, pending = false }: { match: MobilePredictionMatch; now: number; onChooseTeam: (teamId: string) => void; pending?: boolean }) {
+  const locale = useLocale();
+  const copyText = useCopy();
   const router = useRouter();
   const { colorScheme, fonts, theme } = useMinionTheme();
   const completed = match.status === 'completed';
@@ -27,16 +31,16 @@ export function PredictionMatchCard({ match, now, onChooseTeam, pending = false 
           {/* 팀이 정해지지 않은 경기는 프리뷰가 없어 링크를 내지 않는다. */}
           {match.teamA && match.teamB ? (
             <Pressable accessibilityRole="link" hitSlop={6} onPress={() => router.push(`/matches/${encodeURIComponent(match.id)}` as never)} style={styles.previewLink}>
-              <Text style={[styles.metaDeadline, { color: linkColor, ...fonts.medium }]}>{completed ? '경기 결과' : '프리뷰'}</Text>
+              <Text style={[styles.metaDeadline, { color: linkColor, ...fonts.medium }]}>{completed ? copyText("경기 결과") : copyText("프리뷰")}</Text>
               <ChevronRight color={linkColor} size={14} />
             </Pressable>
           ) : null}
         </View>
         <View style={styles.metaRight}>
-          {match.myBet ? <Text style={[styles.metaDeadline, { color: theme.ink, ...fonts.medium }]}>내 예측 {match.myBet.stake.toLocaleString('ko-KR')} LP</Text> : null}
+          {match.myBet ? <Text style={[styles.metaDeadline, { color: theme.ink, ...fonts.medium }]}>{copyText("내 예측")} {match.myBet.stake.toLocaleString('ko-KR')} LP</Text> : null}
           <View style={styles.deadline}>
             <Clock3 color={theme.muted} size={13} />
-            <Text style={[styles.metaDeadline, { color: theme.muted, ...fonts.medium }]}>{deadlineLabel(match.startsAt, match.closed, now)}</Text>
+            <Text style={[styles.metaDeadline, { color: theme.muted, ...fonts.medium }]}>{deadlineLabel(match.startsAt, match.closed, now, locale)}</Text>
           </View>
         </View>
       </View>

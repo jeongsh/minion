@@ -1,3 +1,4 @@
+import { getServerCopy } from "@/i18n/server";
 import type { Metadata } from "next";
 
 import { getAllTeams, getPlayerBySlug } from "@/lib/data/lck";
@@ -5,9 +6,10 @@ import { siteBaseUrl } from "@/lib/site";
 import { PlayerDetailView } from "./player-detail-view";
 
 export async function generateMetadata({ params }: { params: Promise<{ playerSlug: string }> }): Promise<Metadata> {
+  const translateMeta = await getServerCopy();
   const { playerSlug } = await params;
   const player = await getPlayerBySlug(playerSlug);
-  if (!player) return { title: "선수를 찾을 수 없습니다 | MINION" };
+  if (!player) return { title: translateMeta("선수를 찾을 수 없습니다 | MINION") };
 
   const teams = await getAllTeams();
   const team = teams.find((item) => item.id === player.teamId);

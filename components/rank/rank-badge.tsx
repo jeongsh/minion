@@ -1,6 +1,7 @@
 // 티어 배지. 티어를 받아 한글 라벨과 함께 렌더한다.
 // 색은 CSS variable 토큰으로 정의하고, 구조는 semantic + Tailwind 레이아웃 위주.
 
+import { useCopy } from "@/components/use-copy";
 import { TIER_LABELS, type Tier } from "@/lib/rank/config";
 
 // 각 티어 대표 색(추후 디자이너가 토큰으로 교체 가능하도록 inline CSS variable로 주입).
@@ -25,7 +26,8 @@ type RankBadgeProps = {
 };
 
 export function RankBadge({ tier, lp, size = "sm", className }: RankBadgeProps) {
-  const label = TIER_LABELS[tier] ?? tier;
+  const copyText = useCopy();
+  const label = copyText(TIER_LABELS[tier] ?? tier);
   const color = TIER_COLORS[tier] ?? "#6b7280";
 
   const sizeClasses =

@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
 import Link from "next/link";
 
 import { useDragScroll } from "@/components/ui/use-drag-scroll";
@@ -23,6 +24,7 @@ export function SegmentSwitcher({
   activeSeason: number;
   className?: string;
 }) {
+  const copyText = useCopy();
   const { scrollRef, dragHandlers } = useDragScroll<HTMLElement>();
 
   if (items.length <= 1) return null;
@@ -33,7 +35,7 @@ export function SegmentSwitcher({
     <nav
       ref={scrollRef}
       {...dragHandlers}
-      aria-label="대회 선택"
+      aria-label={copyText("대회 선택")}
       className={`tab-scroll -ml-4 flex cursor-grab items-center gap-1.5 overflow-x-auto pl-4 active:cursor-grabbing active:select-none sm:ml-0 sm:gap-2 sm:pl-0 ${className}`}
     >
       {items.map((item) => {
@@ -57,7 +59,7 @@ export function SegmentSwitcher({
             {item.isOngoing ? (
               <span
                 className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500 motion-safe:animate-pulse"
-                title="진행중"
+                title={copyText("진행중")}
               />
             ) : null}
           </Link>

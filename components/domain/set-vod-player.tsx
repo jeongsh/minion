@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
 import { Play } from "lucide-react";
 import { useState } from "react";
 
@@ -35,6 +36,7 @@ function SetThumbnail({ vod }: { vod: MatchVod }) {
 }
 
 export function SetVodPlayer({ vods, matchName }: { vods: MatchVod[]; matchName: string }) {
+  const copyText = useCopy();
   const [activeSet, setActiveSet] = useState(vods[0]?.setNumber ?? 1);
   const active = vods.find((vod) => vod.setNumber === activeSet) ?? vods[0];
 
@@ -49,7 +51,7 @@ export function SetVodPlayer({ vods, matchName }: { vods: MatchVod[]; matchName:
             <iframe
               key={active.embedUrl}
               src={active.embedUrl}
-              title={`${matchName} ${active.setNumber}세트 다시보기`}
+              title={copyText("{0} {1}세트 다시보기", [matchName, active.setNumber])}
               className="h-full w-full border-0"
               allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
               referrerPolicy="strict-origin-when-cross-origin"
@@ -57,7 +59,7 @@ export function SetVodPlayer({ vods, matchName }: { vods: MatchVod[]; matchName:
             />
           ) : (
             // 내부 재생이 불가능한 제공처는 썸네일을 눌러 새 창으로 보낸다.
-            <a href={active.url} target="_blank" rel="noreferrer noopener" aria-label={`${matchName} ${active.setNumber}세트 원본 영상 열기`} className="relative block h-full w-full">
+            <a href={active.url} target="_blank" rel="noreferrer noopener" aria-label={copyText("{0} {1}세트 원본 영상 열기", [matchName, active.setNumber])} className="relative block h-full w-full">
               {thumbnailUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={thumbnailUrl} alt="" className="h-full w-full object-cover" />
@@ -68,11 +70,11 @@ export function SetVodPlayer({ vods, matchName }: { vods: MatchVod[]; matchName:
             </a>
           )}
         </div>
-        <p className="mt-2.5 text-base font-bold">{active.setNumber}세트</p>
+        <p className="mt-2.5 text-base font-bold">{copyText("{0}세트", [active.setNumber])}</p>
       </div>
 
       <aside className="flex min-w-0 flex-col">
-        <h3 className="mb-3 text-[15px] font-bold">세트별 다시보기</h3>
+        <h3 className="mb-3 text-[15px] font-bold">{copyText("세트별 다시보기")}</h3>
         <div className="grid gap-2.5 min-[1200px]:max-h-[520px] min-[1200px]:overflow-y-auto min-[1200px]:pr-1">
           {vods.map((vod) => {
             const selected = vod.setNumber === active.setNumber;
@@ -90,7 +92,7 @@ export function SetVodPlayer({ vods, matchName }: { vods: MatchVod[]; matchName:
                 <SetThumbnail vod={vod} />
                 <div className="min-w-0 self-center">
                   <p className={`text-[15px] font-bold leading-5 ${selected ? "text-accent" : "group-hover:text-accent"}`}>
-                    {vod.setNumber}세트
+                    {copyText("{0}세트", [vod.setNumber])}
                   </p>
                   <p className="mt-1 truncate text-[13px] text-muted">{providerLabel(vod.provider)}</p>
                 </div>

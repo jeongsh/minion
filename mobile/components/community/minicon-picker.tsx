@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
@@ -47,6 +48,7 @@ export function MiniconPicker({
   selectedIds: string[];
   showDoubleMode?: boolean;
 }) {
+  const copyText = useCopy();
   const router = useRouter();
   const { height, width } = useWindowDimensions();
   const { fonts, theme } = useMinionTheme();
@@ -77,32 +79,33 @@ export function MiniconPicker({
     return item ? [item] : [];
   });
   const activePack = packs.find((pack) => pack.id === activeTab) ?? packs[0];
+  const officialIds = new Set(packs.filter((pack) => pack.isOfficial).map((pack) => pack.id));
   const visibleItems = activeTab === 'recent' ? recentItems : activePack?.items ?? [];
   const itemSize = (width - 62) / 5;
   const maxHeight = Math.min(height * 0.62, 430);
 
   return (
-    <View accessibilityLabel="미니콘 선택" accessibilityViewIsModal style={[styles.panel, { backgroundColor: theme.surface, borderColor: theme.border, bottom, maxHeight }]}>
+    <View accessibilityLabel={copyText("미니콘 선택")} accessibilityViewIsModal style={[styles.panel, { backgroundColor: theme.surface, borderColor: theme.border, bottom, maxHeight }]}>
       <View style={[styles.toolbar, { borderBottomColor: theme.border }]}>
         {showDoubleMode ? <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: doubleMode }} onPress={() => onDoubleModeChange?.(!doubleMode)} style={styles.doubleButton}>
           <View style={[styles.checkbox, { backgroundColor: doubleMode ? theme.accent : 'transparent', borderColor: doubleMode ? theme.accent : theme.border }]}>
             {doubleMode ? <Check color="#fff" size={12} strokeWidth={2.5} /> : null}
           </View>
-          <Text style={{ color: theme.text, ...fonts.medium, fontSize: 13, lineHeight: 19.5 }}>더블콘</Text>
+          <Text style={{ color: theme.text, ...fonts.medium, fontSize: 13, lineHeight: 19.5 }}>{copyText("더블콘")}</Text>
         </Pressable> : <View />}
         <View style={styles.toolbarActions}>
-          <Pressable accessibilityLabel="전체 미니콘 보기" onPress={() => router.push('/minicons' as never)} style={styles.iconButton}><Grid2X2 color={theme.muted} size={18} strokeWidth={1.7} /></Pressable>
-          <Pressable accessibilityLabel="내 미니콘 설정" onPress={() => router.push('/me/minicons' as never)} style={styles.iconButton}><Settings color={theme.muted} size={19} strokeWidth={1.7} /></Pressable>
+          <Pressable accessibilityLabel={copyText("전체 미니콘 보기")} onPress={() => router.push('/minicons' as never)} style={styles.iconButton}><Grid2X2 color={theme.muted} size={18} strokeWidth={1.7} /></Pressable>
+          <Pressable accessibilityLabel={copyText("내 미니콘 설정")} onPress={() => router.push('/me/minicons' as never)} style={styles.iconButton}><Settings color={theme.muted} size={19} strokeWidth={1.7} /></Pressable>
         </View>
       </View>
       <ScrollView contentContainerStyle={styles.tabsContent} horizontal showsHorizontalScrollIndicator={false} style={[styles.tabs, { borderBottomColor: theme.border }]}>
-        {recentItems.length > 0 ? <Tab active={activeTab === 'recent'} label="최근" onPress={() => setActiveTab('recent')} /> : null}
-        {packs.map((pack) => <Tab active={activeTab === pack.id} key={pack.id} label={pack.name} onPress={() => setActiveTab(pack.id)} />)}
+        {recentItems.length > 0 ? <Tab active={activeTab === 'recent'} label={copyText("최근")} onPress={() => setActiveTab('recent')} /> : null}
+        {packs.map((pack) => <Tab active={activeTab === pack.id} key={pack.id} label={pack.isOfficial ? copyText(pack.name) : pack.name} onPress={() => setActiveTab(pack.id)} />)}
       </ScrollView>
       <ScrollView contentContainerStyle={visibleItems.length > 0 ? styles.grid : styles.emptyContent} nestedScrollEnabled showsVerticalScrollIndicator style={styles.itemScroll}>
         {visibleItems.length > 0 ? visibleItems.map((item) => (
           <Pressable
-            accessibilityLabel={`${item.packName} ${item.name} 선택`}
+            accessibilityLabel={copyText("{0} {1} 선택", officialIds.has(item.packId) ? [copyText(item.packName), copyText(item.name)] : [item.packName, item.name])}
             key={item.id}
             onLongPress={showDoubleMode ? () => { longPressTriggered.current = true; onStartDouble?.(item); } : undefined}
             onPress={() => { if (!longPressTriggered.current) onSelect(item); }}
@@ -111,7 +114,7 @@ export function MiniconPicker({
             <Image accessibilityLabel="" contentFit="cover" source={{ uri: resolveApiAssetUrl(item.imageUrl) ?? item.imageUrl }} style={StyleSheet.absoluteFill} />
             {selectedIds.includes(item.id) ? <View pointerEvents="none" style={[styles.selected, { borderColor: theme.accent }]} /> : null}
           </Pressable>
-        )) : <Text style={{ color: theme.muted, ...fonts.regular, fontSize: 14, lineHeight: 21 }}>최근 사용한 미니콘이 없습니다.</Text>}
+        )) : <Text style={{ color: theme.muted, ...fonts.regular, fontSize: 14, lineHeight: 21 }}>{copyText("최근 사용한 미니콘이 없습니다.")}</Text>}
       </ScrollView>
     </View>
   );

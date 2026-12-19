@@ -1,3 +1,5 @@
+import { LanguagePicker } from '@/components/language-picker';
+import { useCopy } from "@/lib/i18n";
 import { Image } from 'expo-image';
 import { useFocusEffect, usePathname, useRouter, type Href } from 'expo-router';
 import Bell from 'lucide-react-native/icons/bell';
@@ -76,6 +78,7 @@ export function MinionScreen<T>({
   stickyHeaderVisible = true,
   virtualList,
 }: MinionScreenProps<T>) {
+  const copyText = useCopy();
   const pathname = usePathname();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -152,7 +155,7 @@ export function MinionScreen<T>({
   return (
     <View style={[styles.root, { backgroundColor: theme.pageBackground }]}>
       <View style={[styles.safeTop, { backgroundColor: theme.pageBackground, height: insets.top }]} />
-      {teamSwitcherOpen ? <Pressable accessibilityLabel="팀 전환 메뉴 닫기" onPress={() => setTeamSwitcherOpen(false)} style={styles.teamMenuBackdrop} /> : null}
+      {teamSwitcherOpen ? <Pressable accessibilityLabel={copyText("팀 전환 메뉴 닫기")} onPress={() => setTeamSwitcherOpen(false)} style={styles.teamMenuBackdrop} /> : null}
 
       <Animated.View
         style={[
@@ -166,25 +169,25 @@ export function MinionScreen<T>({
           },
         ]}>
         {backRoute ? <View style={styles.backHeader}>
-          <Pressable accessibilityLabel="이전 화면" accessibilityRole="button" onPress={() => router.canGoBack() ? router.back() : router.replace(backRoute.href as Href)} style={[styles.iconButton, styles.backButton]}><ChevronLeft color={theme.ink} size={22} /></Pressable>
-          <Text numberOfLines={1} style={{ color: theme.ink, ...fonts.display, fontSize: 16, lineHeight: 24 }}>{backRoute.title}</Text>
+          <Pressable accessibilityLabel={copyText("이전 화면")} accessibilityRole="button" onPress={() => router.canGoBack() ? router.back() : router.replace(backRoute.href as Href)} style={[styles.iconButton, styles.backButton]}><ChevronLeft color={theme.ink} size={22} /></Pressable>
+          <Text numberOfLines={1} style={{ color: theme.ink, ...fonts.display, fontSize: 16, lineHeight: 24 }}>{copyText(backRoute.title)}</Text>
         </View> : <>
         <View style={[styles.brandArea, fanTeam ? styles.fanBrandArea : null]}>
-          {!fanTeam ? <Pressable accessibilityLabel="MINION 메인으로 이동" onPress={() => router.navigate('/')} style={[styles.brandButton, styles.brandButtonDefault]}><MinionBrandLogo /></Pressable> : null}
+          {!fanTeam ? <Pressable accessibilityLabel={copyText("MINION 메인으로 이동")} onPress={() => router.navigate('/')} style={[styles.brandButton, styles.brandButtonDefault]}><MinionBrandLogo /></Pressable> : null}
           {fanTeam ? (
             <>
-              <Pressable accessibilityLabel="팀 전환" accessibilityRole="button" accessibilityState={{ expanded: teamSwitcherOpen }} onPress={() => setTeamSwitcherOpen((open) => !open)} style={styles.teamSwitch}>
+              <Pressable accessibilityLabel={copyText("팀 전환")} accessibilityRole="button" accessibilityState={{ expanded: teamSwitcherOpen }} onPress={() => setTeamSwitcherOpen((open) => !open)} style={styles.teamSwitch}>
                 <View style={[styles.teamMenuLogo, { backgroundColor: theme.surfaceMuted }]}><Image contentFit="contain" source={{ uri: resolveApiAssetUrl(`/logos/${fanTeam.slug}${colorScheme === 'dark' && FAN_DARK_LOGO_TEAMS.has(fanTeam.slug) ? '-white' : ''}.svg`)! }} style={styles.teamMenuLogoImage} /></View>
                 <Text numberOfLines={1} style={{ color: theme.ink, ...fonts.bold, fontSize: 16, lineHeight: 24 }}>{fanTeam.shortName}</Text>
                 <ChevronDown color={theme.ink} size={16} style={teamSwitcherOpen ? styles.teamSwitchChevronOpen : null} />
               </Pressable>
               {teamSwitcherOpen ? (
-                <View accessibilityLabel="팀 팬페이지 이동" accessibilityRole="menu" style={[styles.teamMenu, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+                <View accessibilityLabel={copyText("팀 팬페이지 이동")} accessibilityRole="menu" style={[styles.teamMenu, { backgroundColor: theme.surface, borderColor: theme.border }]}>
                   {fanHeaderTeams.map((team) => {
                     const whiteLogo = colorScheme === 'dark' && FAN_DARK_LOGO_TEAMS.has(team.slug);
                     const logoUri = resolveApiAssetUrl(`/logos/${team.slug}${whiteLogo ? '-white' : ''}.svg`);
                     return (
-                      <Pressable accessibilityLabel={`${team.name} 팬페이지로 이동`} accessibilityRole="menuitem" key={team.id} onPress={() => { setTeamSwitcherOpen(false); router.navigate(`/fan/${team.slug}` as never); }} style={({ pressed }) => [styles.teamMenuItem, pressed && { backgroundColor: theme.cardHover }]}>
+                      <Pressable accessibilityLabel={copyText("{0} 팬페이지로 이동", [copyText(team.name)])} accessibilityRole="menuitem" key={team.id} onPress={() => { setTeamSwitcherOpen(false); router.navigate(`/fan/${team.slug}` as never); }} style={({ pressed }) => [styles.teamMenuItem, pressed && { backgroundColor: theme.cardHover }]}>
                         <View style={[styles.teamMenuLogo, { backgroundColor: theme.surfaceMuted }]}><Image contentFit="contain" source={logoUri ? { uri: logoUri } : team.logo} style={styles.teamMenuLogoImage} /></View>
                         <Text numberOfLines={1} style={{ color: theme.ink, ...fonts.medium, fontSize: 14, lineHeight: 21 }}>{team.shortName}</Text>
                       </Pressable>
@@ -196,7 +199,8 @@ export function MinionScreen<T>({
           ) : null}
         </View>
         <View style={styles.headerActions}>
-          <Pressable accessibilityLabel={`알림 열기${unreadCount > 0 ? `, 읽지 않은 알림 ${unreadCount}개` : ''}`} onPress={() => setNotificationOpen(true)} style={styles.iconButton}>
+          <LanguagePicker color={headerIconColor} />
+          <Pressable accessibilityLabel={unreadCount ? [copyText('알림 열기'), copyText('읽지 않은 알림'), unreadCount].join(' ') : copyText('알림 열기')} onPress={() => setNotificationOpen(true)} style={styles.iconButton}>
             <Bell color={headerIconColor} size={20} />
             {unreadCount > 0 ? (
               <View accessibilityElementsHidden pointerEvents="none" style={[styles.notificationBadge, { backgroundColor: theme.accent }]}>
@@ -206,7 +210,7 @@ export function MinionScreen<T>({
           </Pressable>
           {session ? <MessageHeaderButton key={session.user.id} userId={session.user.id} /> : null}
           <Pressable
-            accessibilityLabel="색상 모드 전환"
+            accessibilityLabel={copyText("색상 모드 전환")}
             accessibilityRole="button"
             accessibilityState={{ disabled: isThemeChanging }}
             disabled={isThemeChanging}
@@ -215,7 +219,7 @@ export function MinionScreen<T>({
             {colorScheme === 'dark' ? <Sun color={headerIconColor} size={20} /> : <Moon color={headerIconColor} size={20} />}
           </Pressable>
           <Pressable disabled={authLoading} onPress={() => session ? pathname !== '/me' && router.push('/me') : router.navigate(`/login?next=${encodeURIComponent(pathname)}` as never)} style={session ? styles.profileButton : styles.loginButton}>
-            {session ? <RankAvatar fallback={viewer?.nickname ?? 'MY'} profileImageUrl={viewer?.profileImage?.url} tier={viewer?.tier} /> : <Text style={[styles.loginText, { ...fonts.bold }]}>로그인</Text>}
+            {session ? <RankAvatar fallback={viewer?.nickname ?? 'MY'} profileImageUrl={viewer?.profileImage?.url} tier={viewer?.tier} /> : <Text style={[styles.loginText, { ...fonts.medium }]}>{copyText("로그인")}</Text>}
           </Pressable>
         </View>
         </>}
@@ -224,7 +228,7 @@ export function MinionScreen<T>({
       {localItems.length > 0 ? (
         <Animated.View
           accessibilityRole="tablist"
-          accessibilityLabel={fanTeam ? "팬페이지 로컬 메뉴" : "허브 로컬 메뉴"}
+          accessibilityLabel={fanTeam ? copyText("팬페이지 로컬 메뉴") : copyText("허브 로컬 메뉴")}
           style={[
             styles.localBar,
             {
@@ -247,7 +251,7 @@ export function MinionScreen<T>({
                   onPress={() => router.navigate(item.href as Href)}
                   style={styles.localItem}>
                   <View style={styles.localLabel}>
-                    <Text style={{ color: active ? accent : theme.muted, ...fonts.display, fontSize: 15, lineHeight: 22.5 }}>{item.label}</Text>
+                    <Text style={{ color: active ? accent : theme.muted, ...fonts.display, fontSize: 15, lineHeight: 22.5 }}>{copyText(item.label)}</Text>
                     {active ? <View style={[styles.activeLine, { backgroundColor: accent }]} /> : null}
                   </View>
                 </Pressable>
@@ -315,7 +319,7 @@ export function MinionScreen<T>({
 
       {refreshControl ? pullIndicator : null}
       {Platform.OS === 'web' && refreshControl?.props.refreshing ? <View pointerEvents="none" style={{ position: 'absolute', top: contentChromeOffset + (stickyHeaderVisible ? stickyHeaderHeight : 0) + 8, alignSelf: 'center', zIndex: 40, padding: 8, borderRadius: 20, backgroundColor: theme.surface }}>
-        <ActivityIndicator accessibilityLabel="새로고침 중" color={accent} size="small" />
+        <ActivityIndicator accessibilityLabel={copyText("새로고침 중")} color={accent} size="small" />
       </View> : null}
       <NotificationPanel onClose={() => setNotificationOpen(false)} open={notificationOpen} />
     </View>
@@ -323,6 +327,7 @@ export function MinionScreen<T>({
 }
 
 function MessageHeaderButton({ userId }: { userId: string }) {
+  const copyText = useCopy();
   const router = useRouter();
   const { fonts, theme } = useMinionTheme();
   const { data, error, revalidate } = useCachedQuery<{ count: number }>(`${DIRECT_MESSAGES_API_PATH}?unread=1`, {
@@ -340,7 +345,7 @@ function MessageHeaderButton({ userId }: { userId: string }) {
   const count = error ? 0 : data?.count ?? 0;
   return (
     <Pressable
-      accessibilityLabel={`쪽지함${count > 0 ? `, 읽지 않은 쪽지 ${count}개` : ''}`}
+      accessibilityLabel={count ? [copyText('쪽지함'), copyText('읽지 않은 쪽지'), count].join(' ') : copyText('쪽지함')}
       accessibilityRole="button"
       onPress={() => router.push('/me/messages')}
       style={styles.iconButton}>

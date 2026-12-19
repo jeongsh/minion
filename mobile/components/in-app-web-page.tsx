@@ -1,3 +1,5 @@
+import { useLocale } from 'use-intl';
+import { useCopy } from "@/lib/i18n";
 import { useRouter } from 'expo-router';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -12,12 +14,16 @@ const POLICY_PATH = /^\/(?:about|terms|privacy|advertising|community\/rules)\/?$
 type Props = { path: string; title: string };
 
 export function InAppWebPage({ path, title }: Props) {
+  const copyText = useCopy();
   const router = useRouter();
   const { colorScheme, fonts, theme } = useMinionTheme();
   const webView = useRef<WebView>(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
-  const uri = resolveApiAssetUrl(path) ?? `${mobileApiOrigin}${path}`;
+  const locale = useLocale();
+  const page = new URL(resolveApiAssetUrl(path) ?? `${mobileApiOrigin}${path}`);
+  if (page.origin === new URL(mobileApiOrigin).origin) page.searchParams.set('lang', locale);
+  const uri = page.href;
   const origin = useMemo(() => new URL(uri).origin, [uri]);
   const injectedJavaScript = useMemo(() => `
     (function() {
@@ -43,14 +49,21 @@ export function InAppWebPage({ path, title }: Props) {
         var link = event.target instanceof Element ? event.target.closest('a[href]') : null;
         if (!link) return;
         var target = new URL(link.href, location.href);
-        if (target.origin !== location.origin || ${POLICY_PATH}.test(target.pathname)) return;
+        if (target.origin !== location.origin) return;
+        if (${POLICY_PATH}.test(target.pathname)) {
+          target.searchParams.set('lang', '${locale}');
+          event.preventDefault();
+          event.stopPropagation();
+          location.assign(target.href);
+          return;
+        }
         event.preventDefault();
         event.stopPropagation();
         window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'navigate', url: target.href }));
       }, true);
     })();
     true;
-  `, [colorScheme]);
+  `, [colorScheme, locale]);
   const onShouldStartLoadWithRequest = useCallback<NonNullable<WebViewProps['onShouldStartLoadWithRequest']>>((request) => {
     if (request.url.startsWith('mailto:') || request.url.startsWith('tel:')) {
       void Linking.openURL(request.url);
@@ -100,15 +113,15 @@ export function InAppWebPage({ path, title }: Props) {
         originWhitelist={['https://*', 'http://*', 'mailto:*', 'tel:*']}
         setSupportMultipleWindows={false}
         source={{ uri }}
-        accessibilityLabel={title}
+        accessibilityLabel={copyText(title)}
         contentInsetAdjustmentBehavior="never"
         style={[styles.webView, { backgroundColor: theme.pageBackground }]}
       />
-      {loading ? <View pointerEvents="none" style={[styles.loading, { backgroundColor: theme.pageBackground }]}><ActivityIndicator accessibilityLabel="페이지 불러오는 중" color={theme.accent} size="small" /></View> : null}
+      {loading ? <View pointerEvents="none" style={[styles.loading, { backgroundColor: theme.pageBackground }]}><ActivityIndicator accessibilityLabel={copyText("페이지 불러오는 중")} color={theme.accent} size="small" /></View> : null}
       {failed ? <View style={[styles.error, { backgroundColor: theme.pageBackground }]}>
-        <Text style={{ color: theme.text, ...fonts.medium, fontSize: 15, lineHeight: 22 }}>페이지를 불러오지 못했습니다.</Text>
+        <Text style={{ color: theme.text, ...fonts.medium, fontSize: 15, lineHeight: 22 }}>{copyText("페이지를 불러오지 못했습니다.")}</Text>
         <Pressable accessibilityRole="button" onPress={() => webView.current?.reload()} style={[styles.retry, { backgroundColor: theme.surfaceMuted }]}>
-          <Text style={{ color: theme.text, ...fonts.medium, fontSize: 14, lineHeight: 20 }}>다시 시도</Text>
+          <Text style={{ color: theme.text, ...fonts.medium, fontSize: 14, lineHeight: 20 }}>{copyText("다시 시도")}</Text>
         </Pressable>
       </View> : null}
     </View>

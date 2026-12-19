@@ -1,4 +1,5 @@
 "use client";
+import { Copy, useCopy } from "@/components/i18n";
 import { ChevronDown } from "lucide-react";
 
 import { FilterDropdown } from "@/components/match-filter-dropdown";
@@ -34,6 +35,7 @@ export type RatingCommentItem = {
 };
 
 function CommentActions({ item }: { item: RatingCommentItem }) {
+  const copyText = useCopy();
   const { showToast } = useToast();
   const [reaction, setReaction] = useState<ReactionState>(item.initialReaction);
   const [honorCount, setHonorCount] = useState(item.honorCount);
@@ -72,13 +74,13 @@ function CommentActions({ item }: { item: RatingCommentItem }) {
   return (
     <div className="mt-2 flex flex-wrap items-center gap-1">
       <button type="button" className={`${buttonClass} ${reaction === "honor" ? "text-[var(--tp)]" : ""}`} aria-pressed={reaction === "honor"} disabled={pending} onClick={() => react("honor")}>
-        <ThumbsUp aria-hidden="true" className="h-3.5 w-3.5" /> 좋아요 {honorCount}
+        <ThumbsUp aria-hidden="true" className="h-3.5 w-3.5" /> {copyText("좋아요")} {honorCount}
       </button>
       <button type="button" className={`${buttonClass} ${reaction === "dislike" ? "text-[var(--tp)]" : ""}`} aria-pressed={reaction === "dislike"} disabled={pending} onClick={() => react("dislike")}>
-        <ThumbsDown aria-hidden="true" className="h-3.5 w-3.5" /> 싫어요 {dislikeCount}
+        <ThumbsDown aria-hidden="true" className="h-3.5 w-3.5" /> {copyText("싫어요")} {dislikeCount}
       </button>
       <button type="button" className={buttonClass} disabled={pending || reported} onClick={report}>
-        <Flag aria-hidden="true" className="h-3.5 w-3.5" /> {reported ? "신고됨" : "신고"}
+        <Flag aria-hidden="true" className="h-3.5 w-3.5" /> {reported ? copyText("신고됨") : copyText("신고")}
       </button>
     </div>
   );
@@ -97,6 +99,7 @@ export function RatingCommentList({
   players: { id: string; name: string; count: number }[];
   viewerId?: string;
 }) {
+  const copyText = useCopy();
   const [playerId, setPlayerId] = useState<string | null>(null);
   const [page, setPage] = useState(initialPage);
   const [loading, setLoading] = useState(false);
@@ -151,8 +154,8 @@ export function RatingCommentList({
   if (total === 0 && page.items.length === 0) {
     return (
       <>
-        <h3 className="text-[14px] font-medium text-[var(--ui-ink)] sm:text-base sm:font-black">평가 코멘트</h3>
-        <p className="mt-2 text-sm font-normal text-[var(--ui-muted)]">아직 작성된 평가 코멘트가 없습니다.</p>
+        <h3 className="text-[14px] font-medium text-[var(--ui-ink)] sm:text-base sm:font-black">{copyText("평가 코멘트")}</h3>
+        <p className="mt-2 text-sm font-normal text-[var(--ui-muted)]">{copyText("아직 작성된 평가 코멘트가 없습니다.")}</p>
       </>
     );
   }
@@ -160,8 +163,8 @@ export function RatingCommentList({
   return (
     <>
       <div className="flex items-center justify-between gap-3">
-        <h3 className="text-[14px] font-medium text-[var(--ui-ink)] sm:text-base sm:font-black">평가 코멘트</h3>
-        <FilterDropdown ariaLabel="선수별 코멘트 필터" selected={playerId ?? "all"} options={[{value:"all",label:"전체 선수 ("+total+")"},...players.map(player=>({value:player.id,label:player.name+" ("+player.count+")"}))]} onSelect={value => void load(value === "all" ? null : value, false)} rootClassName="min-w-40 max-w-[55vw]" triggerClassName="w-full" />
+        <h3 className="text-[14px] font-medium text-[var(--ui-ink)] sm:text-base sm:font-black">{copyText("평가 코멘트")}</h3>
+        <FilterDropdown ariaLabel={copyText("선수별 코멘트 필터")} selected={playerId ?? "all"} options={[{value:"all",label:"전체 선수 ("+total+")"},...players.map(player=>({value:player.id,label:player.name+" ("+player.count+")"}))]} onSelect={value => void load(value === "all" ? null : value, false)} rootClassName="min-w-40 max-w-[55vw]" triggerClassName="w-full" />
       </div>
 
       <div className="mt-2 grid gap-3">
@@ -195,13 +198,13 @@ export function RatingCommentList({
           </article>
         ))}
       </div>
-      {error ? <button type="button" onClick={() => void load(playerId, true)} className="mt-3 text-sm text-[var(--ui-muted)]">{error} 다시 시도</button> : null}
+      {error ? <button type="button" onClick={() => void load(playerId, true)} className="mt-3 text-sm text-[var(--ui-muted)]"><Copy source={error} /> {copyText("다시 시도")}</button> : null}
       {hasMore ? (
         <div ref={sentinelRef} className="flex min-h-11 items-center justify-center gap-1.5 text-xs font-medium text-[var(--ui-muted)]" aria-live="polite">
           {loading ? (
-            <><LoaderCircle aria-hidden="true" className="h-4 w-4 animate-spin" />불러오는 중</>
+            <><LoaderCircle aria-hidden="true" className="h-4 w-4 animate-spin" />{copyText("불러오는 중")}</>
           ) : (
-            <><ChevronDown aria-hidden="true" className="h-4 w-4" />아래로 스크롤해 더 보기</>
+            <><ChevronDown aria-hidden="true" className="h-4 w-4" />{copyText("아래로 스크롤해 더 보기")}</>
           )}
         </div>
       ) : null}

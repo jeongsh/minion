@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
 import { useEffect, useState, type CSSProperties } from "react";
 import { usePathname } from "next/navigation";
 import { AdSlot } from "@/components/ui/ad-slot";
@@ -10,8 +11,9 @@ import { isAutoAdContentPath, isRailAdContentPath } from "@/lib/ads-policy";
 const PREVIEW_RAILS = process.env.NODE_ENV === "development";
 
 function RailPreview({ className }: { className: string }) {
-  return <aside aria-label="임시 광고 영역" className={`${className} flex flex-col items-center justify-center gap-2 border border-dashed border-[var(--ui-muted)] bg-[var(--ui-card-bg)] text-[13px] font-medium text-[var(--ui-ink)]`}>
-    <span>임시 광고 영역</span>
+  const copyText = useCopy();
+  return <aside aria-label={copyText("임시 광고 영역")} className={`${className} flex flex-col items-center justify-center gap-2 border border-dashed border-[var(--ui-muted)] bg-[var(--ui-card-bg)] text-[13px] font-medium text-[var(--ui-ink)]`}>
+    <span>{copyText("임시 광고 영역")}</span>
     <span className="min-[2080px]:hidden">160 × 600</span>
     <span className="hidden min-[2080px]:inline">300 × 600</span>
   </aside>;

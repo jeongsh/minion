@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
 import { useRouter } from "next/navigation";
 
 import { FilterDropdown } from "@/components/match-filter-dropdown";
@@ -19,6 +20,7 @@ export function YearSelect({
   segmentKey: string;
   className?: string;
 }) {
+  const copyText = useCopy();
   const router = useRouter();
 
   if (seasons.length <= 1) return null;
@@ -26,7 +28,7 @@ export function YearSelect({
   return (
     <div className={`shrink-0 ${className}`}>
       <FilterDropdown
-        ariaLabel="시즌 선택"
+        ariaLabel={copyText("시즌 선택")}
         options={seasons.map((season) => ({ value: String(season), label: String(season) }))}
         selected={String(activeSeason)}
         onSelect={(value) => router.push(`/tournaments/${segmentKey}?year=${value}`)}

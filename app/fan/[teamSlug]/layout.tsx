@@ -1,3 +1,4 @@
+import { getServerCopy } from "@/i18n/server";
 import type { Metadata } from "next";
 
 import { FanSiteLayout } from "@/components/fan/fan-site-layout";
@@ -17,16 +18,17 @@ export async function generateMetadata({
 }: {
   params: Promise<{ teamSlug: string }>;
 }): Promise<Metadata> {
+  const translateMeta = await getServerCopy();
   const { teamSlug } = await params;
   const team = getTeamByRouteKey(teamSlug);
   if (!team) return {};
 
   const fanSlug = team.fanSiteHost ?? teamSlug;
-  const base = `${team.name} 팬 | MINION`;
+  const base = `${translateMeta("{0} 팬", [translateMeta(team.name)])} | MINION`;
   const description = `${team.name} 경기 일정, 선수단, 영상과 팬톡을 한곳에서 확인하세요.`;
 
   return {
-    title: { default: base, template: `%s | ${team.name} 팬 | MINION` },
+    title: { default: base, template: `%s | ${translateMeta("{0} 팬", [translateMeta(team.name)])} | MINION` },
     description,
     openGraph: {
       title: base,

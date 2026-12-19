@@ -1,3 +1,5 @@
+import { useLocale } from 'use-intl';
+import { useCopy } from "@/lib/i18n";
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import EyeOff from 'lucide-react-native/icons/eye-off';
@@ -24,6 +26,8 @@ export function ScheduleMatchList({
   matches: MobileMatchSummary[];
   onSectionLayout?: (dateKey: string, y: number) => void;
 }) {
+  const locale = useLocale();
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
 
   if (matches.length === 0) {
@@ -33,7 +37,7 @@ export function ScheduleMatchList({
   const todayKey = dateKeyKST(new Date());
   const groups = new Map<string, MobileMatchSummary[]>();
   for (const match of matches) {
-    const heading = dateHeadingKST(match.startsAt);
+    const heading = dateHeadingKST(match.startsAt, locale);
     const list = groups.get(heading) ?? [];
     list.push(match);
     groups.set(heading, list);
@@ -50,7 +54,7 @@ export function ScheduleMatchList({
               <Text style={[styles.heading, { color: theme.ink, ...fonts.black }]}>{heading}</Text>
               {isToday ? (
                 <View style={[styles.todayBadge, { backgroundColor: theme.accent }]}>
-                  <Text style={[styles.todayBadgeText, { color: theme.accentForeground, ...fonts.medium }]}>오늘</Text>
+                  <Text style={[styles.todayBadgeText, { color: theme.accentForeground, ...fonts.medium }]}>{copyText("오늘")}</Text>
                 </View>
               ) : null}
             </View>
@@ -67,6 +71,7 @@ export function ScheduleMatchList({
 }
 
 function MatchRow({ isLast, match }: { isLast: boolean; match: MobileMatchSummary }) {
+  const copyText = useCopy();
   const router = useRouter();
   const { fonts, theme } = useMinionTheme();
   const { enabled: spoilerFreeEnabled, isRevealed, reveal } = useSpoilerFree();
@@ -88,7 +93,7 @@ function MatchRow({ isLast, match }: { isLast: boolean; match: MobileMatchSummar
 
   return (
     <Pressable
-      accessibilityLabel={spoiled ? '탭하여 결과 보기' : undefined}
+      accessibilityLabel={spoiled ? copyText("탭하여 결과 보기") : undefined}
       onPress={() => {
         if (spoiled) {
           reveal(match.id);
@@ -105,7 +110,7 @@ function MatchRow({ isLast, match }: { isLast: boolean; match: MobileMatchSummar
             </View>
           ) : (
             <View style={[styles.statusBadge, { backgroundColor: theme.cardHover }]}>
-              <Text style={[styles.statusText, { color: theme.muted, ...fonts.medium }]}>{matchStatusLabel(match.status)}</Text>
+              <Text style={[styles.statusText, { color: theme.muted, ...fonts.medium }]}>{copyText(matchStatusLabel(match.status))}</Text>
             </View>
           )}
         </View>
@@ -118,7 +123,7 @@ function MatchRow({ isLast, match }: { isLast: boolean; match: MobileMatchSummar
           </View>
           {spoiled ? (
             <Pressable
-              accessibilityLabel="결과가 가려져 있습니다. 탭하여 보기"
+              accessibilityLabel={copyText("결과가 가려져 있습니다. 탭하여 보기")}
               onPress={(event: GestureResponderEvent) => {
                 event.stopPropagation();
                 reveal(match.id);
@@ -141,6 +146,7 @@ function MatchRow({ isLast, match }: { isLast: boolean; match: MobileMatchSummar
 }
 
 function ScheduleEmptyState({ body }: { body: string }) {
+  const copyText = useCopy();
   const { colorScheme, fonts, theme } = useMinionTheme();
   const [bob] = useState(() => new Animated.Value(0));
 
@@ -163,7 +169,7 @@ function ScheduleEmptyState({ body }: { body: string }) {
       <Animated.View style={{ transform: [{ translateY }, { rotate }] }}>
         <Image contentFit="contain" source={CHARACTER_IMAGE} style={styles.emptyCharacter} />
       </Animated.View>
-      <Text style={[styles.emptyTitle, { color: theme.ink, ...fonts.display }]}>이 조건엔 경기가 없어요</Text>
+      <Text style={[styles.emptyTitle, { color: theme.ink, ...fonts.display }]}>{copyText("이 조건엔 경기가 없어요")}</Text>
       <Text style={[styles.emptyBody, { color: theme.muted, ...fonts.regular }]}>{body}</Text>
     </View>
   );

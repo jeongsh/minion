@@ -1,3 +1,8 @@
+import { getServerCopy } from "@/i18n/server";
+import { MatchDateTime } from "@/components/domain/match-time";
+import { createCopy, useCopy } from "@/components/use-copy";
+import { getTranslations } from "next-intl/server";
+import { Copy } from "@/components/i18n";
 import Link from "next/link";
 import { Play } from "lucide-react";
 import type { Metadata } from "next";
@@ -44,7 +49,6 @@ import {
   isSetRatingSnapshotReady,
 } from "@/lib/set-status";
 import {
-  formatDateTime,
   matchHref,
   teamLabel,
 } from "@/lib/view-data";
@@ -80,10 +84,6 @@ const TAB_LABELS: Record<MatchTab, string> = {
   video: "영상",
   live: "라이브",
 };
-
-function setLabel(set: SetResult) {
-  return `${set.setNumber}세트`;
-}
 
 function CompactTeamBlock({
   align = "left",
@@ -144,8 +144,8 @@ function PlayerHighlight({
           <span className="text-[13px] font-medium text-[var(--ui-muted)]">{player?.name?.slice(0, 2) ?? "-"}</span>
         )}
       </span>
-      <span className="text-xs font-medium tracking-[0.08em] text-[var(--ui-muted)]">{label}</span>
-      <span className="truncate text-[13px] font-medium text-[var(--ui-ink)]">{player?.name ?? "집계 전"}</span>
+      <span className="text-xs font-medium tracking-[0.08em] text-[var(--ui-muted)]"><Copy source={label} /></span>
+      <span className="truncate text-[13px] font-medium text-[var(--ui-ink)]">{player?.name ?? <Copy source={"집계 전"} />}</span>
     </span>
   );
 }
@@ -181,6 +181,7 @@ function TabNav({
   sets: SetResult[];
   showLive: boolean;
 }) {
+  const copyText = useCopy();
   const firstSetId = sets[0]?.id;
   const items: TabItem[] = [
     { key: "preview", label: TAB_LABELS.preview, href: tabHref("preview") },
@@ -200,20 +201,20 @@ function TabNav({
             stretch
             items={items.map((item) => ({ ...item, scroll: false }))}
             activeKey={activeTab}
-            ariaLabel="매치 상세 탭"
+            ariaLabel={copyText("매치 상세 탭")}
             className="max-w-full overflow-x-auto"
           />
         </div>
         {(activeTab === "data" || activeTab === "rating") && sets.length > 0 ? (
           <MatchSetSelect
-            options={sets.map((set) => ({ value: set.id, label: setLabel(set) }))}
+            options={sets.map((set) => ({ value: set.id, label: copyText("{0}세트", [set.setNumber]) }))}
             selected={activeSet?.id ?? firstSetId ?? ""}
             tab={activeTab}
           />
         ) : null}
       </div>
       <nav
-        aria-label="매치 상세 탭"
+        aria-label={copyText("매치 상세 탭")}
         className="tab-scroll hidden h-10 grid-flow-col auto-cols-fr overflow-x-auto md:grid md:max-w-full md:gap-0.5 md:rounded-[10px] md:bg-[var(--ui-card-bg)] md:p-[3px]"
       >
         {items.map((item) => {
@@ -230,7 +231,7 @@ function TabNav({
                   : "border-transparent text-[var(--ui-muted)] hover:text-[var(--ui-ink)]"
               }`}
             >
-              {item.label}
+              <Copy source={item.label} />
             </Link>
           );
         })}
@@ -256,6 +257,7 @@ function SetSelector({
   snapshotHref?: string;
   matchSnapshotHref?: string;
 }) {
+  const copyText = useCopy();
   if (sets.length === 0 && !snapshotHref && !matchSnapshotHref) return null;
 
   return (
@@ -264,12 +266,12 @@ function SetSelector({
         <SegmentedControl
           items={sets.map((set) => ({
             key: set.id,
-            label: setLabel(set),
+            label: copyText("{0}세트", [set.setNumber]),
             href: tabHref(tab, set.id),
             scroll: false,
           }))}
           activeKey={activeSet?.id ?? ""}
-          ariaLabel="세트 선택"
+          ariaLabel={copyText("세트 선택")}
           className="tab-scroll min-w-0 max-w-full overflow-x-auto [&>a]:text-sm [&>a]:font-medium"
         />
       ) : <span />}
@@ -277,21 +279,21 @@ function SetSelector({
       {snapshotHref ? (
         <Link
           href={snapshotHref}
-          title="세트 스냅샷 보기"
-          aria-label="세트 스냅샷 보기"
+          title={copyText("세트 스냅샷 보기")}
+          aria-label={copyText("세트 스냅샷 보기")}
           className={buttonClassName({ variant: "neutral", className: "hidden h-[34px]! sm:inline-flex" })}
         >
-          <span>세트 스냅샷</span>
+          <span><Copy source={"세트 스냅샷"} /></span>
         </Link>
       ) : null}
       {matchSnapshotHref ? (
         <Link
           href={matchSnapshotHref}
-          title="전체 스냅샷 보기"
-          aria-label="전체 스냅샷 보기"
+          title={copyText("전체 스냅샷 보기")}
+          aria-label={copyText("전체 스냅샷 보기")}
           className={buttonClassName({ variant: "secondary", className: "hidden h-[34px]! sm:inline-flex" })}
         >
-          <span>전체 스냅샷</span>
+          <span><Copy source={"전체 스냅샷"} /></span>
         </Link>
       ) : null}
       </div>
@@ -338,7 +340,7 @@ function MatchRatingPanel({
   if (!set) {
     return (
       <div className="rounded-2xl border border-dashed border-[var(--ui-border)] bg-[var(--ui-surface)] p-4 text-[15px] text-[var(--ui-muted)]">
-        투표할 세트가 없습니다.
+        <Copy source={"투표할 세트가 없습니다."} />
       </div>
     );
   }
@@ -428,9 +430,10 @@ function MatchRatingPanel({
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ matchId: string }> }): Promise<Metadata> {
+  const translateMeta = await getServerCopy();
   const { matchId } = await params;
   const match = await getMatchById(matchId);
-  if (!match) return { title: "경기를 찾을 수 없습니다 | MINION" };
+  if (!match) return { title: translateMeta("경기를 찾을 수 없습니다 | MINION") };
 
   const [teams, tournaments] = await Promise.all([getAllTeams(), getTournaments()]);
   const teamAName = teamLabel(teams, match.teamAId);
@@ -440,7 +443,7 @@ export async function generateMetadata({ params }: { params: Promise<{ matchId: 
   const scoreLabel = hasScore ? ` ${match.teamAScore ?? 0}:${match.teamBScore ?? 0} ` : " vs ";
   const tournamentName = tournament?.name ?? "LCK";
   const dateLabel = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", year: "numeric", month: "long", day: "numeric" }).format(new Date(match.matchDate));
-  const title = `${teamAName}${scoreLabel}${teamBName} ${hasScore ? "경기 결과" : "프리뷰와 승부예측"} - ${tournamentName} | MINION`;
+  const title = `${teamAName}${scoreLabel}${teamBName} ${translateMeta(hasScore ? "경기 결과" : "프리뷰와 승부예측")} - ${tournamentName} | MINION`;
   const description = hasScore
     ? `${dateLabel} ${tournamentName} ${teamAName} vs ${teamBName} 경기 결과. 세트별 스코어, 선수 스탯, 밴픽과 팬 평가, 승부예측 결과를 확인하세요.`
     : `${dateLabel} ${tournamentName} ${teamAName} vs ${teamBName} 프리뷰. 맞대결 전적과 최근 흐름, 세트 스코어 분포, 진영별 승률, 팬 예측 비율을 확인하세요.`;
@@ -463,6 +466,7 @@ export default async function MatchDetailPage({
   params: Promise<{ matchId: string }>;
   searchParams: Promise<{ tab?: string; set?: string }>;
 }) {
+  const copyText = createCopy(await getTranslations());
   const [{ matchId }, query] = await Promise.all([params, searchParams]);
   const match = await getMatchById(matchId);
 
@@ -537,12 +541,12 @@ export default async function MatchDetailPage({
     </Suspense>
   ) : (
     <div className="rounded-lg border border-dashed border-[var(--ui-border)] p-4 text-sm text-[var(--ui-muted)]">
-      세트 데이터가 아직 연결되지 않았습니다.
+      <Copy source={"세트 데이터가 아직 연결되지 않았습니다."} />
     </div>
   );
 
   const poll = (
-    <section aria-label="LP 승부예측">
+    <section aria-label={copyText("LP 승부예측")}>
       <PredictionMatchBar match={match} teamA={teamA} teamB={teamB} bets={predictionMarket.bets} markets={predictionMarket.markets} currentUserId={currentUser?.id} balance={predictionMarket.balance} now={now} />
     </section>
   );
@@ -648,19 +652,19 @@ export default async function MatchDetailPage({
         겹치고, 남는 건 400 weight 한 줄뿐이라 아래 스코어에 눌려 헤더가 없느니만 못했다.
       */}
       <div className="flex flex-col gap-2">
-        <section className="mobile-full-bleed overflow-hidden rounded-md border-0 md:mx-0 md:border md:border-[var(--ui-border)]" aria-label="매치 요약">
+        <section className="mobile-full-bleed overflow-hidden rounded-md border-0 md:mx-0 md:border md:border-[var(--ui-border)]" aria-label={copyText("매치 요약")}>
           <h1 className="sr-only">{`${teamAName} vs ${teamBName}`}</h1>
 
           <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 px-4 py-2 text-[13px] font-medium text-[var(--ui-muted)] sm:px-6">
             <span className="min-w-0 truncate text-left text-[var(--ui-ink)]">
               <span className="sm:hidden">{compactMatchTournamentName(tournament?.name ?? "대회 미지정")}</span>
-              <span className="hidden sm:inline">{tournament?.name ?? "대회 미지정"}</span>
+              <span className="hidden sm:inline">{tournament?.name ?? <Copy source={"대회 미지정"} />}</span>
             </span>
             {pomPlayer ? (
               <PlayerHighlight label="POM" player={pomPlayer} />
             ) : (
               <span className="rounded-full bg-[var(--ui-ink)] px-2.5 py-1 text-[13px] font-medium text-[var(--ui-surface)]">
-                {displayStatusLabel}
+                <Copy source={displayStatusLabel} />
               </span>
             )}
             <span className="min-w-0 truncate text-right">
@@ -687,12 +691,12 @@ export default async function MatchDetailPage({
                       poll={match.status !== "completed"}
                     />
                   </div>
-                  <span className="mt-1 text-[13px] font-medium text-[var(--ui-muted)]">{formatDateTime(match.matchDate)}</span>
+                  <span className="mt-1 text-[13px] font-medium text-[var(--ui-muted)]"><MatchDateTime value={match.matchDate} /></span>
                 </>
               ) : (
                 <>
                   <span className="rounded-xl bg-[var(--ui-ink)] px-4 py-2 text-xl font-black leading-none text-[var(--ui-surface)] shadow-sm sm:text-[28px]">VS</span>
-                  <span className="mt-1 text-[13px] font-medium text-[var(--ui-muted)]">{formatDateTime(match.matchDate)}</span>
+                  <span className="mt-1 text-[13px] font-medium text-[var(--ui-muted)]"><MatchDateTime value={match.matchDate} /></span>
                 </>
               )}
             </div>
@@ -720,7 +724,7 @@ export default async function MatchDetailPage({
           powerRankings={powerRankings}
           records={buildMatchPreviewRecords({ match, matches: previewMatches, sets: previewSets, tournaments, firstObjectives: previewFirstObjectives })}
           poll={poll}
-          share={<ShareButton title={`${teamAName} vs ${teamBName} 승부예측`} path={matchHref(match)} />}
+          share={<ShareButton title={copyText("{0} vs {1} 승부예측", [teamAName, teamBName])} path={matchHref(match)} />}
           aiPreview={aiPreview}
         />
       ) : null}
@@ -730,7 +734,7 @@ export default async function MatchDetailPage({
       ) : null}
 
       {activeTab === "data" ? (
-        <section className="-mt-5 flex flex-col gap-4" aria-label="세트 데이터">
+        <section className="-mt-5 flex flex-col gap-4" aria-label={copyText("세트 데이터")}>
           <SetSelector sets={matchSets} activeSet={activeSet} />
           {activeSetCard}
         </section>
@@ -762,7 +766,7 @@ export default async function MatchDetailPage({
           aria-labelledby="match-video"
         >
           <h2 id="match-video" className="home-section-title text-[length:var(--ui-title-size)]">
-            영상
+            <Copy source={"영상"} />
           </h2>
           {match.vodUrl || setVods.length > 0 ? (
             <div className="mt-3 flex flex-col gap-2.5">
@@ -782,14 +786,14 @@ export default async function MatchDetailPage({
                       </span>
                     </span>
                   ) : null}
-                  원본 영상 열기
+                  <Copy source={"원본 영상 열기"} />
                 </Link>
               ) : null}
               {setVods.length > 0 ? <SetVodPlayer vods={setVods} matchName={match.name} /> : null}
             </div>
           ) : (
             <p className="mt-3 rounded-md border border-dashed border-border p-3 text-sm text-muted">
-              아직 연결된 영상 URL이 없습니다.
+              <Copy source={"아직 연결된 영상 URL이 없습니다."} />
             </p>
           )}
         </section>

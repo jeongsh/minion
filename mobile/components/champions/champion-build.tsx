@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { Image } from 'expo-image';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import { useId } from 'react';
@@ -11,18 +12,20 @@ function percent(value: number, digits = 1) {
   return `${value.toFixed(digits)}%`;
 }
 
-function AssetImage({ source, size = 36, radius = 6 }: { source?: string | null; size?: number; radius?: number }) {
+function AssetImage({ name, source, size = 36, radius = 6 }: { name?: string; source?: string | null; size?: number; radius?: number }) {
+  const copyText = useCopy();
   const { theme } = useMinionTheme();
   const uri = resolveApiAssetUrl(source) ?? source;
-  return uri ? <Image contentFit="cover" source={{ uri }} style={{ borderRadius: radius, height: size, width: size }} /> : <View style={{ backgroundColor: theme.surfaceMuted, borderRadius: radius, height: size, width: size }} />;
+  return uri ? <Image accessibilityLabel={name ? copyText('game:' + name) : undefined} contentFit="cover" source={{ uri }} style={{ borderRadius: radius, height: size, width: size }} /> : <View style={{ backgroundColor: theme.surfaceMuted, borderRadius: radius, height: size, width: size }} />;
 }
 
 function BuildStats({ games, winRate }: { games: number; winRate: number }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   return (
     <View style={styles.stats}>
       <Text style={{ color: theme.ink, ...fonts.medium, fontSize: 12, lineHeight: 18 }}>{percent(winRate)}</Text>
-      <Text style={{ color: theme.muted, ...fonts.regular, fontSize: 13, lineHeight: 20 }}>{games}세트</Text>
+      <Text style={{ color: theme.muted, ...fonts.regular, fontSize: 13, lineHeight: 20 }}>{games}{copyText("세트")}</Text>
     </View>
   );
 }
@@ -33,8 +36,9 @@ function Title({ children }: { children: string }) {
 }
 
 function Empty({ children = '표본 부족' }: { children?: string }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
-  return <Text style={{ color: theme.muted, ...fonts.regular, fontSize: 14, lineHeight: 22, paddingVertical: 12 }}>{children}</Text>;
+  return <Text style={{ color: theme.muted, ...fonts.regular, fontSize: 14, lineHeight: 22, paddingVertical: 12 }}>{copyText(children)}</Text>;
 }
 
 function RuneAsset({ url, size, padding = 0, muted = false }: { url?: string | null; size: number; padding?: number; muted?: boolean }) {
@@ -45,6 +49,7 @@ function RuneAsset({ url, size, padding = 0, muted = false }: { url?: string | n
 }
 
 function RuneRow({ row, large = false, shard = false }: { row: MobileChampionRuneOption[]; large?: boolean; shard?: boolean }) {
+  const copyText = useCopy();
   const { colorScheme } = useMinionTheme();
   const { width } = useWindowDimensions();
   const sm = width >= 640;
@@ -52,7 +57,7 @@ function RuneRow({ row, large = false, shard = false }: { row: MobileChampionRun
   return (
     <View style={[styles.runeRow, { gap: sm ? 8 : 4, minHeight: large ? (sm ? 48 : 44) : shard ? (sm ? 38 : 34) : (sm ? 42 : 38) }]}>
       {row.map((rune) => (
-        <View key={rune.name} accessibilityLabel={rune.name} style={{ backgroundColor: colorScheme === 'dark' ? '#24272d' : shard ? '#cdd0d6' : '#d9dce2', borderRadius: size / 2, overflow: 'hidden' }}>
+        <View key={rune.name} accessible accessibilityLabel={copyText('game:' + rune.name)} style={{ backgroundColor: colorScheme === 'dark' ? '#24272d' : shard ? '#cdd0d6' : '#d9dce2', borderRadius: size / 2, overflow: 'hidden' }}>
           <RuneAsset size={size} padding={large ? 4 : 2} muted={!rune.selected} url={resolveApiAssetUrl(rune.image?.url)} />
         </View>
       ))}
@@ -61,45 +66,48 @@ function RuneRow({ row, large = false, shard = false }: { row: MobileChampionRun
 }
 
 function RuneColumn({ column, primary = false }: { column: MobileChampionRuneColumn; primary?: boolean }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   return (
     <View style={{ minWidth: 0 }}>
-      <View style={styles.runeTitle}><RuneAsset size={18} url={resolveApiAssetUrl(column.image?.url)} /><Text style={{ color: theme.text, ...fonts.medium, fontSize: 13, lineHeight: 20 }}>{column.name}</Text></View>
+      <View style={styles.runeTitle}><RuneAsset size={18} url={resolveApiAssetUrl(column.image?.url)} /><Text style={{ color: theme.text, ...fonts.medium, fontSize: 13, lineHeight: 20 }}>{copyText('game:' + column.name)}</Text></View>
       <View style={{ marginTop: 4 }}>{column.rows.map((row, index) => <RuneRow key={`${column.name}-${index}`} large={primary && index === 0} row={row} />)}</View>
     </View>
   );
 }
 
 function RunePanel({ build }: { build: MobileChampionBuild }) {
+  const copyText = useCopy();
   const { theme, fonts } = useMinionTheme();
   const { width } = useWindowDimensions();
   const sm = width >= 640;
   const count = build.runes.primary?.rows[0]?.length ?? 3;
   return (
     <View style={[styles.largePanel, { backgroundColor: theme.card, padding: sm ? 16 : 12 }]}>
-      <Text style={{ color: theme.ink, ...fonts.bold, fontSize: sm ? 18 : 15, lineHeight: 22, marginBottom: 4 }}>선호 룬</Text>
+      <Text style={{ color: theme.ink, ...fonts.bold, fontSize: sm ? 18 : 15, lineHeight: 22, marginBottom: 4 }}>{copyText("선호 룬")}</Text>
       {build.runes.primary && build.runes.secondary ? (
         <View style={styles.runeGrid}>
           <View style={{ flex: 1.2, minWidth: count * (sm ? 40 : 36) + (count - 1) * (sm ? 8 : 4) }}><RuneColumn column={build.runes.primary} primary /></View>
-          <View style={{ flex: 1, minWidth: sm ? 118 : 98 }}><RuneColumn column={build.runes.secondary} /><View accessibilityLabel="능력치 파편" style={{ marginTop: 8 }}>{build.runes.shards.map((row, index) => <RuneRow key={`shard-${index}`} row={row} shard />)}</View></View>
+          <View style={{ flex: 1, minWidth: sm ? 118 : 98 }}><RuneColumn column={build.runes.secondary} /><View accessibilityLabel={copyText("능력치 파편")} style={{ marginTop: 8 }}>{build.runes.shards.map((row, index) => <RuneRow key={`shard-${index}`} row={row} shard />)}</View></View>
         </View>
-      ) : <Empty>룬 기록이 없습니다.</Empty>}
+      ) : <Empty>{copyText("룬 기록이 없습니다.")}</Empty>}
     </View>
   );
 }
 
 function SpellPanel({ build }: { build: MobileChampionBuild }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   return (
     <View style={[styles.compactPanel, { backgroundColor: theme.card }]}>
-      <Title>소환사 주문</Title>
+      <Title>{copyText("소환사 주문")}</Title>
       {build.spells.length ? build.spells.map((spell) => (
         <View key={spell.items.map((item) => item.id).join(':')} style={styles.spellRow}>
-          <View style={styles.assetRow}>{spell.items.map((item) => <AssetImage key={item.id} size={24} source={item.image?.url} />)}</View>
-          <Text numberOfLines={1} style={{ color: theme.ink, flex: 1, ...fonts.medium, fontSize: 13, lineHeight: 20 }}>{spell.items.map((item) => item.name).join(' + ')}</Text>
+          <View style={styles.assetRow}>{spell.items.map((item) => <AssetImage key={item.id} name={item.name} size={24} source={item.image?.url} />)}</View>
+          <Text numberOfLines={1} style={{ color: theme.ink, flex: 1, ...fonts.medium, fontSize: 13, lineHeight: 20 }}>{spell.items.map((item) => copyText('game:' + item.name)).join(' + ')}</Text>
           <BuildStats games={spell.games} winRate={spell.winRate} />
         </View>
-      )) : <Empty>주문 기록이 없습니다.</Empty>}
+      )) : <Empty>{copyText("주문 기록이 없습니다.")}</Empty>}
     </View>
   );
 }
@@ -108,13 +116,14 @@ const SKILLS = [1, 2, 3, 4];
 const SKILL_KEY: Record<number, string> = { 1: 'Q', 2: 'W', 3: 'E', 4: 'R' };
 
 function SkillTimeline({ build }: { build: MobileChampionBuild }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   const skill = build.skill;
-  if (!skill) return <Empty>스킬 레벨업 표본이 부족합니다.</Empty>;
+  if (!skill) return <Empty>{copyText("스킬 레벨업 표본이 부족합니다.")}</Empty>;
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.timeline}>
       <View style={styles.timelineRow}>
-        <Text style={[styles.timelineLabel, { color: theme.muted, ...fonts.medium }]}>레벨</Text>
+        <Text style={[styles.timelineLabel, { color: theme.muted, ...fonts.medium }]}>{copyText("레벨")}</Text>
         {Array.from({ length: 18 }, (_, index) => <Text key={index} style={[styles.level, { color: theme.muted, ...fonts.medium }]}>{index + 1}</Text>)}
       </View>
       {SKILLS.map((slot) => (
@@ -131,20 +140,22 @@ function SkillTimeline({ build }: { build: MobileChampionBuild }) {
 }
 
 function SkillPanel({ build }: { build: MobileChampionBuild }) {
+  const copyText = useCopy();
   const { theme } = useMinionTheme();
   return (
     <View style={[styles.largePanel, { backgroundColor: theme.card }]}>
-      <View style={styles.panelHeading}><Title>스킬 빌드</Title>{build.skill ? <BuildStats games={build.skill.games} winRate={build.skill.winRate} /> : null}</View>
+      <View style={styles.panelHeading}><Title>{copyText("스킬 빌드")}</Title>{build.skill ? <BuildStats games={build.skill.games} winRate={build.skill.winRate} /> : null}</View>
       <SkillTimeline build={build} />
     </View>
   );
 }
 
 function Sequence({ row, minutes = false }: { row: MobileChampionItemSequence; minutes?: boolean }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   return (
     <View style={styles.sequence}>
-      <View style={styles.sequenceItems}>{row.items.map((item, index) => <View key={`${item.id}-${index}`} style={styles.sequenceUnit}>{index ? <ChevronRight color={theme.muted} size={12} /> : null}<View><AssetImage size={24} source={item.image?.url} />{minutes && item.minute != null ? <Text style={{ color: theme.muted, ...fonts.regular, fontSize: 13, lineHeight: 18, textAlign: 'center' }}>{Math.round(item.minute)}분</Text> : null}</View></View>)}</View>
+      <View style={styles.sequenceItems}>{row.items.map((item, index) => <View key={`${item.id}-${index}`} style={styles.sequenceUnit}>{index ? <ChevronRight color={theme.muted} size={12} /> : null}<View><AssetImage name={item.name} size={24} source={item.image?.url} />{minutes && item.minute != null ? <Text style={{ color: theme.muted, ...fonts.regular, fontSize: 13, lineHeight: 18, textAlign: 'center' }}>{Math.round(item.minute)}{copyText("분")}</Text> : null}</View></View>)}</View>
       <BuildStats games={row.games} winRate={row.winRate} />
     </View>
   );
@@ -152,38 +163,40 @@ function Sequence({ row, minutes = false }: { row: MobileChampionItemSequence; m
 
 function PopularItems({ items }: { items: MobileChampionItem[] }) {
   const { fonts, theme } = useMinionTheme();
-  return items.length ? <View style={styles.popular}>{items.map((item) => <View key={item.id} style={styles.popularItem}><AssetImage size={24} source={item.image?.url} /><Text style={{ color: theme.ink, ...fonts.medium, fontSize: 12, lineHeight: 18 }}>{percent(item.selectionRate, 0)}</Text></View>)}</View> : <Empty />;
+  return items.length ? <View style={styles.popular}>{items.map((item) => <View key={item.id} style={styles.popularItem}><AssetImage name={item.name} size={24} source={item.image?.url} /><Text style={{ color: theme.ink, ...fonts.medium, fontSize: 12, lineHeight: 18 }}>{percent(item.selectionRate, 0)}</Text></View>)}</View> : <Empty />;
 }
 
 function DepthItems({ items }: { items: MobileChampionItem[] }) {
   const { theme } = useMinionTheme();
-  return items.length ? <View style={styles.depthList}>{items.map((item) => <View key={item.id} style={[styles.depthRow, { backgroundColor: theme.surface }]}><AssetImage size={24} source={item.image?.url} /><View style={styles.grow} /><BuildStats games={item.games} winRate={item.winRate} /></View>)}</View> : <Empty />;
+  return items.length ? <View style={styles.depthList}>{items.map((item) => <View key={item.id} style={[styles.depthRow, { backgroundColor: theme.surface }]}><AssetImage name={item.name} size={24} source={item.image?.url} /><View style={styles.grow} /><BuildStats games={item.games} winRate={item.winRate} /></View>)}</View> : <Empty />;
 }
 
 function ItemPanel({ build }: { build: MobileChampionBuild }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   return (
     <View style={[styles.itemShell, { backgroundColor: theme.card }]}>
-      <Title>아이템 빌드</Title>
+      <Title>{copyText("아이템 빌드")}</Title>
       <View style={[styles.itemCard, { backgroundColor: theme.surface }]}>
-        <Text style={{ color: theme.ink, ...fonts.medium, fontSize: 13, lineHeight: 20 }}>시작 아이템</Text>
-        {build.startingItems.length ? build.startingItems.map((row, index) => <Sequence key={index} row={row} />) : <Empty>시작 아이템 표본이 부족합니다.</Empty>}
-        <View style={styles.preferenceGrid}><View style={styles.grow}><Text style={{ color: theme.ink, ...fonts.medium, fontSize: 13, lineHeight: 20, marginBottom: 7 }}>선호 신발</Text><PopularItems items={build.boots} /></View><View style={styles.grow}><Text style={{ color: theme.ink, ...fonts.medium, fontSize: 13, lineHeight: 20, marginBottom: 7 }}>선호 장신구</Text><PopularItems items={build.trinkets} /></View></View>
+        <Text style={{ color: theme.ink, ...fonts.medium, fontSize: 13, lineHeight: 20 }}>{copyText("시작 아이템")}</Text>
+        {build.startingItems.length ? build.startingItems.map((row, index) => <Sequence key={index} row={row} />) : <Empty>{copyText("시작 아이템 표본이 부족합니다.")}</Empty>}
+        <View style={styles.preferenceGrid}><View style={styles.grow}><Text style={{ color: theme.ink, ...fonts.medium, fontSize: 13, lineHeight: 20, marginBottom: 7 }}>{copyText("선호 신발")}</Text><PopularItems items={build.boots} /></View><View style={styles.grow}><Text style={{ color: theme.ink, ...fonts.medium, fontSize: 13, lineHeight: 20, marginBottom: 7 }}>{copyText("선호 장신구")}</Text><PopularItems items={build.trinkets} /></View></View>
       </View>
-      <View style={[styles.itemCard, { backgroundColor: theme.surface }]}><Text style={{ color: theme.ink, ...fonts.medium, fontSize: 13, lineHeight: 20 }}>3코어</Text>{build.core3.length ? build.core3.map((row, index) => <Sequence key={index} minutes row={row} />) : <Empty />}</View>
+      <View style={[styles.itemCard, { backgroundColor: theme.surface }]}><Text style={{ color: theme.ink, ...fonts.medium, fontSize: 13, lineHeight: 20 }}>{copyText("3코어")}</Text>{build.core3.length ? build.core3.map((row, index) => <Sequence key={index} minutes row={row} />) : <Empty />}</View>
       {[4, 5, 6].map((count) => {
         const items = count === 4 ? build.core4 : count === 5 ? build.core5 : build.core6;
-        return <View key={count} style={[styles.itemCard, { backgroundColor: theme.surface }]}><Text style={{ color: theme.ink, ...fonts.medium, fontSize: 13, lineHeight: 20 }}>{count}코어</Text><DepthItems items={items} /></View>;
+        return <View key={count} style={[styles.itemCard, { backgroundColor: theme.surface }]}><Text style={{ color: theme.ink, ...fonts.medium, fontSize: 13, lineHeight: 20 }}>{count}{copyText("코어")}</Text><DepthItems items={items} /></View>;
       })}
     </View>
   );
 }
 
 export function ChampionBuildView({ build }: { build: MobileChampionBuild }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   return (
     <View style={styles.page}>
-      <Text style={{ color: theme.ink, ...fonts.display, fontSize: 16, lineHeight: 22 }}>프로 빌드</Text>
+      <Text style={{ color: theme.ink, ...fonts.display, fontSize: 16, lineHeight: 22 }}>{copyText("프로 빌드")}</Text>
       <RunePanel build={build} />
       <View style={styles.sideStack}>
         <SpellPanel build={build} />

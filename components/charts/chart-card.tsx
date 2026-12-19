@@ -1,3 +1,4 @@
+import { Copy } from "@/components/i18n";
 import type { ReactNode } from "react";
 import { ChartReveal } from "@/components/charts/chart-reveal";
 
@@ -16,7 +17,7 @@ export function ChartCard({ title, caption, legend, children, className = "", re
     <figure className={`flex min-w-0 flex-col rounded-xl ${CHART_CARD_SURFACE} p-4 sm:p-5 ${className}`}>
       <figcaption className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="text-lg font-bold leading-7 text-[var(--ui-ink)]">{title}</h3>
+          <h3 className="text-lg font-bold leading-7 text-[var(--ui-ink)]"><Copy source={title} /></h3>
           {caption ? <p className="mt-0.5 text-[13px] font-medium leading-5 text-[var(--ui-muted)]">{caption}</p> : null}
         </div>
         {legend ? <div className="shrink-0 pt-1">{legend}</div> : null}

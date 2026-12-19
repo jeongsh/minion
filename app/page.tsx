@@ -1,3 +1,4 @@
+import { Copy } from "@/components/i18n";
 import { Suspense } from "react";
 import { HomeNewsSection } from "@/components/news/home-news-section";
 import { HomeMetaSection, HomeBuildSection, HomeInsightsSkeleton } from "@/components/domain/home-insights";
@@ -228,7 +229,7 @@ export default async function HomePage({
           publisher: { "@type": "Organization", name: "MINION", url: siteBaseUrl(), logo: `${siteBaseUrl()}/icon.png` },
         }}
       />
-      <h1 className="sr-only">MINION - LCK 경기 일정·결과, 승부예측과 팬톡</h1>
+      <h1 className="sr-only"><Copy source={"MINION - LCK 경기 일정·결과, 승부예측과 팬톡"} /></h1>
       <HomeDashboard
       teams={teams}
       tournamentOverview={tournamentOverview}

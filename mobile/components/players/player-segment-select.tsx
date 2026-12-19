@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import Check from 'lucide-react-native/icons/check';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import { Pressable, StyleSheet, Text } from 'react-native';
@@ -15,20 +16,21 @@ export function PlayerSegmentSelect({ accent, activeSegment, onClose, onOpen, on
   open: boolean;
   options: { value: string; label: string }[];
 }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   const selected = options.find((option) => option.value === activeSegment);
   return (
     <>
       <Pressable
-        accessibilityLabel="대회 구간"
+        accessibilityLabel={copyText("대회 구간")}
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
         onPress={onOpen}
         style={[styles.control, { backgroundColor: theme.card, borderColor: theme.border }]}>
-        <Text numberOfLines={1} style={{ color: theme.ink, flex: 1, ...fonts.medium, fontSize: 14, lineHeight: 20 }}>{selected?.label ?? '-'}</Text>
+        <Text numberOfLines={1} style={{ color: theme.ink, flex: 1, ...fonts.medium, fontSize: 14, lineHeight: 20 }}>{copyText(selected?.label ?? '-')}</Text>
         <ChevronDown color={theme.muted} size={16} />
       </Pressable>
-      <BottomSheet onClose={onClose} open={open} title="대회 구간">
+      <BottomSheet onClose={onClose} open={open} title={copyText("대회 구간")}>
         {options.map((option) => {
           const active = option.value === activeSegment;
           return (
@@ -38,7 +40,7 @@ export function PlayerSegmentSelect({ accent, activeSegment, onClose, onOpen, on
               key={option.value}
               onPress={() => onSelect(option.value)}
               style={({ pressed }) => [styles.option, pressed && { backgroundColor: theme.cardHover }]}>
-              <Text style={{ color: active ? accent : theme.text, flex: 1, ...fonts.medium, fontSize: 14, lineHeight: 21 }}>{option.label}</Text>
+              <Text style={{ color: active ? accent : theme.text, flex: 1, ...fonts.medium, fontSize: 14, lineHeight: 21 }}>{copyText(option.label)}</Text>
               {active ? <Check color={accent} size={19} strokeWidth={2.4} /> : null}
             </Pressable>
           );

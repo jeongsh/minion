@@ -1,3 +1,4 @@
+import { Copy } from "@/components/i18n";
 import type { ReactNode } from "react";
 
 /**
@@ -20,7 +21,7 @@ export function SectionHeading({
   return (
     <div className={`section-rule flex items-end justify-between gap-4 pb-2 ${className}`}>
       <h2 className="type-section min-w-0 tracking-[-0.02em] text-[var(--ink)]">
-        {title}
+        <Copy source={title} />
       </h2>
       {aside ?? (caption ? <span className="type-meta pb-[2px] text-[var(--ink-3)]">{caption}</span> : null)}
     </div>

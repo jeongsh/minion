@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { Image } from 'expo-image';
 import { type Href, useRouter } from 'expo-router';
 import CalendarDays from 'lucide-react-native/icons/calendar-days';
@@ -24,6 +25,7 @@ function destination(href: string): Href {
 }
 
 export function SearchScreen() {
+  const copyText = useCopy();
   const router = useRouter();
   const { height } = useWindowDimensions();
   const { colorScheme, fonts, theme } = useMinionTheme();
@@ -97,7 +99,7 @@ export function SearchScreen() {
           <View style={[styles.field, { backgroundColor: dark ? '#282c31' : '#f2f3f5' }]}>
             {loading ? <ActivityIndicator color="#777b82" size={18} /> : <Search color="#777b82" size={18} />}
             <TextInput
-              accessibilityLabel="팀, 선수, 챔피언, 대회 검색"
+              accessibilityLabel={copyText("팀, 선수, 챔피언, 대회 검색")}
               accessibilityRole="combobox"
               accessibilityState={{ expanded: showPanel }}
               autoCapitalize="none"
@@ -115,7 +117,7 @@ export function SearchScreen() {
                 }
               }}
               onSubmitEditing={() => { const target = results[activeIndex] ?? results[0]; if (target) go(target); }}
-              placeholder="팀, 선수, 챔피언, 대회 검색"
+              placeholder={copyText("팀, 선수, 챔피언, 대회 검색")}
               placeholderTextColor="#777b82"
               ref={inputRef}
               returnKeyType="search"
@@ -123,14 +125,14 @@ export function SearchScreen() {
               value={query}
             />
             {query.length > 0 ? (
-              <Pressable accessibilityLabel="검색어 지우기" accessibilityRole="button" onPress={() => { changeQuery(''); inputRef.current?.focus(); }} style={styles.clear}>
+              <Pressable accessibilityLabel={copyText("검색어 지우기")} accessibilityRole="button" onPress={() => { changeQuery(''); inputRef.current?.focus(); }} style={styles.clear}>
                 <X color="#777b82" size={15} />
               </Pressable>
             ) : null}
           </View>
 
           {showPanel ? (
-            <View accessibilityLabel="검색 결과" accessibilityRole="list" style={[styles.panel, { backgroundColor: theme.pageBackground, borderColor: dark ? theme.border : '#e8e8eb' }]}>
+            <View accessibilityLabel={copyText("검색 결과")} accessibilityRole="list" style={[styles.panel, { backgroundColor: theme.pageBackground, borderColor: dark ? theme.border : '#e8e8eb' }]}>
               {results.length > 0 ? (
                 <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: height * 0.7 }}>
                   {results.map((result, index) => {
@@ -159,13 +161,13 @@ export function SearchScreen() {
                   })}
                 </ScrollView>
               ) : loading ? (
-                <Text style={[styles.loading, { color: theme.muted, ...fonts.medium }]}>검색 중…</Text>
+                <Text style={[styles.loading, { color: theme.muted, ...fonts.medium }]}>{copyText("검색 중…")}</Text>
               ) : (
                 <View style={styles.emptyPadding}>
                   <View style={[styles.empty, { borderColor: theme.border, backgroundColor: theme.surfaceMuted }]}>
                     <Image contentFit="contain" source={require('@/assets/characters/pen-4.png')} style={styles.emptyImage} />
-                    <Text style={[styles.emptyTitle, { color: theme.ink, ...fonts.bold }]}>앗, 이 조합은 못 찾았어요</Text>
-                    <Text style={[styles.emptyBody, minionType('body', fonts, 'compact'), { color: theme.muted }]}>{`'${query.trim()}' 말고 다른 이름으로 다시 콕 찍어볼까요?`}</Text>
+                    <Text style={[styles.emptyTitle, { color: theme.ink, ...fonts.bold }]}>{copyText("앗, 이 조합은 못 찾았어요")}</Text>
+                    <Text style={[styles.emptyBody, minionType('body', fonts, 'compact'), { color: theme.muted }]}>{copyText("'{0}' 말고 다른 이름으로 다시 콕 찍어볼까요?", [query.trim()])}</Text>
                   </View>
                 </View>
               )}

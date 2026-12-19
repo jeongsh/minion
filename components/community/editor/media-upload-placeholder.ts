@@ -49,11 +49,11 @@ export function mediaInsertionPosition(
   return insertPoint(doc, position, type) ?? position;
 }
 
-export function createMediaUploadPlaceholder() {
+export function createMediaUploadPlaceholder(copyText: (source: string, values?: number[]) => string) {
   const element = document.createElement("span");
   element.className = "community-media-placeholder pointer-events-none my-3 block max-w-full";
   element.setAttribute("role", "status");
-  element.setAttribute("aria-label", "업로드 중");
+  element.setAttribute("aria-label", copyText("업로드 중"));
 
   const spinner = document.createElement("span");
   spinner.className = "community-media-spinner";
@@ -70,7 +70,7 @@ export function createMediaUploadPlaceholder() {
       element.style.aspectRatio = `${width} / ${height}`;
     },
     setProgress(percent: number) {
-      element.setAttribute("aria-label", `업로드 ${percent}%`);
+      element.setAttribute("aria-label", copyText("업로드 {0}%", [percent]));
       progress.textContent = `${percent}%`;
     },
   };

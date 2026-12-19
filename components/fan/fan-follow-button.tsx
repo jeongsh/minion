@@ -1,5 +1,8 @@
 "use client";
 
+import { useLocale } from "next-intl";
+
+import { Copy, useCopy } from "@/components/i18n";
 import { Heart } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -35,6 +38,8 @@ export function FanFollowButton({
   canConfigureNotifications?: boolean;
   variant?: "hero" | "channel" | "spotlight" | "icon" | "header";
 }) {
+  const copyText = useCopy();
+  const locale = useLocale();
   const [count, setCount] = useState(initialCount);
   const [following, setFollowing] = useState(initialFollowing);
   const [isPending, startTransition] = useTransition();
@@ -53,7 +58,7 @@ export function FanFollowButton({
 
   function handleClick() {
     const nextFollowing = !following;
-    if (!nextFollowing && initialFavorite && !window.confirm(favoriteTeamConfirmationMessage(teamName, false))) return;
+    if (!nextFollowing && initialFavorite && !window.confirm(copyText(favoriteTeamConfirmationMessage(teamName, false)))) return;
     setFollowing(nextFollowing);
     setCount((c) => Math.max(0, c + (nextFollowing ? 1 : -1)));
 
@@ -76,7 +81,7 @@ export function FanFollowButton({
   }
 
   const label = following ? "팔로잉" : "팔로우";
-  const compactCount = new Intl.NumberFormat("ko-KR", {
+  const compactCount = new Intl.NumberFormat(locale, {
     maximumFractionDigits: 1,
     notation: "compact",
   }).format(count);
@@ -109,15 +114,15 @@ export function FanFollowButton({
         type="button"
         onClick={handleClick}
         disabled={isPending}
-        aria-label={following ? `${teamName} 팔로우 취소, 팬 ${compactCount}` : `${teamName} 팔로우, 팬 ${compactCount}`}
-        title={following ? "팔로우 취소" : "팔로우"}
+        aria-label={following ? copyText("{0} 팔로우 취소, 팬 {1}", [teamName, compactCount]) : copyText("{0} 팔로우, 팬 {1}", [teamName, compactCount])}
+        title={following ? copyText("팔로우 취소") : copyText("팔로우")}
         aria-pressed={following}
         className={fanHeaderCountButtonClass}
         style={following ? { color: teamColor } : undefined}
       >
         {heart}
         <span>{compactCount}</span>
-        <FanHeaderTooltip>{following ? "팔로우 취소" : "팔로우"}</FanHeaderTooltip>
+        <FanHeaderTooltip>{following ? copyText("팔로우 취소") : copyText("팔로우")}</FanHeaderTooltip>
       </button>
       {notificationDialog}
       </>
@@ -131,14 +136,14 @@ export function FanFollowButton({
         type="button"
         onClick={handleClick}
         disabled={isPending}
-        aria-label={following ? `${teamName} 팔로우 취소` : `${teamName} 팔로우`}
-        title={following ? "팔로우 취소" : "팔로우"}
+        aria-label={following ? copyText("{0} 팔로우 취소", [teamName]) : copyText("{0} 팔로우", [teamName])}
+        title={following ? copyText("팔로우 취소") : copyText("팔로우")}
         aria-pressed={following}
         className={fanHeaderIconButtonClass}
         style={following ? { color: teamColor } : undefined}
       >
         {heart}
-        <FanHeaderTooltip>{following ? "팔로우 취소" : "팔로우"}</FanHeaderTooltip>
+        <FanHeaderTooltip>{following ? copyText("팔로우 취소") : copyText("팔로우")}</FanHeaderTooltip>
       </button>
       {notificationDialog}
       </>
@@ -161,7 +166,7 @@ export function FanFollowButton({
         style={following ? { color: teamColor } : undefined}
       >
         {heart}
-        <span>{label}</span>
+        <span><Copy source={label} /></span>
         <span className="hidden opacity-55 md:inline">{count.toLocaleString("ko-KR")}</span>
       </button>
       {notificationDialog}
@@ -185,7 +190,7 @@ export function FanFollowButton({
         style={following ? { color: teamColor } : undefined}
       >
         {heart}
-        <span>{label}</span>
+        <span><Copy source={label} /></span>
       </button>
       {notificationDialog}
       </>
@@ -207,7 +212,7 @@ export function FanFollowButton({
       style={following ? { color: teamColor } : undefined}
     >
       {heart}
-      <span>{label}</span>
+      <span><Copy source={label} /></span>
       <span className="opacity-60">{count.toLocaleString("ko-KR")}</span>
     </button>
     {notificationDialog}

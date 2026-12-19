@@ -1,10 +1,14 @@
 "use client";
 
+import { useLocale } from "next-intl";
+
+import { useCopy } from "@/components/i18n";
 import Link from "next/link";
 import { useMemo, useState, type CSSProperties } from "react";
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from "lucide-react";
 import { DayPicker, type DayButtonProps } from "react-day-picker";
-import { ko } from "react-day-picker/locale";
+import { calendarEventTitle } from "@/components/domain/calendar-event-title";
+import { enUS, ko, zhCN } from "react-day-picker/locale";
 import "react-day-picker/style.css";
 
 import { KitschEmptyState } from "@/components/ui/kitsch-empty-state";
@@ -56,6 +60,8 @@ export function CelebrationCalendar({
   /** "YYYY-MM" — 초기 표시 월 */
   initialMonthKey: string;
 }) {
+  const locale = useLocale();
+  const copyText = useCopy();
   const recurringEventsByMonthDay = useMemo(() => {
     const map = new Map<string, CalendarEvent[]>();
     for (const event of events) {
@@ -97,7 +103,7 @@ export function CelebrationCalendar({
         {upcoming.length === 0 ? (
           <KitschEmptyState
             character="flag"
-            title="기념일 레일 비었어요"
+            title={copyText("기념일 레일 비었어요")}
             body="생일, 데뷔, 우승일이 잡히면 여기서 D-DAY를 띄울게요."
             animated
             className="min-h-[280px] border-0 bg-transparent"
@@ -115,10 +121,10 @@ export function CelebrationCalendar({
                   <EventAvatar event={event} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-black text-[var(--ui-ink)]">
-                      {meta.emoji} {event.title}
+                      {meta.emoji} {calendarEventTitle(event, copyText)}
                     </p>
                     <p className="mt-0.5 truncate text-[13px] font-semibold text-[var(--ui-muted)]">
-                      {event.nextDateKey.slice(5).replace("-", "월 ")}일
+                      {new Date(event.nextDateKey).toLocaleDateString(locale, { timeZone: "UTC", month: "long", day: "numeric" })}
                       {event.teamShort ? ` · ${event.teamShort}` : ""}
                     </p>
                   </div>
@@ -152,7 +158,7 @@ export function CelebrationCalendar({
         <style>{`.home-match-calendar .rdp-month_caption { color: var(--ui-ink) !important; }`}</style>
         <DayPicker
           defaultMonth={new Date(initYear, (initMonth || 1) - 1, 1)}
-          locale={ko}
+          locale={locale === "zh" ? zhCN : locale === "en" ? enUS : ko}
           showOutsideDays
           fixedWeeks
           onDayClick={(day) => {
@@ -221,7 +227,7 @@ export function CelebrationCalendar({
                 <div key={event.key} className="flex items-center gap-2.5 rounded-xl bg-[var(--ui-surface-muted)] px-3 py-2">
                   <EventAvatar event={event} size="h-8 w-8" />
                   <span className="min-w-0 flex-1 truncate text-[13px] font-black text-[var(--ui-ink)]">
-                    {meta.emoji} {event.title}
+                    {meta.emoji} {calendarEventTitle(event, copyText)}
                   </span>
                   <span className="shrink-0 text-[13px] font-medium" style={{ color: meta.color }}>
                     {ddayLabel(event.dday)}
@@ -235,7 +241,7 @@ export function CelebrationCalendar({
             {(Object.keys(TYPE_META) as CalendarEventType[]).map((t) => (
               <span key={t} className="flex items-center gap-1.5 text-[13px] font-medium text-[var(--ui-muted)]">
                 <span className="h-2 w-2 rounded-full" style={{ background: TYPE_META[t].color }} />
-                {TYPE_META[t].label}
+                {copyText(TYPE_META[t].label)}
               </span>
             ))}
           </div>

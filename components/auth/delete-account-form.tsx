@@ -1,5 +1,6 @@
 "use client";
 
+import { Copy, useCopy } from "@/components/i18n";
 import { useActionState, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -33,6 +34,7 @@ export function DeleteAccountForm({
   authProvider: string | null;
   recentlyReauthenticated: boolean;
 }) {
+  const copyText = useCopy();
   const [state, formAction, pending] = useActionState(
     deleteAccountAction,
     INITIAL_DELETE_ACCOUNT_STATE,
@@ -42,33 +44,31 @@ export function DeleteAccountForm({
 
   const confirmed = confirmText.trim() === DELETE_ACCOUNT_CONFIRM_TEXT;
   const providerInfo = authProvider ? PROVIDER_INFO[authProvider] : undefined;
+  const provider = copyText(providerInfo?.label ?? "소셜");
   const needsReauth = !hasPassword && !recentlyReauthenticated;
 
   return (
     <div className="flex flex-col gap-4">
       <p className="text-[13px] leading-6" style={{ color: "var(--muted)" }}>
-        탈퇴하면 티어·LP·출석 기록과 승부예측 내역이 모두 삭제되며 되돌릴 수
-        없습니다. 작성한 게시글과 댓글은 커뮤니티에 남고 작성자만 알 수 없음으로
-        표시됩니다. 같은 이메일로 다시 가입하더라도 이전 기록은 복구되지 않습니다.
+        {copyText("탈퇴하면 티어·LP·출석 기록과 승부예측 내역이 모두 삭제되며 되돌릴 수 없습니다. 작성한 게시글과 댓글은 커뮤니티에 남고 작성자만 알 수 없음으로 표시됩니다. 같은 이메일로 다시 가입하더라도 이전 기록은 복구되지 않습니다.")}
       </p>
 
       {open ? (
         needsReauth ? (
           <div className="flex flex-col gap-3">
             <p className="text-sm" style={{ color: "var(--muted)" }}>
-              소셜 로그인 계정은 본인 확인을 위해 {providerInfo?.label ?? "소셜"} 계정으로 방금
-              다시 로그인한 상태여야 탈퇴할 수 있어요.
+              {copyText("소셜 로그인 계정은 본인 확인을 위해 {provider} 계정으로 방금 다시 로그인한 상태여야 탈퇴할 수 있어요.").replace("{provider}", provider)}
             </p>
             {providerInfo ? (
               <form action={providerInfo.action}>
                 <input type="hidden" name="next" value={REAUTH_NEXT} />
                 <Button type="submit" variant="secondary" className="h-11 self-start rounded-lg px-5 font-bold">
-                  {providerInfo.label}로 재인증하기
+                  {copyText("{provider}로 재인증하기").replace("{provider}", provider)}
                 </Button>
               </form>
             ) : (
               <p role="alert" className="text-sm" style={{ color: "#dc2626" }}>
-                연결된 로그인 방식을 확인할 수 없습니다. 관리자에게 문의해주세요.
+                {copyText("연결된 로그인 방식을 확인할 수 없습니다. 관리자에게 문의해주세요.")}
               </p>
             )}
             <Button
@@ -77,7 +77,7 @@ export function DeleteAccountForm({
               className="h-11 self-start rounded-lg px-5 font-bold"
               onClick={() => setOpen(false)}
             >
-              취소
+              {copyText("취소")}
             </Button>
           </div>
         ) : (
@@ -85,7 +85,7 @@ export function DeleteAccountForm({
             {hasPassword ? (
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="deletePassword" className="text-sm font-semibold">
-                  비밀번호 확인
+                  {copyText("비밀번호 확인")}
                 </label>
                 <input
                   id="deletePassword"
@@ -99,14 +99,13 @@ export function DeleteAccountForm({
               </div>
             ) : (
               <p className="text-sm" style={{ color: "var(--muted)" }}>
-                {providerInfo?.label ?? "소셜"} 계정 재인증이 확인됐습니다. 아래 확인 문구를 입력하면
-                탈퇴가 진행됩니다.
+                {copyText("{provider} 계정 재인증이 확인됐습니다. 아래 확인 문구를 입력하면 탈퇴가 진행됩니다.").replace("{provider}", provider)}
               </p>
             )}
 
             <div className="flex flex-col gap-1.5">
               <label htmlFor="confirmText" className="text-sm font-semibold">
-                확인 문구
+                {copyText("확인 문구")}
               </label>
               <input
                 id="confirmText"
@@ -121,13 +120,13 @@ export function DeleteAccountForm({
                 style={{ borderColor: "var(--border)" }}
               />
               <p className="text-[13px]" style={{ color: "var(--muted)" }}>
-                계속하려면 <b>{DELETE_ACCOUNT_CONFIRM_TEXT}</b>를 그대로 입력해주세요.
+                {copyText("계속하려면")} <b lang="ko">{DELETE_ACCOUNT_CONFIRM_TEXT}</b>{copyText("를 그대로 입력해주세요.")}
               </p>
             </div>
 
             {state.status === "error" && state.message ? (
               <p role="alert" className="text-sm" style={{ color: "#dc2626" }}>
-                {state.message}
+                <Copy source={state.message} />
               </p>
             ) : null}
 
@@ -138,7 +137,7 @@ export function DeleteAccountForm({
                 disabled={pending || !confirmed}
                 className="h-11 rounded-lg px-5 font-bold"
               >
-                {pending ? "탈퇴 처리 중..." : "회원 탈퇴"}
+                {pending ? copyText("탈퇴 처리 중...") : copyText("회원 탈퇴")}
               </Button>
               <Button
                 type="button"
@@ -150,7 +149,7 @@ export function DeleteAccountForm({
                   setConfirmText("");
                 }}
               >
-                취소
+                {copyText("취소")}
               </Button>
             </div>
           </form>
@@ -162,7 +161,7 @@ export function DeleteAccountForm({
           className="h-11 self-start rounded-lg px-5 font-bold"
           onClick={() => setOpen(true)}
         >
-          회원 탈퇴
+          {copyText("회원 탈퇴")}
         </Button>
       )}
     </div>

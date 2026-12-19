@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { StyleSheet, View } from 'react-native';
 
 import { useMinionTheme } from '@/hooks/use-minion-theme';
@@ -9,9 +10,10 @@ function Bar({ height, width }: { height: number; width: number | `${number}%` }
 }
 
 export function PlayerDetailLoadingSkeleton() {
+  const copyText = useCopy();
   const { theme } = useMinionTheme();
   return (
-    <View accessibilityLabel="선수 정보를 불러오는 중입니다" style={styles.page}>
+    <View accessibilityLabel={copyText("선수 정보를 불러오는 중입니다")} style={styles.page}>
       <View style={styles.profile}>
         <View style={[styles.portrait, { backgroundColor: theme.card }]} />
         <View style={styles.profileCopy}><Bar height={24} width={112} /><Bar height={14} width={144} /><Bar height={24} width={80} /></View>

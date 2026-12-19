@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
 import Image from "next/image";
 import { ChevronRight } from "lucide-react";
 import { useState } from "react";
@@ -36,6 +37,7 @@ function PlayerTabs({
   selectedId: string;
   onSelect: (playerId: string) => void;
 }) {
+  const copyText = useCopy();
   const bluePlayers = entries.filter((entry) => entry.side === "blue");
   const redPlayers = entries.filter((entry) => entry.side === "red");
 
@@ -53,7 +55,7 @@ function PlayerTabs({
         <button
           key={entry.playerId}
           type="button"
-          aria-label={`${entry.playerName} 빌드 보기`}
+          aria-label={copyText("{0} 빌드 보기", [entry.playerName])}
           aria-pressed={selected}
           onClick={() => onSelect(entry.playerId)}
           className={`group flex h-16 w-full min-w-0 max-w-20 flex-col items-center justify-center justify-self-center rounded-lg outline-none transition-colors focus-visible:outline-none sm:h-[72px] ${focusSurface} ${
@@ -64,7 +66,7 @@ function PlayerTabs({
             {entry.championImageUrl ? (
               <Image
                 src={entry.championImageUrl}
-                alt={entry.championName}
+                alt={copyText("champion:" + (entry.championName))}
                 fill
                 sizes="(min-width: 640px) 40px, 32px"
                 className={`object-cover transition-opacity ${selected ? "opacity-100" : "opacity-75 group-hover:opacity-100"}`}
@@ -83,7 +85,7 @@ function PlayerTabs({
     });
 
   return (
-    <div className="grid gap-2 px-3 pb-3 pt-3 sm:grid-cols-2 sm:gap-4 sm:px-4 sm:pt-4" aria-label="빌드 선수 선택">
+    <div className="grid gap-2 px-3 pb-3 pt-3 sm:grid-cols-2 sm:gap-4 sm:px-4 sm:pt-4" aria-label={copyText("빌드 선수 선택")}>
       <div className="grid min-w-0 grid-cols-5 gap-1">{renderPlayers(bluePlayers)}</div>
       <div className="grid min-w-0 grid-cols-5 gap-1">{renderPlayers(redPlayers)}</div>
     </div>
@@ -99,6 +101,7 @@ function RuneIcon({
   keystone?: boolean;
   shard?: boolean;
 }) {
+  const copyText = useCopy();
   const size = keystone ? "h-9 w-9 sm:h-10 sm:w-10" : shard ? "h-7 w-7 sm:h-8 sm:w-8" : "h-[30px] w-[30px] sm:h-[34px] sm:w-[34px]";
   const iconPadding = keystone ? "p-1" : "p-0.5";
   const slotBackground = shard
@@ -107,13 +110,13 @@ function RuneIcon({
 
   return (
     <span
-      title={rune.name}
+      title={copyText("game:" + rune.name)}
       className={`relative block shrink-0 rounded-full ${slotBackground} ${size}`}
     >
       {rune.url ? (
         <Image
           src={rune.url}
-          alt={rune.name}
+          alt={copyText("game:" + rune.name)}
           fill
           sizes={keystone ? "(min-width: 640px) 40px, 36px" : shard ? "(min-width: 640px) 32px, 28px" : "(min-width: 640px) 34px, 30px"}
           className={`object-contain ${iconPadding} ${rune.selected ? "opacity-100" : "opacity-[0.32] grayscale"}`}
@@ -159,6 +162,7 @@ function RuneColumn({
   primary?: boolean;
   muted?: boolean;
 }) {
+  const copyText = useCopy();
   return (
     <div className="min-w-0">
       <div className="flex h-8 items-center justify-center gap-1.5">
@@ -174,7 +178,7 @@ function RuneColumn({
             />
           </span>
         ) : null}
-        <span className="text-[13px] font-medium text-[var(--ui-text)]">{name}</span>
+        <span className="text-[13px] font-medium text-[var(--ui-text)]">{copyText("game:" + name)}</span>
       </div>
 
       <div className="mt-1">
@@ -187,8 +191,9 @@ function RuneColumn({
 }
 
 function ShardColumn({ rows }: { rows: RuneGridOption[][] }) {
+  const copyText = useCopy();
   return (
-    <div className="min-w-0" aria-label="능력치 파편">
+    <div className="min-w-0" aria-label={copyText("능력치 파편")}>
       <div className="hidden h-8 sm:block" />
       {rows.map((row, index) => (
         <RuneRow key={`능력치 파편-${index}`} row={row} shard />
@@ -198,6 +203,7 @@ function ShardColumn({ rows }: { rows: RuneGridOption[][] }) {
 }
 
 function Runes({ entry }: { entry: PlayerBuildPanelEntry }) {
+  const copyText = useCopy();
   const grid = entry.runeGrid;
 
   if (!grid) {
@@ -215,7 +221,7 @@ function Runes({ entry }: { entry: PlayerBuildPanelEntry }) {
     );
 
     return (
-      <div className="mt-1 flex justify-center gap-4 sm:gap-6" aria-label="룬 데이터 없음">
+      <div className="mt-1 flex justify-center gap-4 sm:gap-6" aria-label={copyText("룬 데이터 없음")}>
         <div className="min-w-0">
           {headerSkeleton}
           <div className="mt-1">
@@ -270,16 +276,17 @@ function Runes({ entry }: { entry: PlayerBuildPanelEntry }) {
 }
 
 function ItemImage({ itemId, version, sold }: { itemId: number; version: string; sold: boolean }) {
+  const copyText = useCopy();
   return (
     <span
-      title={sold ? "판매한 아이템" : undefined}
+      title={sold ? copyText("판매한 아이템") : undefined}
       className={`relative block h-6 w-6 shrink-0 overflow-hidden rounded-md bg-[var(--ui-surface)] ${
         sold ? "opacity-30 grayscale" : ""
       }`}
     >
       <Image
         src={`https://ddragon.leagueoflegends.com/cdn/${version}/img/item/${itemId}.png`}
-        alt={`아이템 ${itemId}`}
+        alt={copyText("아이템 {0}", [itemId])}
         fill
         sizes="24px"
         className="object-cover"
@@ -299,11 +306,12 @@ function purchaseTimeLabel(group: ItemPurchaseGroup, groupIndex: number) {
 }
 
 function ItemBuild({ entry }: { entry: PlayerBuildPanelEntry }) {
+  const copyText = useCopy();
   if (entry.itemPurchaseGroups.length === 0) {
     return (
       <div
         className="flex min-h-28 flex-wrap content-start items-start gap-x-2 gap-y-3 pt-1"
-        aria-label="구매 기록 없음"
+        aria-label={copyText("구매 기록 없음")}
       >
         {[3, 2, 2, 3].map((itemCount, groupIndex) => (
           <div key={groupIndex} className="flex min-w-0 max-w-full items-start gap-2">
@@ -374,6 +382,7 @@ export function PlayerBuildPanel({ entries }: { entries: PlayerBuildPanelEntry[]
 }
 
 function SelectablePlayerBuildPanel({ entries, initialId }: { entries: PlayerBuildPanelEntry[]; initialId: string }) {
+  const copyText = useCopy();
   const [selectedId, setSelectedId] = useState(initialId);
   const selected = entries.find((entry) => entry.playerId === selectedId) ?? entries[0];
 
@@ -382,7 +391,7 @@ function SelectablePlayerBuildPanel({ entries, initialId }: { entries: PlayerBui
   return (
     <section className="w-full" aria-labelledby="player-build-title">
       <h2 id="player-build-title" className="home-section-title mb-3 text-[16px] !leading-[22px] text-[var(--ui-ink)] sm:text-[20px]">
-        빌드
+        {copyText("빌드")}
       </h2>
 
       <div className="w-full overflow-hidden rounded-xl border border-[var(--ui-border)] bg-[var(--ui-surface)] text-[var(--ui-text)]">
@@ -390,18 +399,18 @@ function SelectablePlayerBuildPanel({ entries, initialId }: { entries: PlayerBui
 
         <div className="grid items-stretch gap-3 pb-3 sm:px-3 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
           <div className="flex min-w-0 flex-col rounded-lg bg-[var(--ui-card-bg)] p-3 sm:p-4">
-            <SectionTitle>룬</SectionTitle>
+            <SectionTitle>{copyText("룬")}</SectionTitle>
             <Runes entry={selected} />
           </div>
 
           <div className="flex min-w-0 flex-col gap-3">
             <div className="min-h-0 flex-1 rounded-lg bg-[var(--ui-card-bg)] p-3 sm:p-4">
-              <SectionTitle>아이템 빌드</SectionTitle>
+              <SectionTitle>{copyText("아이템 빌드")}</SectionTitle>
               <ItemBuild entry={selected} />
             </div>
 
             <div className="min-w-0 rounded-lg bg-[var(--ui-card-bg)] p-3 sm:p-4">
-              <SectionTitle>스킬 빌드</SectionTitle>
+              <SectionTitle>{copyText("스킬 빌드")}</SectionTitle>
               <SkillBuildTimeline abilityIcons={selected.abilityIcons} skillOrder={selected.skillOrder} />
             </div>
           </div>

@@ -1,3 +1,5 @@
+import { useCopy } from "@/components/use-copy";
+import { Copy } from "@/components/i18n";
 import Link from "next/link";
 
 type PaginationProps = {
@@ -18,6 +20,7 @@ export function Pagination({
   getHref,
   className = "",
 }: PaginationProps) {
+  const copyText = useCopy();
   const safeTotalPages = Math.max(1, totalPages);
   const safePage = Math.min(Math.max(1, page), safeTotalPages);
   const start = Math.max(1, Math.min(safePage - 2, safeTotalPages - 4));
@@ -25,20 +28,20 @@ export function Pagination({
 
   const sideControl = (label: string, targetPage: number, disabled: boolean) => {
     if (disabled) {
-      return <span aria-disabled="true" className={`${sideClassName} flex items-center opacity-30`}>{label}</span>;
+      return <span aria-disabled="true" className={`${sideClassName} flex items-center opacity-30`}><Copy source={label} /></span>;
     }
     if (getHref) {
-      return <Link href={getHref(targetPage)} className={`${sideClassName} flex items-center hover:text-[var(--ui-ink)]`}>{label}</Link>;
+      return <Link href={getHref(targetPage)} className={`${sideClassName} flex items-center hover:text-[var(--ui-ink)]`}><Copy source={label} /></Link>;
     }
     return (
       <button type="button" onClick={() => onChange?.(targetPage)} className={`${sideClassName} hover:text-[var(--ui-ink)]`}>
-        {label}
+        <Copy source={label} />
       </button>
     );
   };
 
   return (
-    <nav className={`flex items-center justify-center gap-1 ${className}`} aria-label="페이지 이동">
+    <nav className={`flex items-center justify-center gap-1 ${className}`} aria-label={copyText("페이지 이동")}>
       {sideControl("이전", safePage - 1, safePage === 1)}
       {pages.map((number) => {
         const active = number === safePage;

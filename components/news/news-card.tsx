@@ -1,5 +1,7 @@
 "use client";
 
+import { useLocale } from "next-intl";
+
 import { useState } from "react";
 import { NewsThumbnail } from "@/components/news/news-thumbnail";
 import { useNewsThumbnail } from "@/components/news/use-news-thumbnail";
@@ -14,6 +16,7 @@ export function NewsCard({
 }) {
   const home = size === "home" || size === "news";
   const news = size === "news";
+  const locale = useLocale();
   const { pending, src } = useNewsThumbnail(article.url, article.thumbnailUrl);
   const [errored, setErrored] = useState(false);
   const showThumbnail = !errored && (pending || Boolean(src));
@@ -39,7 +42,7 @@ export function NewsCard({
           <div className={`${news ? "gap-1.5 pt-1 text-[13px]" : "gap-1 pt-0.5 text-[10.5px] min-[390px]:gap-1.5 min-[390px]:pt-1 min-[390px]:text-[12px]"} mt-auto flex min-w-0 items-center font-medium text-[var(--ui-muted)]`}>
             <span className="truncate">{article.source}</span>
             <span aria-hidden>·</span>
-            <time className="shrink-0" dateTime={article.publishedAt}>{formatNewsDate(article.publishedAt)}</time>
+            <time className="shrink-0" dateTime={article.publishedAt}>{formatNewsDate(article.publishedAt, false, locale)}</time>
           </div>
         </div>
       </a>
@@ -62,7 +65,7 @@ export function NewsCard({
       <div className="flex min-w-0 flex-col py-0.5">
         <div className="flex min-w-0 items-center gap-1 text-[10.5px] font-medium text-[var(--ui-muted)] min-[390px]:text-[11px] sm:gap-1.5 sm:text-[12px]">
           <span className="truncate text-[var(--ui-ink)]">{article.source}</span>
-          <time className="ml-auto shrink-0" dateTime={article.publishedAt}>{formatNewsDate(article.publishedAt)}</time>
+          <time className="ml-auto shrink-0" dateTime={article.publishedAt}>{formatNewsDate(article.publishedAt, false, locale)}</time>
         </div>
         <h3 className="font-paperozi mt-1 line-clamp-2 text-[12px] !font-bold leading-[1.45] tracking-[-0.02em] text-[var(--ui-ink)] group-hover:underline min-[390px]:mt-1.5 sm:text-[18px] sm:leading-[1.4] sm:tracking-[-0.025em]">
           {article.title}

@@ -1,5 +1,8 @@
 "use client";
 
+import { useLocale } from "next-intl";
+
+import { Copy, useCopy } from "@/components/i18n";
 import { Lock } from "lucide-react";
 import { useState, useTransition } from "react";
 
@@ -14,8 +17,8 @@ const STATUS_CLASS = {
   closed: "bg-[var(--ui-surface-muted)] text-[var(--ui-muted)]",
 } as const;
 
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat("ko-KR", {
+function formatDate(value: string, locale: string) {
+  return new Intl.DateTimeFormat(locale, {
     timeZone: "Asia/Seoul",
     year: "numeric",
     month: "2-digit",
@@ -26,6 +29,8 @@ function formatDate(value: string) {
 }
 
 export function SupportDetail({ detail: initialDetail }: { detail: SupportInquiryDetail }) {
+  const copyText = useCopy();
+  const locale = useLocale();
   const [detail, setDetail] = useState(initialDetail);
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -45,9 +50,9 @@ export function SupportDetail({ detail: initialDetail }: { detail: SupportInquir
     <div className="flex flex-col gap-4 rounded-2xl border border-[var(--ui-border)] bg-[var(--ui-surface)] p-5 sm:p-6">
       <div className="flex flex-wrap items-center gap-2">
         <span className={`shrink-0 rounded-full px-2 py-0.5 text-[12px] font-medium ${STATUS_CLASS[detail.status]}`}>
-          {STATUS_LABEL[detail.status]}
+          {copyText(STATUS_LABEL[detail.status])}
         </span>
-        <span className="text-[12px] text-[var(--ui-muted)]">{detail.authorLabel} · {formatDate(detail.createdAt)}</span>
+        <span className="text-[12px] text-[var(--ui-muted)]">{detail.authorLabel} · {formatDate(detail.createdAt, locale)}</span>
       </div>
 
       <h1 className="flex items-center gap-2 text-[19px] font-black tracking-tight text-[var(--ui-ink)]">
@@ -57,24 +62,24 @@ export function SupportDetail({ detail: initialDetail }: { detail: SupportInquir
 
       {detail.locked && detail.hasPassword ? (
         <form onSubmit={onUnlock} className="flex flex-col gap-3 rounded-xl border border-[var(--ui-border)] bg-[var(--ui-surface-muted)] p-4">
-          <p className="type-body text-[var(--ui-text)]">비밀번호를 입력하면 내용을 볼 수 있어요.</p>
+          <p className="type-body text-[var(--ui-text)]">{copyText("비밀번호를 입력하면 내용을 볼 수 있어요.")}</p>
           <div className="flex flex-wrap gap-2">
             <input
               type="password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              placeholder="비밀번호"
+              placeholder={copyText("비밀번호")}
               className="min-w-0 flex-1 rounded-lg border border-[var(--ui-border)] bg-[var(--ui-surface)] px-3 py-2.5 text-[14px] text-[var(--ui-text)] outline-none focus:border-[var(--ui-muted)]"
             />
             <Button type="submit" disabled={pending || !password}>
-              {pending ? "확인 중" : "확인"}
+              {pending ? copyText("확인 중") : copyText("확인")}
             </Button>
           </div>
-          {error ? <p className="text-[13px] font-medium text-red-500">{error}</p> : null}
+          {error ? <p className="text-[13px] font-medium text-red-500"><Copy source={error} /></p> : null}
         </form>
       ) : detail.locked ? (
         <p className="rounded-xl border border-[var(--ui-border)] bg-[var(--ui-surface-muted)] p-4 type-body text-[var(--ui-text)]">
-          작성자만 볼 수 있는 글이에요.
+          {copyText("작성자만 볼 수 있는 글이에요.")}
         </p>
       ) : (
         <>
@@ -83,7 +88,7 @@ export function SupportDetail({ detail: initialDetail }: { detail: SupportInquir
           {detail.reply ? (
             <div className="rounded-xl bg-[var(--ui-surface-muted)] p-4">
               <p className="text-[13px] font-semibold text-[var(--ui-ink)]">
-                MINION 답변{detail.answeredAt ? ` · ${formatDate(detail.answeredAt)}` : ""}
+                {copyText("MINION 답변")}{detail.answeredAt ? ` · ${formatDate(detail.answeredAt, locale)}` : ""}
               </p>
               <p className="mt-1.5 whitespace-pre-wrap type-reading-body text-[var(--ui-text)]">{detail.reply}</p>
             </div>

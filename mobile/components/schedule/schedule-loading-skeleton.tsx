@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
@@ -32,6 +33,7 @@ function MatchRowSkeleton({ isLast }: { isLast: boolean }) {
 }
 
 export function ScheduleLoadingSkeleton() {
+  const copyText = useCopy();
   const { theme } = useMinionTheme();
   const opacity = useRef(new Animated.Value(0.5)).current;
 
@@ -47,7 +49,7 @@ export function ScheduleLoadingSkeleton() {
   }, [opacity]);
 
   return (
-    <Animated.View accessibilityLabel="일정 불러오는 중" accessibilityRole="progressbar" style={[styles.root, { opacity }]}>
+    <Animated.View accessibilityLabel={copyText("일정 불러오는 중")} accessibilityRole="progressbar" style={[styles.root, { opacity }]}>
       <View style={[styles.topBar, { borderBottomColor: theme.border, marginHorizontal: -16, paddingHorizontal: 16 }]}>
         <Bone style={{ borderRadius: 8, height: 36, width: 36 }} />
         <Bone style={{ borderRadius: 8, height: 36, width: 112 }} />

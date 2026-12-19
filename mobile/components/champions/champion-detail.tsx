@@ -1,3 +1,4 @@
+import { useChampionName, useCopy } from "@/lib/i18n";
 import { ContentBanner } from '@/components/ads/content-banner';
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -45,14 +46,16 @@ function Loading() {
 }
 
 function ProfileHeader({ data, onChampionOpen, onPositionChange }: { data: MobileChampionDetailDto; onChampionOpen: () => void; onPositionChange: (value: string) => void }) {
+  const championName = useChampionName();
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   const uri = resolveApiAssetUrl(data.champion.image?.url) ?? data.champion.image?.url;
   return (
     <View style={styles.profile}>
-        {uri ? <Image accessibilityLabel={data.champion.name} contentFit="cover" source={{ uri }} style={styles.avatar} /> : <View style={[styles.avatar, { backgroundColor: theme.card }]} />}
+        {uri ? <Image accessibilityLabel={championName(data.champion.name)} contentFit="cover" source={{ uri }} style={styles.avatar} /> : <View style={[styles.avatar, { backgroundColor: theme.card }]} />}
         <View style={styles.profileCopy}>
-          <View style={styles.nameRow}><Text numberOfLines={1} style={{ color: theme.ink, ...fonts.display, fontSize: 18, lineHeight: 25 }}>{data.champion.name}</Text><Pressable accessibilityLabel="챔피언 변경" onPress={onChampionOpen} style={[styles.swap, { backgroundColor: theme.card }]}><ArrowLeftRight color={theme.ink} size={18} /></Pressable></View>
-          <FilterSelect compact variant="web" label="포지션" value={data.selectedPosition} options={data.positions.map((item) => ({ value: item.value, label: `${item.label} (${item.picks}픽)` }))} onChange={onPositionChange} />
+          <View style={styles.nameRow}><Text numberOfLines={1} style={{ color: theme.ink, ...fonts.display, fontSize: 18, lineHeight: 25 }}>{championName(data.champion.name)}</Text><Pressable accessibilityLabel={copyText("챔피언 변경")} onPress={onChampionOpen} style={[styles.swap, { backgroundColor: theme.card }]}><ArrowLeftRight color={theme.ink} size={18} /></Pressable></View>
+          <FilterSelect compact variant="web" label={copyText("포지션")} value={data.selectedPosition} options={data.positions.map((item) => ({ value: item.value, label: copyText("{0} ({1}픽)", [item.label, item.picks]) }))} onChange={onPositionChange} />
         </View>
     </View>
   );
@@ -67,16 +70,18 @@ function ScopeControls({ data, patch, season, tournament, setPatch, setSeason, s
   setSeason: (value: string) => void;
   setTournament: (value: string) => void;
 }) {
+  const copyText = useCopy();
   return (
     <View style={styles.scopeControls}>
-      <FilterSelect compact variant="web" label="시즌" value={season} options={data.scope.seasons.map((value) => ({ value: String(value), label: `${value} 시즌` }))} onChange={setSeason} />
-      <FilterSelect compact variant="web" label="대회" value={tournament} options={[{ value: 'all', label: '전체 대회' }, ...data.scope.tournaments]} onChange={setTournament} />
-      <FilterSelect compact variant="web" alignOptions="end" label="패치" value={patch} options={[{ value: 'all', label: '전체 패치' }, ...data.scope.patches.map((value) => ({ value, label: `${value} 패치` }))]} onChange={setPatch} />
+      <FilterSelect compact variant="web" label={copyText("시즌")} value={season} options={data.scope.seasons.map((value) => ({ value: String(value), label: copyText("{0} 시즌", [value]) }))} onChange={setSeason} />
+      <FilterSelect compact variant="web" label={copyText("대회")} value={tournament} options={[{ value: 'all', label: '전체 대회' }, ...data.scope.tournaments]} onChange={setTournament} />
+      <FilterSelect compact variant="web" alignOptions="end" label={copyText("패치")} value={patch} options={[{ value: 'all', label: '전체 패치' }, ...data.scope.patches.map((value) => ({ value, label: copyText("{0} 패치", [value]) }))]} onChange={setPatch} />
     </View>
   );
 }
 
 function Summary({ data }: { data: MobileChampionDetailDto }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   const metrics = [
     ['픽', String(data.summary.picks)], ['밴', String(data.summary.bans)], ['픽밴률', percent(data.summary.presenceRate)],
@@ -84,13 +89,14 @@ function Summary({ data }: { data: MobileChampionDetailDto }) {
   ];
   return (
     <View style={[styles.summary, { borderColor: theme.border }]}>
-      <View style={[styles.summaryHeader, { backgroundColor: theme.card }]}>{metrics.map(([label]) => <Text key={label} style={{ color: theme.muted, flex: 1, ...fonts.regular, fontSize: 13, lineHeight: 18, textAlign: 'center' }}>{label}</Text>)}</View>
+      <View style={[styles.summaryHeader, { backgroundColor: theme.card }]}>{metrics.map(([label]) => <Text key={label} style={{ color: theme.muted, flex: 1, ...fonts.regular, fontSize: 13, lineHeight: 18, textAlign: 'center' }}>{copyText(label)}</Text>)}</View>
       <View style={styles.summaryValues}>{metrics.map(([label, value], index) => <View key={label} style={[styles.summaryValue, index > 0 && { borderLeftColor: theme.border, borderLeftWidth: StyleSheet.hairlineWidth }]}><Text numberOfLines={1} style={{ color: theme.ink, ...fonts.medium, fontSize: 15, lineHeight: 20 }}>{value}</Text></View>)}</View>
     </View>
   );
 }
 
 function TabNav({ active, data, onSelect }: { active: TabKey; data: MobileChampionDetailDto; onSelect: (tab: TabKey) => void }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   const tabs = TABS.filter((tab) => tab.key !== 'duos' || data.selectedPosition === 'BOT' || data.selectedPosition === 'SUP');
   return (
@@ -107,7 +113,7 @@ function TabNav({ active, data, onSelect }: { active: TabKey; data: MobileChampi
                 onPress={() => onSelect(tab.key)}
                 style={[styles.tab, { backgroundColor: selected ? theme.ink : 'transparent', borderColor: selected ? theme.ink : 'transparent' }]}
               >
-                <Text numberOfLines={1} style={{ color: selected ? theme.surface : theme.muted, ...fonts.medium, fontSize: 13, lineHeight: 20 }}>{tab.label}</Text>
+                <Text numberOfLines={1} style={{ color: selected ? theme.surface : theme.muted, ...fonts.medium, fontSize: 13, lineHeight: 20 }}>{copyText(tab.label)}</Text>
               </Pressable>
             );
           })}
@@ -118,6 +124,8 @@ function TabNav({ active, data, onSelect }: { active: TabKey; data: MobileChampi
 }
 
 export function ChampionDetail() {
+  const championName = useChampionName();
+  const copyText = useCopy();
   const params = useLocalSearchParams<{ championSlug: string; season?: string; tournament?: string; patch?: string; position?: string; tab?: string }>();
   const router = useRouter();
   const { fonts, theme } = useMinionTheme();
@@ -136,7 +144,7 @@ export function ChampionDetail() {
 
   if (loading && !data) return <MinionScreen refreshControl={refreshControl}><Loading /></MinionScreen>;
   if (error && !data) return <MinionScreen refreshControl={refreshControl}><ErrorState onRetry={refresh} title={error} /></MinionScreen>;
-  if (!data) return <MinionScreen refreshControl={refreshControl}><ErrorState onRetry={refresh} title="챔피언 정보를 찾을 수 없습니다." /></MinionScreen>;
+  if (!data) return <MinionScreen refreshControl={refreshControl}><ErrorState onRetry={refresh} title={copyText("챔피언 정보를 찾을 수 없습니다.")} /></MinionScreen>;
 
   const scope = data.scope;
   const effectiveSeason = season || String(scope.season);
@@ -170,10 +178,10 @@ export function ChampionDetail() {
         {view}
         <ContentBanner placement="champion-detail-2" enabled={true} suspended={championOpen} />
       </View>
-      <BottomSheet onClose={() => setChampionOpen(false)} open={championOpen} scrollable title="챔피언 선택">
+      <BottomSheet onClose={() => setChampionOpen(false)} open={championOpen} scrollable title={copyText("챔피언 선택")}>
         <View style={styles.championGrid}>{data.champions.map((champion) => {
           const uri = resolveApiAssetUrl(champion.image?.url) ?? champion.image?.url;
-          return <Pressable key={champion.id} onPress={() => navigateChampion(champion.slug)} style={styles.championChoice}>{uri ? <Image contentFit="cover" source={{ uri }} style={styles.championFace} /> : null}<Text numberOfLines={1} style={{ color: theme.ink, ...fonts.medium, fontSize: 13, lineHeight: 18 }}>{champion.name}</Text></Pressable>;
+          return <Pressable key={champion.id} onPress={() => navigateChampion(champion.slug)} style={styles.championChoice}>{uri ? <Image contentFit="cover" source={{ uri }} style={styles.championFace} /> : null}<Text numberOfLines={1} style={{ color: theme.ink, ...fonts.medium, fontSize: 13, lineHeight: 18 }}>{championName(champion.name)}</Text></Pressable>;
         })}</View>
       </BottomSheet>
     </MinionScreen>

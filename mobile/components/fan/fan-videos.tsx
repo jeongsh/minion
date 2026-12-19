@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import type { FanMediaPaging } from '@/components/fan/use-fan-media';
 import * as Linking from 'expo-linking';
 import { useMemo, useState } from 'react';
@@ -8,6 +9,7 @@ import { useMinionTheme } from '@/hooks/use-minion-theme';
 import type { MobileVideoItem } from '@/lib/api-client';
 
 export function FanVideos({ items, teamName, paging }: { items: MobileVideoItem[]; teamName: string; paging?: FanMediaPaging }) {
+  const copyText = useCopy();
   const { fonts, showToast, theme } = useMinionTheme();
   const [localActiveKey, setActiveKey] = useState('all');
   const activeKey = paging?.owner ?? localActiveKey;
@@ -18,7 +20,7 @@ export function FanVideos({ items, teamName, paging }: { items: MobileVideoItem[
   const visible = paging ? filtered : filtered.slice(0, visibleCount);
 
   async function openVideo(item: MobileVideoItem) {
-    try { await Linking.openURL(item.url); } catch { showToast('영상을 열지 못했습니다.', 'error'); }
+    try { await Linking.openURL(item.url); } catch { showToast(copyText('영상을 열지 못했습니다.'), 'error'); }
   }
 
   return (
@@ -26,12 +28,12 @@ export function FanVideos({ items, teamName, paging }: { items: MobileVideoItem[
       <FanOwnerTabs activeKey={activeKey} onChange={(key) => { if (paging) paging.onOwner(key); else setActiveKey(key); setVisibleCount(12); }} tabs={paging?.tabs ?? tabs} />
       {filtered.length ? (
         <>
-        <View accessibilityLabel="영상 목록" style={styles.grid}>
-          {visible.map((item) => <Pressable accessibilityLabel={`${item.title} 영상 열기`} accessibilityRole="link" key={item.id} onPress={() => void openVideo(item)} style={styles.card}><FanVideoThumbnail item={item} /></Pressable>)}
+        <View accessibilityLabel={copyText("영상 목록")} style={styles.grid}>
+          {visible.map((item) => <Pressable accessibilityLabel={copyText("{0} 영상 열기", [item.title])} accessibilityRole="link" key={item.id} onPress={() => void openVideo(item)} style={styles.card}><FanVideoThumbnail item={item} /></Pressable>)}
         </View>
-        {(paging ? paging.hasMore : visibleCount < filtered.length) ? <Pressable disabled={paging?.loading} onPress={() => paging ? paging.onMore() : setVisibleCount((count) => Math.min(filtered.length, count + 12))} style={[styles.moreButton, { borderColor: theme.border }]}><Text style={{ color: theme.text, ...fonts.medium, fontSize: 13 }}>영상 더 보기</Text></Pressable> : filtered.length > 12 ? <Text style={[styles.complete, { color: theme.muted, ...fonts.medium }]}>모든 영상을 확인했습니다.</Text> : null}
+        {(paging ? paging.hasMore : visibleCount < filtered.length) ? <Pressable disabled={paging?.loading} onPress={() => paging ? paging.onMore() : setVisibleCount((count) => Math.min(filtered.length, count + 12))} style={[styles.moreButton, { borderColor: theme.border }]}><Text style={{ color: theme.text, ...fonts.medium, fontSize: 13 }}>{copyText("영상 더 보기")}</Text></Pressable> : filtered.length > 12 ? <Text style={[styles.complete, { color: theme.muted, ...fonts.medium }]}>{copyText("모든 영상을 확인했습니다.")}</Text> : null}
         </>
-      ) : <FanEmpty>아직 동기화된 YouTube 영상이 없습니다.</FanEmpty>}
+      ) : <FanEmpty>{copyText("아직 동기화된 YouTube 영상이 없습니다.")}</FanEmpty>}
     </View>
   );
 }

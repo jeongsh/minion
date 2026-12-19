@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { Image } from 'expo-image';
 import Heart from 'lucide-react-native/icons/heart';
 import { useRouter } from 'expo-router';
@@ -11,6 +12,7 @@ import { useAuth } from '@/providers/auth-provider';
 const teamsByName = [...minionTeams].sort((a, b) => a.name.localeCompare(b.name, 'en'));
 
 export function TeamPickerSheet() {
+  const copyText = useCopy();
   const router = useRouter();
   const { favoriteTeam, fonts, setTeamPickerOpen, teamPickerOpen, theme } = useMinionTheme();
   const { viewer } = useAuth();
@@ -23,13 +25,13 @@ export function TeamPickerSheet() {
   ];
 
   return (
-    <BottomSheet onClose={() => setTeamPickerOpen(false)} open={teamPickerOpen} title="팀">
+    <BottomSheet onClose={() => setTeamPickerOpen(false)} open={teamPickerOpen} title={copyText("팀")}>
       <View style={styles.grid}>
         {teams.map((team) => {
           const following = isFollowing(team);
           return (
             <Pressable
-              accessibilityLabel={`${team.name}${following ? ' (팔로잉)' : ''} 팬페이지로 이동`}
+              accessibilityLabel={copyText("{0}{1} 팬페이지로 이동", [copyText(team.name), copyText(following ? ' (팔로잉)' : '')])}
               accessibilityRole="link"
               key={team.id}
               onPress={() => {

@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
@@ -36,6 +37,7 @@ const COLUMNS = [
 ] as const;
 
 export function PlayerChampionUsageTable({ accent, rows }: { accent: string; rows: MobilePlayerChampionRow[] }) {
+  const copyText = useCopy();
   const router = useRouter();
   const { fonts, theme } = useMinionTheme();
   const [visibleCount, setVisibleCount] = useState(INITIAL_ROWS);
@@ -45,7 +47,7 @@ export function PlayerChampionUsageTable({ accent, rows }: { accent: string; row
   if (rows.length === 0) {
     return (
       <View style={[styles.empty, { borderColor: theme.border }]}>
-        <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 14 }}>표시할 데이터가 없습니다.</Text>
+        <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 14 }}>{copyText("표시할 데이터가 없습니다.")}</Text>
       </View>
     );
   }
@@ -59,7 +61,7 @@ export function PlayerChampionUsageTable({ accent, rows }: { accent: string; row
               key={column.key}
               numberOfLines={1}
               style={[styles.headerText, { color: theme.muted, ...fonts.medium, width: column.width }]}>
-              {column.label}
+              {copyText(column.label)}
             </Text>
           ))}
         </View>
@@ -70,7 +72,7 @@ export function PlayerChampionUsageTable({ accent, rows }: { accent: string; row
               key={row.id ?? `${row.name}-${index}`}
               style={[styles.row, { backgroundColor: theme.surface }, index > 0 && { borderTopColor: theme.border, borderTopWidth: StyleSheet.hairlineWidth }]}>
               <Pressable
-                accessibilityLabel={`${row.name} 챔피언 통계`}
+                accessibilityLabel={copyText("{0} 챔피언 통계", [row.name])}
                 accessibilityRole="link"
                 disabled={!row.slug}
                 onPress={() => row.slug ? router.push(`/champions/${encodeURIComponent(row.slug)}` as never) : undefined}
@@ -95,7 +97,7 @@ export function PlayerChampionUsageTable({ accent, rows }: { accent: string; row
           accessibilityRole="button"
           onPress={() => setVisibleCount(rows.length)}
           style={({ pressed }) => [styles.moreButton, { backgroundColor: pressed ? theme.cardHover : theme.card }]}>
-          <Text style={{ color: theme.ink, ...fonts.medium, fontSize: 14, lineHeight: 20 }}>전체보기</Text>
+          <Text style={{ color: theme.ink, ...fonts.medium, fontSize: 14, lineHeight: 20 }}>{copyText("전체보기")}</Text>
           <ChevronDown color={theme.ink} size={16} />
         </Pressable>
       ) : null}

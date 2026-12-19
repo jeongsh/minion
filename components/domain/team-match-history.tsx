@@ -1,10 +1,12 @@
 "use client";
+import { GameDuration, MatchDateTime } from "@/components/domain/match-time";
 
+import { useCopy } from "@/components/i18n";
 import Link from "next/link";
 import { useState } from "react";
 import { DataTable } from "@/components/ui/data-table";
 import { isSupportedSeasonYear } from "@/lib/tournaments/season-2026";
-import { durationLabel, formatDateTime, matchHref, playerLabel } from "@/lib/view-data";
+import { matchHref, playerLabel } from "@/lib/view-data";
 import type { Match, Player, SetResult, Team, Tournament } from "@/lib/types";
 
 type Props = {
@@ -29,6 +31,7 @@ const LEAGUE_LABELS: Record<string, string> = {
 const LEAGUE_ORDER = ["LCK", "MSI", "Worlds", "First Stand", "EWC", "KeSPA Cup", "Demacia Cup", "ENC"];
 
 export function TeamMatchHistory({ teamId, matches, sets, teams, players, tournaments }: Props) {
+  const copyText = useCopy();
   const tournamentMap = new Map(tournaments.map((t) => [t.id, t]));
 
   const years = [...new Set(
@@ -89,7 +92,7 @@ export function TeamMatchHistory({ teamId, matches, sets, teams, players, tourna
               : "border-border bg-surface text-muted hover:bg-surface-muted"
           }`}
         >
-          전체
+          {copyText("전체")}
         </button>
         {years.map((year) => (
           <button
@@ -129,14 +132,14 @@ export function TeamMatchHistory({ teamId, matches, sets, teams, players, tourna
           type="text"
           value={opponentQuery}
           onChange={(e) => setOpponentQuery(e.target.value)}
-          placeholder="상대팀 검색"
+          placeholder={copyText("상대팀 검색")}
           className="w-full rounded-full border border-border bg-surface px-3 py-1 text-[13px] text-foreground placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-accent"
         />
         {opponentQuery && (
           <button
             onClick={() => setOpponentQuery("")}
             className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-foreground"
-            aria-label="초기화"
+            aria-label={copyText("초기화")}
           >
             ×
           </button>
@@ -146,7 +149,7 @@ export function TeamMatchHistory({ teamId, matches, sets, teams, players, tourna
       {/* 테이블 */}
       <DataTable
         rows={filtered}
-        emptyText="해당 조건의 경기가 없습니다."
+        emptyText={copyText("해당 조건의 경기가 없습니다.")}
         columns={[
           {
             key: "match",
@@ -176,7 +179,7 @@ export function TeamMatchHistory({ teamId, matches, sets, teams, players, tourna
               const win = myScore > opScore;
               return (
                 <span className={win ? "text-blue-600" : "text-red-500"}>
-                  {win ? "승" : "패"}
+                  {win ? copyText("승") : copyText("패")}
                 </span>
               );
             },
@@ -200,9 +203,9 @@ export function TeamMatchHistory({ teamId, matches, sets, teams, players, tourna
                 <span className="inline-flex gap-0.5">
                   {relatedSets.map((s) =>
                     s.winnerTeamId === teamId ? (
-                      <span key={s.id} className="text-blue-600">승</span>
+                      <span key={s.id} className="text-blue-600">{copyText("승")}</span>
                     ) : (
-                      <span key={s.id} className="text-red-500">패</span>
+                      <span key={s.id} className="text-red-500">{copyText("패")}</span>
                     ),
                   )}
                 </span>
@@ -213,7 +216,7 @@ export function TeamMatchHistory({ teamId, matches, sets, teams, players, tourna
             key: "duration",
             align: "center",
             label: "세트 시간",
-            render: (row) => durationLabel(sets.find((s) => s.matchId === row.id)?.durationSeconds),
+            render: (row) => <GameDuration seconds={sets.find((s) => s.matchId === row.id)?.durationSeconds} />,
           },
           {
             key: "pom",
@@ -223,7 +226,7 @@ export function TeamMatchHistory({ teamId, matches, sets, teams, players, tourna
           {
             key: "date",
             label: "일시",
-            render: (row) => formatDateTime(row.matchDate),
+            render: (row) => <MatchDateTime value={row.matchDate} />,
           },
         ]}
       />

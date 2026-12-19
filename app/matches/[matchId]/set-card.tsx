@@ -1,5 +1,7 @@
 "use client";
+import { GameDuration } from "@/components/domain/match-time";
 
+import { Copy, useCopy } from "@/components/i18n";
 import { useState } from "react";
 import Image from "next/image";
 
@@ -15,18 +17,18 @@ import {
 import { spellImageUrlById, type GameSpell } from "@/lib/spells";
 import type { Champion, Player, PlayerStatLine, SetPickBan, SetResult, Team } from "@/lib/types";
 import type { TimelineEvent } from "@/lib/data/lck";
-import { durationLabel } from "@/lib/view-data";
 import { GameTimeline } from "./game-timeline";
 import { PlayerItemSlots } from "./player-item-slots";
 
 // ─── Ban/Pick 렌더링 ──────────────────────────────────────────
 
 function CompactTile({ champion, ban = false }: { champion?: Champion; ban?: boolean }) {
+  const copyText = useCopy();
   const img = championImage(champion);
   return (
-    <div className="relative h-11 w-11 flex-shrink-0 overflow-hidden rounded border border-border bg-background" title={championLabel(champion)}>
+    <div className="relative h-11 w-11 flex-shrink-0 overflow-hidden rounded border border-border bg-background" title={copyText("champion:" + (championLabel(champion)))}>
       {img ? (
-        <Image src={img} alt={championLabel(champion)} fill sizes="44px" className={`object-cover ${ban ? "grayscale opacity-60" : ""}`} />
+        <Image src={img} alt={copyText("champion:" + (championLabel(champion)))} fill sizes="44px" className={`object-cover ${ban ? "grayscale opacity-60" : ""}`} />
       ) : (
         <div className="absolute inset-0 flex items-center justify-center text-xs text-muted">-</div>
       )}
@@ -50,6 +52,7 @@ function SideDraft({
   won?: boolean;
   flip?: boolean;
 }) {
+  const copyText = useCopy();
   const banChampions = [...bans].sort((a, b) => a.orderIndex - b.orderIndex).map((b) => champions.find((c) => c.id === b.championId));
   const pickChampions = [...picks].sort((a, b) => a.orderIndex - b.orderIndex).map((p) => champions.find((c) => c.id === p.championId));
 
@@ -57,7 +60,7 @@ function SideDraft({
     <div className={`flex flex-col gap-1.5 ${flip ? "items-end" : ""}`}>
       <p className={`flex items-center gap-1.5 text-sm font-semibold ${flip ? "flex-row-reverse text-red-500" : "text-blue-500"}`}>
         <span>{teamName}</span>
-        {won && <span className="rounded bg-accent px-1.5 py-0.5 text-xs font-medium text-accent-foreground">승</span>}
+        {won && <span className="rounded bg-accent px-1.5 py-0.5 text-xs font-medium text-accent-foreground">{copyText("승")}</span>}
       </p>
       <div className={`flex gap-1 ${flip ? "flex-row-reverse" : ""}`}>
         {Array.from({ length: 5 }, (_, i) => <CompactTile key={i} champion={banChampions[i]} ban />)}
@@ -123,6 +126,7 @@ function PlayerRow({
   itemVersion: string;
   runeImages: Record<string, string>;
 }) {
+  const copyText = useCopy();
   const kp = killParticipation(line, teamKills);
   const dmgPct = maxDamage > 0 ? (line.damageToChampions / maxDamage) * 100 : 0;
   const goldPct = maxGold > 0 ? (line.gold / maxGold) * 100 : 0;
@@ -141,7 +145,7 @@ function PlayerRow({
         version={itemVersion}
         runeImageUrls={[rune0Url, rune1Url]}
         primaryLabel={player?.name ?? "-"}
-        secondaryLabel={champion?.name ?? "-"}
+        secondaryLabel={copyText("champion:" + (champion?.name ?? "-"))}
         size="sm"
         position={line.position}
       />
@@ -167,11 +171,11 @@ function PlayerRow({
       </div>
       <div className="text-center">
         <p className="text-sm font-semibold tabular-nums">{line.visionScore}</p>
-        <p className="text-xs text-muted">시야</p>
+        <p className="text-xs text-muted">{copyText("시야")}</p>
       </div>
       <div className="text-center">
         <p className="text-sm font-semibold tabular-nums">{line.cs}</p>
-        <p className="text-xs text-muted">분 {csm}</p>
+        <p className="text-xs text-muted">{copyText("분")} {csm}</p>
       </div>
       <PlayerItemSlots
         itemIds={line.itemIds}
@@ -207,6 +211,7 @@ function TeamStats({
   itemVersion: string;
   runeImages: Record<string, string>;
 }) {
+  const copyText = useCopy();
   const teamId = side === "blue" ? set.blueTeamId : set.redTeamId;
   const teamLines = lines
     .filter((l) => l.teamId === teamId)
@@ -225,14 +230,14 @@ function TeamStats({
       <div className={`${ROW_GRID} items-center gap-2 px-2.5 py-1.5 ${headerBg}`}>
         <span className={`text-sm font-bold ${headerText}`}>
           {team?.shortName ?? (side === "blue" ? "블루" : "레드")}
-          {won && <span className="ml-1.5 rounded bg-accent px-1.5 py-0.5 text-xs font-medium text-accent-foreground">승</span>}
+          {won && <span className="ml-1.5 rounded bg-accent px-1.5 py-0.5 text-xs font-medium text-accent-foreground">{copyText("승")}</span>}
         </span>
         <span className="text-xs font-medium uppercase text-muted">KDA</span>
-        <span className="text-xs font-medium uppercase text-muted">딜량</span>
-        <span className="text-xs font-medium uppercase text-muted">골드</span>
-        <span className="text-center text-xs font-medium uppercase text-muted">시야</span>
+        <span className="text-xs font-medium uppercase text-muted">{copyText("딜량")}</span>
+        <span className="text-xs font-medium uppercase text-muted">{copyText("골드")}</span>
+        <span className="text-center text-xs font-medium uppercase text-muted">{copyText("시야")}</span>
         <span className="text-center text-xs font-medium uppercase text-muted">CS</span>
-        <span className="text-xs font-medium uppercase text-muted">아이템</span>
+        <span className="text-xs font-medium uppercase text-muted">{copyText("아이템")}</span>
       </div>
       {teamLines.map((line) => (
         <PlayerRow
@@ -272,6 +277,7 @@ function DualPlayerChart({
   itemVersion: string;
   runeImages: Record<string, string>;
 }) {
+  const copyText = useCopy();
   const sortByPos = (lines: PlayerStatLine[]) =>
     [...lines].sort((a, b) => (POSITION_ORDER[a.position] ?? 9) - (POSITION_ORDER[b.position] ?? 9));
 
@@ -290,20 +296,20 @@ function DualPlayerChart({
   return (
     <div className="border-b border-border">
       <p className="pb-1 text-center text-xs font-medium uppercase tracking-widest text-muted">
-        딜량 (DAMAGE)
+        {copyText("딜량 (DAMAGE)")}
       </p>
 
       {/* 컬럼 헤더 */}
       <div className={`${GRID} items-center gap-x-1 border-t border-border/40 px-3 py-1`}>
         <span /><span />
-        <span className="text-right text-xs font-medium uppercase text-muted">선수</span>
-        <span className="text-right text-xs font-medium uppercase text-muted">CS · 골드</span>
-        <span className="text-right text-xs font-medium uppercase text-muted">아이템</span>
+        <span className="text-right text-xs font-medium uppercase text-muted">{copyText("선수")}</span>
+        <span className="text-right text-xs font-medium uppercase text-muted">{copyText("CS · 골드")}</span>
+        <span className="text-right text-xs font-medium uppercase text-muted">{copyText("아이템")}</span>
         <span />
         <span />
-        <span className="text-left text-xs font-medium uppercase text-muted">아이템</span>
-        <span className="text-left text-xs font-medium uppercase text-muted">골드 · CS</span>
-        <span className="text-left text-xs font-medium uppercase text-muted">선수</span>
+        <span className="text-left text-xs font-medium uppercase text-muted">{copyText("아이템")}</span>
+        <span className="text-left text-xs font-medium uppercase text-muted">{copyText("골드 · CS")}</span>
+        <span className="text-left text-xs font-medium uppercase text-muted">{copyText("선수")}</span>
         <span /><span />
       </div>
 
@@ -352,7 +358,7 @@ function DualPlayerChart({
               {/* 블루 이름 */}
               <div className="text-right">
                 <p className="truncate text-sm font-semibold">{bPlayer?.name ?? "-"}</p>
-                <p className="truncate text-xs text-muted">{champions.find((c) => c.id === bl?.championId)?.name ?? ""}</p>
+                <p className="truncate text-xs text-muted">{copyText("champion:" + (champions.find((c) => c.id === bl?.championId)?.name ?? ""))}</p>
               </div>
 
               {/* 블루 CS */}
@@ -407,7 +413,7 @@ function DualPlayerChart({
               {/* 레드 이름 */}
               <div className="text-left">
                 <p className="truncate text-sm font-semibold">{rPlayer?.name ?? "-"}</p>
-                <p className="truncate text-xs text-muted">{champions.find((c) => c.id === rl?.championId)?.name ?? ""}</p>
+                <p className="truncate text-xs text-muted">{copyText("champion:" + (champions.find((c) => c.id === rl?.championId)?.name ?? ""))}</p>
               </div>
 
               {/* 레드 스펠 + 룬 */}
@@ -475,6 +481,7 @@ export function SetCard({
   runeImages: Record<string, string>;
   timelineEvents?: TimelineEvent[];
 }) {
+  const copyText = useCopy();
   const [showStats, setShowStats] = useState(false);
   const hasStats = statLines.length > 0;
   const blueLines = statLines.filter((l) => l.teamId === set.blueTeamId);
@@ -488,9 +495,9 @@ export function SetCard({
     <div className="overflow-hidden rounded-md border border-border bg-surface">
       {/* 헤더 */}
       <div className="flex items-center gap-2.5 border-b border-border px-3 py-2">
-        <span className="text-sm font-semibold">{set.setNumber}세트</span>
-        <span className="text-xs text-muted">{durationLabel(set.durationSeconds)}</span>
-        {!hasPickBan && <span className="text-xs text-muted">밴픽 데이터 없음</span>}
+        <span className="text-sm font-semibold">{copyText("{0}세트", [set.setNumber])}</span>
+        <span className="text-xs text-muted"><GameDuration seconds={set.durationSeconds} /></span>
+        {!hasPickBan && <span className="text-xs text-muted">{copyText("밴픽 데이터 없음")}</span>}
         {hasStats && (
           <button
             type="button"
@@ -522,14 +529,14 @@ export function SetCard({
             {(blueDamage > 0 || redDamage > 0) && (
               <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-1">
                 <span className="text-right text-xs font-medium tabular-nums text-blue-400">{blueDamage >= 1000 ? `${(blueDamage / 1000).toFixed(1)}K` : blueDamage}</span>
-                <span className="px-2 text-center text-xs font-medium text-muted">딜량</span>
+                <span className="px-2 text-center text-xs font-medium text-muted">{copyText("딜량")}</span>
                 <span className="text-left text-xs font-medium tabular-nums text-red-400">{redDamage >= 1000 ? `${(redDamage / 1000).toFixed(1)}K` : redDamage}</span>
               </div>
             )}
             {(blueGold > 0 || redGold > 0) && (
               <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-1">
                 <span className="text-right text-xs font-medium tabular-nums text-blue-400">{blueGold >= 1000 ? `${(blueGold / 1000).toFixed(1)}K` : blueGold}</span>
-                <span className="px-2 text-center text-xs font-medium text-muted">골드</span>
+                <span className="px-2 text-center text-xs font-medium text-muted">{copyText("골드")}</span>
                 <span className="text-left text-xs font-medium tabular-nums text-red-400">{redGold >= 1000 ? `${(redGold / 1000).toFixed(1)}K` : redGold}</span>
               </div>
             )}
@@ -563,7 +570,7 @@ export function SetCard({
               ].map(({ label, blue, red }) => (
                 <div key={label} className="grid grid-cols-[auto_1fr_auto] items-center gap-1">
                   <span className="text-right">{blue}</span>
-                  <span className="text-center text-xs font-medium text-muted">{label}</span>
+                  <span className="text-center text-xs font-medium text-muted"><Copy source={label} /></span>
                   <span className="text-left">{red}</span>
                 </div>
               ))}
@@ -573,7 +580,7 @@ export function SetCard({
           <SideDraft teamName={redTeamName} bans={redBans} picks={redPicks} champions={champions} won={redWon} flip />
         </div>
       ) : (
-        <div className="p-3 text-sm text-muted">데이터 없음</div>
+        <div className="p-3 text-sm text-muted">{copyText("데이터 없음")}</div>
       )}
 
       {/* 선수 스탯 (토글) */}
@@ -598,7 +605,7 @@ export function SetCard({
           </div>
           {timelineEvents && timelineEvents.length > 0 && (
             <div className="border-y border-border bg-surface-muted px-3 py-2.5">
-              <p className="mb-2 text-xs font-medium uppercase text-muted">타임라인</p>
+              <p className="mb-2 text-xs font-medium uppercase text-muted">{copyText("타임라인")}</p>
               <GameTimeline
                 events={timelineEvents}
                 durationSeconds={set.durationSeconds}

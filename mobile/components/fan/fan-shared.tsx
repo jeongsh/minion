@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { Image } from 'expo-image';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import { useRouter } from 'expo-router';
@@ -16,6 +17,7 @@ export function InstagramGlyph({ color = 'currentColor', size = 24, ...props }: 
 }
 
 export function FanSectionHeading({ children, href }: { children: ReactNode; href?: string }) {
+  const copyText = useCopy();
   const router = useRouter();
   const { fonts, theme } = useMinionTheme();
   return (
@@ -23,7 +25,7 @@ export function FanSectionHeading({ children, href }: { children: ReactNode; hre
       <Text style={[styles.heading, { color: theme.ink, ...fonts.display }]}>{children}</Text>
       {href ? (
         <Pressable accessibilityRole="link" onPress={() => router.navigate(href as never)} style={styles.headingLink}>
-          <Text style={[styles.headingLinkText, { color: theme.muted, ...fonts.bold }]}>전체보기</Text>
+          <Text style={[styles.headingLinkText, { color: theme.muted, ...fonts.bold }]}>{copyText("전체보기")}</Text>
           <ChevronRight color={theme.muted} size={16} />
         </Pressable>
       ) : null}
@@ -75,6 +77,7 @@ export function buildFanOwnerTabs(items: { ownerName: string }[], teamName: stri
 }
 
 export function FanOwnerTabs({ activeKey, onChange, tabs }: { activeKey: string; onChange: (key: string) => void; tabs: FanOwnerTab[] }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   if (tabs.length <= 2) return null;
   return (
@@ -90,7 +93,7 @@ export function FanOwnerTabs({ activeKey, onChange, tabs }: { activeKey: string;
             onPress={() => onChange(tab.key)}
             style={[styles.tab, active ? { backgroundColor: theme.ink, borderColor: theme.ink } : { backgroundColor: theme.surface, borderColor: theme.border }]}
           >
-            <Text style={{ color: active ? theme.surface : theme.text, ...fonts.medium, fontSize: 13, lineHeight: 19.5 }}>{tab.label}</Text>
+            <Text style={{ color: active ? theme.surface : theme.text, ...fonts.medium, fontSize: 13, lineHeight: 19.5 }}>{copyText(tab.label)}</Text>
             <Text style={{ color: active ? theme.surface : theme.muted, ...fonts.medium, fontSize: 13, lineHeight: 19.5, opacity: active ? 0.7 : 1 }}>{tab.count}</Text>
           </Pressable>
         );

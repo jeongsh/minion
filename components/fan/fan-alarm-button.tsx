@@ -1,5 +1,6 @@
 "use client";
 
+import { Copy, useCopy } from "@/components/i18n";
 import { Bell } from "lucide-react";
 import { useState, useTransition } from "react";
 
@@ -24,6 +25,7 @@ export function FanAlarmButton({
   iconOnly?: boolean;
   inverted?: boolean;
 }) {
+  const copyText = useCopy();
   const [enabled, setEnabled] = useState(initialEnabled);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -33,7 +35,7 @@ export function FanAlarmButton({
     <div className="flex min-w-0 flex-col">
       <button
         type="button"
-        aria-label={pending ? "알림 설정 중" : enabled ? "팬 채널 알림 끄기" : "팬 채널 알림 켜기"}
+        aria-label={pending ? copyText("알림 설정 중") : enabled ? copyText("팬 채널 알림 끄기") : copyText("팬 채널 알림 켜기")}
         aria-pressed={enabled}
         disabled={pending}
         onClick={() => {
@@ -62,10 +64,10 @@ export function FanAlarmButton({
         style={iconOnly && enabled && teamColor ? { color: teamColor } : undefined}
       >
         <Bell size={compact ? 15 : 16} fill={enabled ? "currentColor" : "none"} aria-hidden="true" />
-        <span className={iconOnly ? "sr-only" : undefined}>{pending ? "저장 중..." : enabled ? "알림 켬" : "알림"}</span>
-        {iconOnly ? <FanHeaderTooltip>{enabled ? "알림 끄기" : "알림 켜기"}</FanHeaderTooltip> : null}
+        <span className={iconOnly ? "sr-only" : undefined}>{pending ? copyText("저장 중...") : enabled ? copyText("알림 켬") : copyText("알림")}</span>
+        {iconOnly ? <FanHeaderTooltip>{enabled ? copyText("알림 끄기") : copyText("알림 켜기")}</FanHeaderTooltip> : null}
       </button>
-      {error ? <span className="mt-1 max-w-40 text-xs font-medium text-red-600">{error}</span> : null}
+      {error ? <span className="mt-1 max-w-40 text-xs font-medium text-red-600"><Copy source={error} /></span> : null}
     </div>
   );
 }

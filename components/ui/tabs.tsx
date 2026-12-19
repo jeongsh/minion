@@ -1,3 +1,4 @@
+import { Copy } from "@/components/i18n";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -47,7 +48,7 @@ export function SegmentedToggle<T extends string>({
           onClick={() => onSelect(item.key)}
           className={`${segmentedItemClassName(activeKey === item.key, false)} !text-sm !font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`}
         >
-          {item.label}
+          <Copy source={item.label} />
         </button>
       ))}
     </div>
@@ -85,7 +86,7 @@ export function SegmentedControl({
         const isActive = item.key === activeKey;
 
         const itemClassName = segmentedItemClassName(isActive, compact) + (stretch ? " flex-1 justify-center" : "");
-        if (item.disabled) return <span key={item.key} aria-disabled="true" className={itemClassName + " opacity-40"}>{item.label}</span>;
+        if (item.disabled) return <span key={item.key} aria-disabled="true" className={itemClassName + " opacity-40"}><Copy source={item.label} /></span>;
         return (
           <Link
             key={item.key}
@@ -94,7 +95,7 @@ export function SegmentedControl({
             scroll={item.scroll}
             className={itemClassName}
           >
-            {item.label}
+            <Copy source={item.label} />
           </Link>
         );
       })}
@@ -147,7 +148,7 @@ export function UnderlineNav({
             scroll={item.scroll}
             prefetch={item.prefetch}
             aria-current={isActive ? "page" : undefined}
-            className={`flex h-full items-center justify-center whitespace-nowrap font-medium transition-colors focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${spread ? "min-w-0 flex-1 px-1 text-[15px]" : `shrink-0 ${compact ? "border-b-2 text-[14px]" : "border-b-[3px] text-[16px]"}`} ${
+            className={`flex h-full items-center justify-center whitespace-nowrap font-medium transition-colors focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${spread ? "min-w-max flex-1 px-1 text-[15px]" : `shrink-0 ${compact ? "border-b-2 text-[14px]" : "border-b-[3px] text-[16px]"}`} ${
               isActive
                 ? spread
                   ? activeTone === "ink" ? "text-[var(--ui-ink)]" : "text-[var(--accent)]"
@@ -157,7 +158,7 @@ export function UnderlineNav({
                 : "border-transparent text-[var(--ui-muted)] hover:text-[var(--ui-ink)]"
             }`}
           >
-            {spread ? <span className={`relative flex h-full items-center ${isActive ? "after:absolute after:-inset-x-1 after:bottom-0 after:h-[3px] after:rounded-full after:bg-current" : ""}`}>{item.label}</span> : item.label}
+            {spread ? <span className={`relative flex h-full items-center ${isActive ? "after:absolute after:-inset-x-1 after:bottom-0 after:h-[3px] after:rounded-full after:bg-current" : ""}`}><Copy source={item.label} /></span> : <Copy source={item.label} />}
           </Link>
         );
       })}

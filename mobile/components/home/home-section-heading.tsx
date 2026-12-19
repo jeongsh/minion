@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { useRouter } from 'expo-router';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
@@ -6,6 +7,7 @@ import { minionSpace, minionType } from '@/constants/minion-design';
 import { useMinionTheme } from '@/hooks/use-minion-theme';
 
 export function HomeSectionHeading({ action, href, title }: { action?: () => void; href?: string; title: string }) {
+  const copyText = useCopy();
   const router = useRouter();
   const { fonts, theme } = useMinionTheme();
   const { width } = useWindowDimensions();
@@ -13,10 +15,10 @@ export function HomeSectionHeading({ action, href, title }: { action?: () => voi
 
   return (
     <View style={styles.row}>
-      <Text accessibilityRole="header" style={[styles.title, titleStyle, { color: theme.ink }]}>{title}</Text>
+      <Text accessibilityRole="header" style={[styles.title, titleStyle, { color: theme.ink }]}>{copyText(title)}</Text>
       {action || href ? (
         <Pressable accessibilityRole="link" onPress={action ?? (() => router.navigate(href as never))} style={[styles.action, width < 640 && styles.actionCompact]}>
-          <Text style={[minionType('ui', fonts), { color: theme.muted }]}>전체보기</Text>
+          <Text style={[minionType('ui', fonts), { color: theme.muted }]}>{copyText("전체보기")}</Text>
           <ChevronRight color={theme.muted} size={16} />
         </Pressable>
       ) : null}

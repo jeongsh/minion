@@ -1,5 +1,6 @@
 "use client";
 
+import { Copy, useCopy } from "@/components/i18n";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
@@ -10,6 +11,7 @@ import { submitSupportInquiryAction } from "@/lib/support/actions";
 const MESSAGE_MAX = 2000;
 
 export function SupportWriteForm({ defaultEmail, isGuest }: { defaultEmail?: string | null; isGuest: boolean }) {
+  const copyText = useCopy();
   const router = useRouter();
   const { showToast } = useToast();
   const [contactEmail, setContactEmail] = useState(defaultEmail ?? "");
@@ -55,8 +57,8 @@ export function SupportWriteForm({ defaultEmail, isGuest }: { defaultEmail?: str
     <form onSubmit={onSubmit} className="flex flex-col gap-4 rounded-2xl border border-[var(--ui-border)] bg-[var(--ui-surface)] p-5 sm:p-6">
       <div className="flex flex-col gap-1.5">
         <label htmlFor="support-email" className="text-[13px] font-semibold text-[var(--ui-ink)]">
-          연락 이메일{" "}
-          {isGuest ? null : <span className="font-normal text-[var(--ui-muted)]">(선택)</span>}
+          {copyText("연락 이메일")}{" "}
+          {isGuest ? null : <span className="font-normal text-[var(--ui-muted)]">{copyText("(선택)")}</span>}
         </label>
         <input
           id="support-email"
@@ -68,13 +70,13 @@ export function SupportWriteForm({ defaultEmail, isGuest }: { defaultEmail?: str
           className="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-surface-muted)] px-3 py-2.5 text-[14px] text-[var(--ui-text)] outline-none focus:border-[var(--ui-muted)]"
         />
         <p className="text-[12px] text-[var(--ui-muted)]">
-          {isGuest ? "비회원은 문의를 다시 찾을 수 있도록 이메일이 꼭 필요해요." : "게시판 글의 답변으로 확인할 수 있어요."}
+          {isGuest ? copyText("비회원은 문의를 다시 찾을 수 있도록 이메일이 꼭 필요해요.") : copyText("게시판 글의 답변으로 확인할 수 있어요.")}
         </p>
       </div>
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor="support-subject" className="text-[13px] font-semibold text-[var(--ui-ink)]">
-          제목
+          {copyText("제목")}
         </label>
         <input
           id="support-subject"
@@ -83,14 +85,14 @@ export function SupportWriteForm({ defaultEmail, isGuest }: { defaultEmail?: str
           onChange={(event) => setSubject(event.target.value)}
           required
           maxLength={100}
-          placeholder="문의 제목을 입력해주세요."
+          placeholder={copyText("문의 제목을 입력해주세요.")}
           className="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-surface-muted)] px-3 py-2.5 text-[14px] text-[var(--ui-text)] outline-none focus:border-[var(--ui-muted)]"
         />
       </div>
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor="support-message" className="text-[13px] font-semibold text-[var(--ui-ink)]">
-          내용
+          {copyText("내용")}
         </label>
         <textarea
           id="support-message"
@@ -99,11 +101,11 @@ export function SupportWriteForm({ defaultEmail, isGuest }: { defaultEmail?: str
           required
           rows={7}
           maxLength={MESSAGE_MAX}
-          placeholder="문의 유형(버그 신고, 계정 문의, 신고 처리 결과, 기타 등)과 문제가 발생한 페이지, 구체적인 상황을 알려주시면 빠르게 확인할 수 있어요."
+          placeholder={copyText("문의 유형(버그 신고, 계정 문의, 신고 처리 결과, 기타 등)과 문제가 발생한 페이지, 구체적인 상황을 알려주시면 빠르게 확인할 수 있어요.")}
           className="resize-none rounded-lg border border-[var(--ui-border)] bg-[var(--ui-surface-muted)] px-3 py-2.5 text-[14px] leading-6 text-[var(--ui-text)] outline-none focus:border-[var(--ui-muted)]"
         />
         <span className="self-end text-[12px] tabular-nums text-[var(--ui-muted)]">
-          {message.length.toLocaleString("ko-KR")}/{MESSAGE_MAX.toLocaleString("ko-KR")}자
+          {message.length.toLocaleString("ko-KR")}/{MESSAGE_MAX.toLocaleString("ko-KR")}{copyText("자")}
         </span>
       </div>
 
@@ -121,18 +123,18 @@ export function SupportWriteForm({ defaultEmail, isGuest }: { defaultEmail?: str
             }}
             className="h-4 w-4 rounded border-[var(--ui-border)]"
           />
-          비공개로 작성 (비밀번호로만 열람)
+          {copyText("비공개로 작성 (비밀번호로만 열람)")}
         </label>
         <p className="text-[12px] text-[var(--ui-muted)]">
           {isGuest
-            ? "체크하면 비밀번호를 아는 사람만 내용을 볼 수 있어요. 체크하지 않으면 누구나 이 게시판에서 제목과 내용을 볼 수 있어요."
-            : "체크하면 로그인한 본인 계정으로만 볼 수 있어요(비밀번호 없이 자동으로 확인돼요). 체크하지 않으면 누구나 이 게시판에서 제목과 내용을 볼 수 있어요."}
+            ? copyText("체크하면 비밀번호를 아는 사람만 내용을 볼 수 있어요. 체크하지 않으면 누구나 이 게시판에서 제목과 내용을 볼 수 있어요.")
+            : copyText("체크하면 로그인한 본인 계정으로만 볼 수 있어요(비밀번호 없이 자동으로 확인돼요). 체크하지 않으면 누구나 이 게시판에서 제목과 내용을 볼 수 있어요.")}
         </p>
 
         {showPasswordFields ? (
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="support-password" className="text-[13px] font-medium text-[var(--ui-ink)]">비밀번호</label>
+              <label htmlFor="support-password" className="text-[13px] font-medium text-[var(--ui-ink)]">{copyText("비밀번호")}</label>
               <input
                 id="support-password"
                 type="password"
@@ -141,12 +143,12 @@ export function SupportWriteForm({ defaultEmail, isGuest }: { defaultEmail?: str
                 required
                 minLength={4}
                 maxLength={32}
-                placeholder="4자 이상"
+                placeholder={copyText("4자 이상")}
                 className="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-surface)] px-3 py-2.5 text-[14px] text-[var(--ui-text)] outline-none focus:border-[var(--ui-muted)]"
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="support-password-confirm" className="text-[13px] font-medium text-[var(--ui-ink)]">비밀번호 확인</label>
+              <label htmlFor="support-password-confirm" className="text-[13px] font-medium text-[var(--ui-ink)]">{copyText("비밀번호 확인")}</label>
               <input
                 id="support-password-confirm"
                 type="password"
@@ -154,20 +156,20 @@ export function SupportWriteForm({ defaultEmail, isGuest }: { defaultEmail?: str
                 onChange={(event) => setPasswordConfirm(event.target.value)}
                 required
                 maxLength={32}
-                placeholder="다시 입력"
+                placeholder={copyText("다시 입력")}
                 className="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-surface)] px-3 py-2.5 text-[14px] text-[var(--ui-text)] outline-none focus:border-[var(--ui-muted)]"
               />
             </div>
-            {passwordTooShort ? <p className="text-[12px] font-medium text-red-500 sm:col-span-2">비밀번호는 4자 이상이어야 해요.</p> : null}
-            {passwordMismatch ? <p className="text-[12px] font-medium text-red-500 sm:col-span-2">비밀번호가 서로 달라요.</p> : null}
+            {passwordTooShort ? <p className="text-[12px] font-medium text-red-500 sm:col-span-2">{copyText("비밀번호는 4자 이상이어야 해요.")}</p> : null}
+            {passwordMismatch ? <p className="text-[12px] font-medium text-red-500 sm:col-span-2">{copyText("비밀번호가 서로 달라요.")}</p> : null}
           </div>
         ) : null}
       </div>
 
-      {error ? <p className="text-[13px] font-medium text-red-500">{error}</p> : null}
+      {error ? <p className="text-[13px] font-medium text-red-500"><Copy source={error} /></p> : null}
 
       <Button type="submit" disabled={pending || !canSubmit} className="self-end">
-        {pending ? "접수 중" : "접수하기"}
+        {pending ? copyText("접수 중") : copyText("접수하기")}
       </Button>
     </form>
   );

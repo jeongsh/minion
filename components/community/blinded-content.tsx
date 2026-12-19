@@ -4,6 +4,7 @@
 // 이용자가 명시적으로 선택한 경우에만 펼쳐 보여준다(자동/신고 블라인드 1차 방어 UI).
 // 문구는 호출부가 lib/community/moderation-labels.ts 의 blindLabel/blindDescription 으로 만든다.
 
+import { Copy, useCopy } from "@/components/i18n";
 import cleansingBotWarning from "@/assets/characters/pen-warning-blocked-red.png";
 import { EyeOff } from "lucide-react";
 import Image from "next/image";
@@ -27,6 +28,7 @@ export function BlindedContent({
   /** 댓글 등 좁은 영역용 축소 스타일. */
   compact?: boolean;
 }) {
+  const copyText = useCopy();
   const [revealed, setRevealed] = useState(false);
   const showCleansingBot = source === "ai";
 
@@ -47,13 +49,13 @@ export function BlindedContent({
         ) : (
           <EyeOff size={14} strokeWidth={1.8} className="shrink-0" />
         )}
-        <span>{label}.</span>
+        <span><Copy source={label} />.</span>
         <button
           type="button"
           onClick={() => setRevealed(true)}
           className="font-semibold text-[var(--ui-text)] underline underline-offset-2 hover:text-[var(--ui-ink)]"
         >
-          내용 보기
+          {copyText("내용 보기")}
         </button>
       </div>
     );
@@ -74,9 +76,9 @@ export function BlindedContent({
         <EyeOff size={28} strokeWidth={1.6} className="text-[var(--ui-muted)]" />
       )}
       <div>
-        <p className="font-semibold text-[var(--ui-ink)]">{label}</p>
+        <p className="font-semibold text-[var(--ui-ink)]"><Copy source={label} /></p>
         {description ? (
-          <p className="mt-1 text-sm text-[var(--ui-muted)]">{description}</p>
+          <p className="mt-1 text-sm text-[var(--ui-muted)]"><Copy source={description} /></p>
         ) : null}
       </div>
       <button
@@ -84,7 +86,7 @@ export function BlindedContent({
         onClick={() => setRevealed(true)}
         className="rounded-[var(--ui-control-radius)] border border-[var(--ui-border)] bg-[var(--ui-surface)] px-4 py-2 text-sm font-semibold text-[var(--ui-text)] hover:border-[var(--ui-ink)] hover:text-[var(--ui-ink)]"
       >
-        내용 보기
+        {copyText("내용 보기")}
       </button>
     </div>
   );

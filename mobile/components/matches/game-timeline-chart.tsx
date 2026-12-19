@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { useMemo, useState } from 'react';
 import { LayoutChangeEvent, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Circle, Defs, G, Line, LinearGradient, Path, Stop, Svg, Text as SvgText } from 'react-native-svg';
@@ -73,7 +74,7 @@ const MONSTER_KR: Record<string, string> = {
 };
 const LANE_KR: Record<string, string> = { BOT: '봇', BOTTOM: '봇', MID: '미드', MIDDLE: '미드', TOP: '탑' };
 
-function makeTooltip(event: MobileTimelineEvent, players: MobilePlayerSummary[]): string {
+function makeTooltip(event: MobileTimelineEvent, players: MobilePlayerSummary[], copyText: ReturnType<typeof useCopy>): string {
   const min = Math.floor(event.timestampMs / 60000);
   const sec = Math.floor((event.timestampMs % 60000) / 1000);
   const t = `${min}:${String(sec).padStart(2, '0')}`;
@@ -85,17 +86,17 @@ function makeTooltip(event: MobileTimelineEvent, players: MobilePlayerSummary[])
   }
   if (event.eventType === 'ELITE_MONSTER_KILL') {
     const p = players.find((item) => item.id === event.killerPlayerId)?.name;
-    const name = MONSTER_KR[getEventKind(event)] ?? '몬스터';
+    const name = copyText(MONSTER_KR[getEventKind(event)] ?? '몬스터');
     return `${t}  ${name}${p ? `  (${p})` : ''}`;
   }
   const laneRaw = event.laneType?.replace('_LANE', '') ?? '';
   const lane = LANE_KR[laneRaw.toUpperCase()] ?? laneRaw;
-  return `${t}  ${lane} 포탑`;
+  return copyText('{0}  {1} 포탑', [t, copyText(lane)]);
 }
 
 type Cluster = { id: string; kind: string; count: number; ms: number; info: ObjInfo | null; tooltipLines: string[] };
 
-function clusterTeamEvents(teamEvents: MobileTimelineEvent[], windowMs: number, players: MobilePlayerSummary[]): Cluster[] {
+function clusterTeamEvents(teamEvents: MobileTimelineEvent[], windowMs: number, players: MobilePlayerSummary[], copyText: ReturnType<typeof useCopy>): Cluster[] {
   const byKind = new Map<string, MobileTimelineEvent[]>();
   for (const event of teamEvents) {
     const kind = getEventKind(event);
@@ -120,7 +121,7 @@ function clusterTeamEvents(teamEvents: MobileTimelineEvent[], windowMs: number, 
         info: kind === 'kill' ? null : getObjInfo(group[0]),
         kind,
         ms: start,
-        tooltipLines: group.map((event) => makeTooltip(event, players)),
+        tooltipLines: group.map((event) => makeTooltip(event, players, copyText)),
       });
       i = j;
     }
@@ -202,6 +203,7 @@ export function GameTimelineChart({
   redTeamId: string;
   redTeamName: string;
 }) {
+  const copyText = useCopy();
   const { colorScheme, fonts, theme } = useMinionTheme();
   const [containerWidth, setContainerWidth] = useState(SVG_W);
   const [showObjectives, setShowObjectives] = useState(true);
@@ -218,8 +220,8 @@ export function GameTimelineChart({
     const objEvents = uniqueEvents.filter((e) => e.eventType !== 'CHAMPION_KILL' && !(e.buildingType ?? '').includes('INHIBITOR')).sort((a, b) => a.timestampMs - b.timestampMs);
     const markerEvents = objEvents.filter((e) => getEventKind(e) !== 'tower');
 
-    const blueClusters = clusterTeamEvents(markerEvents.filter((e) => e.teamId === blueTeamId), 60_000, players);
-    const redClusters = clusterTeamEvents(markerEvents.filter((e) => e.teamId === redTeamId), 60_000, players);
+    const blueClusters = clusterTeamEvents(markerEvents.filter((e) => e.teamId === blueTeamId), 60_000, players, copyText);
+    const redClusters = clusterTeamEvents(markerEvents.filter((e) => e.teamId === redTeamId), 60_000, players, copyText);
 
     // Keep every target 20dp wide; nearby objectives occupy separate rows.
     const scale = containerWidth / SVG_W;
@@ -378,7 +380,7 @@ export function GameTimelineChart({
       redClusters: redMarkers.placed,
       svgH,
     };
-  }, [blueTeamId, containerWidth, durationSeconds, events, frames, players, redTeamId, showObjectives]);
+  }, [blueTeamId, copyText, containerWidth, durationSeconds, events, frames, players, redTeamId, showObjectives]);
 
   const onLayoutRoot = (e: LayoutChangeEvent) => {
     const width = e.nativeEvent.layout.width;
@@ -388,7 +390,7 @@ export function GameTimelineChart({
   if (!events.length || !layout) {
     return (
       <View style={styles.emptyBox}>
-        <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 14 }}>타임라인 데이터 없음</Text>
+        <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 14 }}>{copyText("타임라인 데이터 없음")}</Text>
       </View>
     );
   }
@@ -506,13 +508,13 @@ export function GameTimelineChart({
               ].map((item) => (
                 <View key={item.label} style={styles.legendItem}>
                   <ObjectiveIcon path={item.path} size={16} />
-                  <Text style={{ color: tournamentTokens[colorScheme].muted, ...fonts.medium, fontSize: 13 }}>{item.label}</Text>
+                  <Text style={{ color: tournamentTokens[colorScheme].muted, ...fonts.medium, fontSize: 13 }}>{copyText(item.label)}</Text>
                 </View>
               ))
             : null}
         </View>
         <Pressable accessibilityRole="button" onPress={() => { setShowObjectives((v) => !v); setTooltip(null); }} style={[styles.toggleButton, { borderColor: theme.border }]}>
-          <Text style={{ color: tournamentTokens[colorScheme].muted, ...fonts.medium, fontSize: 13 }}>{showObjectives ? '오브젝트 숨기기' : '오브젝트 보기'}</Text>
+          <Text style={{ color: tournamentTokens[colorScheme].muted, ...fonts.medium, fontSize: 13 }}>{showObjectives ? copyText("오브젝트 숨기기") : copyText("오브젝트 보기")}</Text>
         </Pressable>
       </View>
     </View>

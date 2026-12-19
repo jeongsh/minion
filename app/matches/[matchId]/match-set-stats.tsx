@@ -1,3 +1,5 @@
+import { useCopy } from "@/components/use-copy";
+import { Copy } from "@/components/i18n";
 import Image from "next/image";
 
 import { championImage, championLabel } from "@/lib/champions";
@@ -46,6 +48,7 @@ function PlayerRow({
   itemVersion: string;
   side: "blue" | "red";
 }) {
+  const copyText = useCopy();
   const img = championImage(champion);
   const kp = killParticipation(line, teamKills);
   const dmgPct = maxDamage > 0 ? (line.damageToChampions / maxDamage) * 100 : 0;
@@ -55,7 +58,7 @@ function PlayerRow({
   const championBlock = (
     <div className="flex min-w-0 items-center gap-2">
       <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-md border border-border bg-surface-muted">
-        {img && <Image src={img} alt={championLabel(champion)} fill sizes="48px" className="object-cover" />}
+        {img && <Image src={img} alt={copyText("champion:" + (championLabel(champion)))} fill sizes="48px" className="object-cover" />}
       </div>
       <div className="flex shrink-0 flex-col gap-0.5">
         <SpellSlot spellId={line.spellIds[0] ?? null} spells={spells} version={itemVersion} />
@@ -63,7 +66,7 @@ function PlayerRow({
       </div>
       <div className="min-w-0">
         <p className="truncate text-[15px] font-semibold">{player?.name ?? "-"}</p>
-        <p className="truncate text-[15px] text-muted">{champion?.name ?? "-"}</p>
+        <p className="truncate text-[15px] text-muted">{copyText("champion:" + (champion?.name ?? "-"))}</p>
       </div>
     </div>
   );
@@ -82,15 +85,15 @@ function PlayerRow({
           </div>
           <div>
             <p className="text-[15px] tabular-nums font-semibold">{line.damageToChampions.toLocaleString("ko-KR")}</p>
-            <p className="text-[15px] text-muted">딜량</p>
+            <p className="text-[15px] text-muted"><Copy source={"딜량"} /></p>
           </div>
           <div>
             <p className="text-[15px] font-semibold tabular-nums">{line.visionScore}</p>
-            <p className="text-[15px] text-muted">시야</p>
+            <p className="text-[15px] text-muted"><Copy source={"시야"} /></p>
           </div>
           <div>
             <p className="text-[15px] font-semibold tabular-nums">{line.cs}</p>
-            <p className="text-[15px] text-muted">분 {csm}</p>
+            <p className="text-[15px] text-muted"><Copy source={"분"} /> {csm}</p>
           </div>
         </div>
         <PlayerItemSlots
@@ -130,13 +133,13 @@ function PlayerRow({
         {/* 시야 */}
         <div className="text-center">
           <p className="text-[15px] font-semibold tabular-nums">{line.visionScore}</p>
-          <p className="text-[15px] text-muted">시야</p>
+          <p className="text-[15px] text-muted"><Copy source={"시야"} /></p>
         </div>
 
         {/* CS */}
         <div className="text-center">
           <p className="text-[15px] font-semibold tabular-nums">{line.cs}</p>
-          <p className="text-[15px] text-muted">분 {csm}</p>
+          <p className="text-[15px] text-muted"><Copy source={"분"} /> {csm}</p>
         </div>
 
         {/* 아이템 */}
@@ -177,7 +180,7 @@ function ComparisonBar({
           <div className="ml-auto h-full rounded-l-full bg-team-blue" style={{ width: `${bluePct}%` }} />
         </div>
       </div>
-      <span className="shrink-0 px-3 text-[15px] font-semibold text-muted">{label}</span>
+      <span className="shrink-0 px-3 text-[15px] font-semibold text-muted"><Copy source={label} /></span>
       {/* 레드 영역: 막대 + 숫자가 왼쪽 정렬로 공간 채움 */}
       <div className="flex items-center gap-2 pl-2 pr-3">
         <div className="h-1.5 flex-1 overflow-hidden rounded-r-full bg-surface-muted">
@@ -224,17 +227,17 @@ function TeamSection({
       <div className={`flex items-center gap-3 px-3 py-2 ${headerBg}`}>
         <span className={`text-[15px] font-bold ${headerText}`}>{team?.shortName ?? (side === "blue" ? "블루" : "레드")}</span>
         {won && (
-          <span className="rounded bg-accent px-1.5 py-0.5 text-[15px] font-bold text-accent-foreground">승</span>
+          <span className="rounded bg-accent px-1.5 py-0.5 text-[15px] font-bold text-accent-foreground"><Copy source={"승"} /></span>
         )}
         <div className="ml-auto" />
         {/* 컬럼 레이블 */}
         <div className="hidden grid-cols-[220px_1fr_140px_50px_70px_220px] gap-3 text-[15px] font-semibold uppercase text-muted lg:grid">
           <span />
           <span>KDA</span>
-          <span>딜량</span>
-          <span className="text-center">시야</span>
+          <span><Copy source={"딜량"} /></span>
+          <span className="text-center"><Copy source={"시야"} /></span>
           <span className="text-center">CS</span>
-          <span>아이템</span>
+          <span><Copy source={"아이템"} /></span>
         </div>
       </div>
       {/* 선수 행 */}
@@ -287,18 +290,18 @@ function SetScoreboard({
   return (
     <details className="group overflow-hidden rounded-md border border-border bg-surface">
       <summary className="flex cursor-pointer list-none items-center gap-3 px-3 py-2.5 hover:bg-surface-muted">
-        <span className="text-[15px] font-semibold">{set.setNumber}세트</span>
+        <span className="text-[15px] font-semibold">{set.setNumber}<Copy source={"세트"} /></span>
         {set.durationSeconds ? (
           <span className="text-[15px] text-muted">
             {Math.floor(set.durationSeconds / 60)}:{String(set.durationSeconds % 60).padStart(2, "0")}
           </span>
         ) : null}
-        <span className="text-[15px] font-semibold text-team-blue">{blueTeam?.shortName ?? "블루"}</span>
+        <span className="text-[15px] font-semibold text-team-blue">{blueTeam?.shortName ?? <Copy source={"블루"} />}</span>
         <span className="text-[15px] text-muted">
           {set.blueKills ?? "-"} : {set.redKills ?? "-"}
         </span>
-        <span className="text-[15px] font-semibold text-team-red">{redTeam?.shortName ?? "레드"}</span>
-        {!hasData && <span className="text-[15px] text-muted">데이터 없음</span>}
+        <span className="text-[15px] font-semibold text-team-red">{redTeam?.shortName ?? <Copy source={"레드"} />}</span>
+        {!hasData && <span className="text-[15px] text-muted"><Copy source={"데이터 없음"} /></span>}
         <span className="ml-auto text-[15px] text-muted transition-transform group-open:rotate-180">▼</span>
       </summary>
 
@@ -320,7 +323,7 @@ function SetScoreboard({
           <TeamSection set={set} lines={lines} players={players} champions={champions} teams={teams} spells={spells} itemVersion={itemVersion} side="red" />
         </>
       ) : (
-        <div className="border-t border-border px-3 py-6 text-center text-[15px] text-muted">선수 스탯 데이터가 없습니다.</div>
+        <div className="border-t border-border px-3 py-6 text-center text-[15px] text-muted"><Copy source={"선수 스탯 데이터가 없습니다."} /></div>
       )}
     </details>
   );
@@ -346,7 +349,7 @@ export function MatchSetStats({
   if (sets.length === 0) {
     return (
       <div className="rounded-md border border-dashed border-border bg-surface p-4 text-[15px] text-muted">
-        세트 데이터가 없습니다.
+        <Copy source={"세트 데이터가 없습니다."} />
       </div>
     );
   }

@@ -1,3 +1,6 @@
+import { getServerCopy } from "@/i18n/server";
+import { createCopy } from "@/components/use-copy";
+import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 
 import { DataTable } from "@/components/ui/data-table";
@@ -9,9 +12,10 @@ export async function generateMetadata({
 }: {
   params: Promise<{ teamSlug: string }>;
 }): Promise<Metadata> {
+  const translateMeta = await getServerCopy();
   const { teamSlug } = await params;
   const fanSlug = getTeamByRouteKey(teamSlug)?.fanSiteHost ?? teamSlug;
-  return { title: "팀 정보", alternates: { canonical: `/fan/${fanSlug}/info` } };
+  return { title: translateMeta("팀 정보"), alternates: { canonical: `/fan/${fanSlug}/info` } };
 }
 
 export default async function FanInfoPage({
@@ -19,6 +23,7 @@ export default async function FanInfoPage({
 }: {
   params: Promise<{ teamSlug: string }>;
 }) {
+  const copyText = createCopy(await getTranslations());
   const { teamSlug } = await params;
   const team = getTeamByRouteKey(teamSlug);
   const rows = team
@@ -33,13 +38,13 @@ export default async function FanInfoPage({
   return (
     <FanPageShell>
       <FanSubpageHeader
-        title="팀 정보"
+        title={copyText("팀 정보")}
         breadcrumbs={[{ label: team?.shortName ?? teamSlug.toUpperCase(), href: `/fan/${teamSlug}` }, { label: "팀 정보" }]}
       />
       <DataTable
         rows={rows}
         columns={[
-          { key: "label", label: "항목", render: (row) => row.label },
+          { key: "label", label: "항목", render: (row) => copyText(row.label) },
           { key: "value", label: "링크", render: (row) => row.value },
         ]}
       />

@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { ContentBanner } from '@/components/ads/content-banner';
 import { useEffect, useRef, useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
@@ -35,6 +36,7 @@ export default function TournamentsRoute() {
 }
 
 function TournamentsScreen({ initialSegment, initialSelection }: { initialSegment?: string; initialSelection: TournamentSelection | null }) {
+  const copyText = useCopy();
   const saved = !initialSegment || initialSegment === initialSelection?.segmentKey ? initialSelection : null;
   const { fonts, theme } = useMinionTheme();
   const insets = useSafeAreaInsets();
@@ -89,11 +91,11 @@ function TournamentsScreen({ initialSegment, initialSelection }: { initialSegmen
   let title: string;
   if (data.isLck) {
     const activeSplit = data.activeSplit ?? '1';
-    const regularLabel = activeSplit === '3' ? '그룹 배틀' : data.viewLabels?.standings ?? '순위표';
+    const regularLabel = activeSplit === '3' ? '그룹 배틀' : data.viewLabels?.standings ?? copyText('순위표');
     const options = [
       { value: 'pom', label: 'POM' },
       { value: 'standings', label: regularLabel },
-      ...(activeSplit === '2' ? [{ value: 'bracket', label: data.viewLabels?.bracket ?? '로드 투 MSI' }] : [{ value: 'playin', label: '플레이인' }, { value: 'playoffs', label: '플레이오프' }]),
+      ...(activeSplit === '2' ? [{ value: 'bracket', label: data.viewLabels?.bracket ?? copyText('로드 투 MSI') }] : [{ value: 'playin', label: '플레이인' }, { value: 'playoffs', label: '플레이오프' }]),
     ];
     const active = data.activeView === 'bracket' && activeSplit !== '2' ? data.activePhase ?? 'playin' : data.activeView;
     groups.push(
@@ -103,8 +105,8 @@ function TournamentsScreen({ initialSegment, initialSelection }: { initialSegmen
         else setView(value as ViewKey);
       } },
     );
-    const splitTitle = activeSplit === '1' ? data.splitLabels?.[activeSplit] ?? 'LCK 컵' : `${data.segment.name} ${data.splitLabels?.[activeSplit] ?? activeSplit}`;
-    const phaseTitle = data.activeView === 'pom' ? 'POM 순위' : data.activeView === 'standings' ? `${regularLabel} 순위표` : `${options.find(option => option.value === active)?.label ?? '대진표'} 대진표`;
+    const splitTitle = activeSplit === '1' ? data.splitLabels?.[activeSplit] ?? copyText('LCK 컵') : `${data.segment.name} ${data.splitLabels?.[activeSplit] ?? activeSplit}`;
+    const phaseTitle = data.activeView === 'pom' ? copyText('POM 순위') : data.activeView === 'standings' ? copyText("{0} 순위표", [regularLabel]) : copyText("{0} 대진표", [copyText(options.find(option => option.value === active)?.label ?? '대진표')]);
     title = `${splitTitle} ${phaseTitle}`;
   } else {
     if (data.bracketStages.length > 0) groups.push({ label: '세부 단계', selected: data.activeBracketStageId ?? '', options: data.bracketStages.map(stage => ({ value: stage.id, label: stage.name })), onSelect: value => { setActiveBracketStageId(value); setView(null); } });
@@ -115,13 +117,13 @@ function TournamentsScreen({ initialSegment, initialSelection }: { initialSegmen
   return <>
     <MinionScreen refreshControl={refreshControl} contentStyle={styles.screenContent}>
       <View style={[styles.page, data.isLck && styles.lckPage]}>
-        <Text accessibilityRole="header" style={[styles.title, { color: theme.ink, ...fonts.display }]}>{title}</Text>
+        <Text accessibilityRole="header" style={[styles.title, { color: theme.ink, ...fonts.display }]}>{copyText(title)}</Text>
         <TournamentBody data={data} />
         <ContentBanner placement="tournaments-1" suspended={filterOpen} enabled={(data.activeView === 'pom' ? Boolean(data.pomRows?.length) : data.activeView === 'standings' ? Boolean(data.standingsGroups?.some(group => group.rows.length > 0)) : data.bracketAvailable || Boolean(data.swissBracket?.groups.some(group => group.matches.length > 0)))} />
       </View>
     </MinionScreen>
     <View pointerEvents="box-none" style={StyleSheet.absoluteFillObject}>
-      <Pressable accessibilityLabel="필터 열기" accessibilityRole="button" onPress={() => setFilterOpen(true)} style={[styles.fab, { bottom: theme.size.footerDockClearance + insets.bottom, backgroundColor: theme.ink, borderColor: theme.border }]}>
+      <Pressable accessibilityLabel={copyText("필터 열기")} accessibilityRole="button" onPress={() => setFilterOpen(true)} style={[styles.fab, { bottom: theme.size.footerDockClearance + insets.bottom, backgroundColor: theme.ink, borderColor: theme.border }]}>
         <SlidersHorizontal color={theme.surface} size={20} />
       </Pressable>
     </View>
@@ -130,12 +132,13 @@ function TournamentsScreen({ initialSegment, initialSelection }: { initialSegmen
 }
 
 function TournamentBody({ data }: { data: MobileTournamentDetailDto }) {
+  const copyText = useCopy();
   const { theme } = useMinionTheme();
   if (data.activeView === 'pom') return <TournamentPomList rows={data.pomRows ?? []} />;
-  if (data.activeView === 'standings') return data.standingsGroups ? <TournamentStandingsGroups groups={data.standingsGroups} /> : <TournamentEmptyNotice message="아직 등록된 순위가 없습니다." />;
+  if (data.activeView === 'standings') return data.standingsGroups ? <TournamentStandingsGroups groups={data.standingsGroups} /> : <TournamentEmptyNotice message={copyText("아직 등록된 순위가 없습니다.")} />;
   if (data.swissBracket) return <TournamentSwissBracket data={data.swissBracket} />;
   if (data.bracketAvailable && data.bracket) return <TournamentBracket accent={theme.accent} bracket={data.bracket} showFormat={Boolean(data.worldsPhase)} />;
-  return <TournamentEmptyNotice message={data.isLck ? '아직 공개된 일정이 없습니다.' : '아직 공개된 대진표가 없습니다.'} />;
+  return <TournamentEmptyNotice message={data.isLck ? copyText("아직 공개된 일정이 없습니다.") : copyText("아직 공개된 대진표가 없습니다.")} />;
 }
 
 const styles = StyleSheet.create({

@@ -1,3 +1,5 @@
+import { useLocale } from 'use-intl';
+import { useCopy } from "@/lib/i18n";
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import Lock from 'lucide-react-native/icons/lock';
@@ -14,8 +16,8 @@ import { mutateMobileApi } from '@/lib/api-client';
 
 const STATUS_LABEL = { open: '답변 대기', answered: '답변완료', closed: '종료' } as const;
 
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat('ko-KR', {
+function formatDate(value: string, locale: string) {
+  return new Intl.DateTimeFormat(locale, {
     day: '2-digit',
     hour: '2-digit',
     minute: '2-digit',
@@ -26,6 +28,8 @@ function formatDate(value: string) {
 }
 
 export function SupportInquiryScreen() {
+  const locale = useLocale();
+  const copyText = useCopy();
   const { inquiryId } = useLocalSearchParams<{ inquiryId: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -39,8 +43,8 @@ export function SupportInquiryScreen() {
     <View style={[styles.root, { backgroundColor: theme.pageBackground }]}>
       <View style={[styles.safeTop, { backgroundColor: theme.pageBackground, height: insets.top }]} />
       <View style={[styles.header, { borderBottomColor: theme.divider, marginTop: insets.top }]}>
-        <Pressable accessibilityLabel="목록으로" onPress={close} style={styles.headerButton}><ChevronLeft color={theme.text} size={22} /></Pressable>
-        <Text numberOfLines={1} style={[styles.headerTitle, { color: theme.ink, ...fonts.display }]}>문의 상세</Text>
+        <Pressable accessibilityLabel={copyText("목록으로")} onPress={close} style={styles.headerButton}><ChevronLeft color={theme.text} size={22} /></Pressable>
+        <Text numberOfLines={1} style={[styles.headerTitle, { color: theme.ink, ...fonts.display }]}>{copyText("문의 상세")}</Text>
         <View style={styles.headerButton} />
       </View>
 
@@ -53,9 +57,9 @@ export function SupportInquiryScreen() {
           <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
             <View style={styles.metaRow}>
               <View style={[styles.statusBadge, { backgroundColor: theme.surfaceMuted }]}>
-                <Text style={{ color: theme.ink, ...fonts.medium, fontSize: 12 }}>{STATUS_LABEL[data.status]}</Text>
+                <Text style={{ color: theme.ink, ...fonts.medium, fontSize: 12 }}>{copyText(STATUS_LABEL[data.status])}</Text>
               </View>
-              <Text style={{ color: theme.muted, ...fonts.regular, fontSize: 12 }}>{data.authorLabel} · {formatDate(data.createdAt)}</Text>
+              <Text style={{ color: theme.muted, ...fonts.regular, fontSize: 12 }}>{data.authorLabel} · {formatDate(data.createdAt, locale)}</Text>
             </View>
 
             <View style={styles.subjectRow}>
@@ -67,7 +71,7 @@ export function SupportInquiryScreen() {
               <PasswordGate inquiryId={inquiryId ?? ''} onUnlocked={setData} />
             ) : data.locked ? (
               <View style={[styles.gate, { backgroundColor: theme.surfaceMuted }]}>
-                <Text style={{ color: theme.text, ...fonts.regular, fontSize: 13 }}>작성자만 볼 수 있는 글이에요.</Text>
+                <Text style={{ color: theme.text, ...fonts.regular, fontSize: 13 }}>{copyText("작성자만 볼 수 있는 글이에요.")}</Text>
               </View>
             ) : (
               <>
@@ -75,7 +79,7 @@ export function SupportInquiryScreen() {
                 {data.reply ? (
                   <View style={[styles.reply, { backgroundColor: theme.surfaceMuted }]}>
                     <Text style={{ color: theme.ink, ...fonts.medium, fontSize: 12 }}>
-                      MINION 답변{data.answeredAt ? ` · ${formatDate(data.answeredAt)}` : ''}
+                      {copyText("MINION 답변")}{data.answeredAt ? ` · ${formatDate(data.answeredAt, locale)}` : ''}
                     </Text>
                     <Text style={[minionType('reading-body', fonts, 'compact'), { color: theme.text }]}>{data.reply}</Text>
                   </View>
@@ -90,6 +94,7 @@ export function SupportInquiryScreen() {
 }
 
 function PasswordGate({ inquiryId, onUnlocked }: { inquiryId: string; onUnlocked: (detail: MobileSupportInquiryDetailDto) => void }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -107,7 +112,7 @@ function PasswordGate({ inquiryId, onUnlocked }: { inquiryId: string; onUnlocked
       );
       onUnlocked(detail);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : '비밀번호를 확인하지 못했어요.');
+      setError(caught instanceof Error ? caught.message : copyText('비밀번호를 확인하지 못했어요.'));
     } finally {
       setPending(false);
     }
@@ -115,27 +120,27 @@ function PasswordGate({ inquiryId, onUnlocked }: { inquiryId: string; onUnlocked
 
   return (
     <View style={[styles.gate, { backgroundColor: theme.surfaceMuted }]}>
-      <Text style={{ color: theme.text, ...minionType('body', fonts, 'compact') }}>비밀번호를 입력하면 내용을 볼 수 있어요.</Text>
+      <Text style={{ color: theme.text, ...minionType('body', fonts, 'compact') }}>{copyText("비밀번호를 입력하면 내용을 볼 수 있어요.")}</Text>
       <View style={styles.gateRow}>
         <TextInput
-          accessibilityLabel="비밀번호"
+          accessibilityLabel={copyText("비밀번호")}
           onChangeText={setPassword}
-          placeholder="비밀번호"
+          placeholder={copyText("비밀번호")}
           placeholderTextColor={theme.muted}
           secureTextEntry
           style={[styles.gateInput, { backgroundColor: theme.surface, borderColor: theme.border, color: theme.text, ...fonts.regular }]}
           value={password}
         />
         <Pressable
-          accessibilityLabel={pending ? '확인 중' : '확인'}
+          accessibilityLabel={pending ? copyText("확인 중") : copyText("확인")}
           disabled={pending || !password}
           onPress={() => void unlock()}
           style={({ pressed }) => [styles.gateButton, { backgroundColor: theme.accent, opacity: pending || !password ? 0.5 : pressed ? 0.85 : 1 }]}
         >
-          {pending ? <ActivityIndicator color={theme.accentForeground} size="small" /> : <Text style={{ color: theme.accentForeground, ...fonts.bold, fontSize: 13 }}>확인</Text>}
+          {pending ? <ActivityIndicator color={theme.accentForeground} size="small" /> : <Text style={{ color: theme.accentForeground, ...fonts.bold, fontSize: 13 }}>{copyText("확인")}</Text>}
         </Pressable>
       </View>
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {error ? <Text style={styles.error}>{copyText(error)}</Text> : null}
     </View>
   );
 }

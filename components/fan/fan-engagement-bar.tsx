@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
 import { useRouter } from "next/navigation";
 import { useTransition, useState } from "react";
 import { toggleFanAction, checkinAction } from "@/app/fan/[teamSlug]/actions";
@@ -17,6 +18,7 @@ export function FanEngagementBar({
   isFan: boolean;
   isCheckedInToday: boolean;
 }) {
+  const copyText = useCopy();
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
   const [isFan, setIsFan] = useState(initialIsFan);
@@ -104,7 +106,7 @@ export function FanEngagementBar({
           }`}
         >
           <span className="text-base leading-none">{isFan ? "♥" : "♡"}</span>
-          <span>{isFan ? "팬" : "팬 되기"}</span>
+          <span>{isFan ? copyText("팬") : copyText("팬 되기")}</span>
           {localFanCount > 0 && (
             <span className={`rounded-full px-2 py-0.5 text-[13px] ${isFan ? "bg-white/20" : "bg-white/10"}`}>
               {localFanCount.toLocaleString()}
@@ -124,7 +126,7 @@ export function FanEngagementBar({
           }`}
         >
           <span className="text-base leading-none">{isCheckedIn ? "✓" : "☀"}</span>
-          <span>{isCheckedIn ? "출석완료" : "출석체크"}</span>
+          <span>{isCheckedIn ? copyText("출석완료") : copyText("출석체크")}</span>
         </button>
       </div>
     </div>

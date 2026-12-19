@@ -1,13 +1,15 @@
+import { MatchDateTime } from "@/components/domain/match-time";
+import { Copy } from "@/components/i18n";
 import Link from "next/link";
 import type { Match, Team } from "@/lib/types";
-import { formatDateTime, matchHref, teamLabel } from "@/lib/view-data";
+import { matchHref, teamLabel } from "@/lib/view-data";
 
 export function MatchCard({ match, teams = [] }: { match: Match; teams?: Team[] }) {
   return (
     <article className="rounded-md border border-border bg-surface p-4">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-sm text-muted">{formatDateTime(match.matchDate)}</p>
+          <p className="text-sm text-muted"><MatchDateTime value={match.matchDate} /></p>
           <h2 className="mt-2 text-lg font-semibold">{match.name}</h2>
         </div>
         <span className="rounded-md bg-surface-muted px-2 py-1 text-[13px] font-semibold text-muted">
@@ -25,7 +27,7 @@ export function MatchCard({ match, teams = [] }: { match: Match; teams?: Team[] 
         href={matchHref(match)}
         className="mt-4 inline-flex rounded-md border border-border px-3 py-2 text-sm font-semibold hover:bg-surface-muted"
       >
-        경기 상세 보기
+        <Copy source={"경기 상세 보기"} />
       </Link>
     </article>
   );

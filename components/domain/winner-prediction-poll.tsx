@@ -1,3 +1,5 @@
+import { useCopy } from "@/components/use-copy";
+import { Copy } from "@/components/i18n";
 import type { FanMatchPrediction, Match, Team } from "@/lib/types";
 import { teamLabel } from "@/lib/view-data";
 
@@ -32,6 +34,7 @@ export function WinnerPredictionPoll({
   closed: boolean;
   action: VoteAction;
 }) {
+  const copyText = useCopy();
   const teamAName = teamLabel(teams, match.teamAId);
   const teamBName = teamLabel(teams, match.teamBId);
   const teamA = teams.find((team) => team.id === match.teamAId);
@@ -62,18 +65,18 @@ export function WinnerPredictionPoll({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 id="winner-prediction" className="text-[15px] font-black text-[var(--ui-ink)]">
-            승자예측
+            <Copy source={"승자예측"} />
           </h2>
           <p className="mt-1 text-[13px] font-semibold text-[var(--ui-muted)]">
             {hasTbd
-              ? "대진이 확정되면 예측이 열립니다."
+              ? <Copy source={"대진이 확정되면 예측이 열립니다."} />
               : closed
-                ? "경기가 종료되어 투표가 마감되었습니다."
-                : "경기가 종료되면 자동 마감됩니다."}
+                ? <Copy source={"경기가 종료되어 투표가 마감되었습니다."} />
+                : <Copy source={"경기가 종료되면 자동 마감됩니다."} />}
           </p>
         </div>
         <span className="rounded-full bg-[var(--ui-surface-muted)] px-2.5 py-1 text-[13px] font-bold text-[var(--ui-muted)]">
-          {total.toLocaleString("ko-KR")}표
+          {total.toLocaleString("ko-KR")}<Copy source={"표"} />
         </span>
       </div>
 
@@ -99,7 +102,7 @@ export function WinnerPredictionPoll({
           <div key={row.teamId} className="flex flex-col gap-2">
             {votingDisabled ? (
               <div className="rounded-lg border border-[var(--ui-border)] px-3 py-2.5 text-center text-sm font-bold text-[var(--ui-muted)]">
-                {hasTbd ? "상대 미정" : myVote === row.teamId ? `내 선택 · ${row.count.toLocaleString("ko-KR")}표` : `마감 · ${row.count.toLocaleString("ko-KR")}표`}
+                {hasTbd ? <Copy source={"상대 미정"} /> : myVote === row.teamId ? copyText("내 선택 · {0}표", [row.count.toLocaleString("ko-KR")]) : copyText("마감 · {0}표", [row.count.toLocaleString("ko-KR")])}
               </div>
             ) : (
               <form action={action}>
@@ -114,7 +117,7 @@ export function WinnerPredictionPoll({
                   }`}
                   style={myVote === row.teamId ? { borderColor: row.color, backgroundColor: row.color } : { borderColor: `color-mix(in srgb, ${row.color} 50%, var(--ui-border))` }}
                 >
-                  {myVote === row.teamId ? "선택됨" : `${row.name} 승리 예측`}
+                  {myVote === row.teamId ? <Copy source={"선택됨"} /> : copyText("{0} 승리 예측", [row.name])}
                 </button>
               </form>
             )}

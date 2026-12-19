@@ -1,3 +1,7 @@
+import { GameDuration } from "@/components/domain/match-time";
+import { createCopy, useCopy } from "@/components/use-copy";
+import { getTranslations } from "next-intl/server";
+import { Copy } from "@/components/i18n";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -50,7 +54,6 @@ import type {
   Team,
 } from "@/lib/types";
 import {
-  durationLabel,
   matchHref,
   setHref,
   teamLabel,
@@ -73,6 +76,7 @@ function ObjectiveCountChip({
   src: string;
   count: number;
 }) {
+  const copyText = useCopy();
   const hasObjective = count > 0;
   const iconTone =
     src === OBJECTIVE_ICONS.tower
@@ -86,7 +90,7 @@ function ObjectiveCountChip({
   return (
     <span
       className="inline-flex shrink-0 items-center justify-center gap-1"
-      aria-label={`${label} ${count}개`}
+      aria-label={copyText("{0} {1}개", [copyText(label), count])}
     >
       <span
         className="grid h-5 w-5 shrink-0 place-items-center sm:h-6 sm:w-6 wide:!h-7 wide:!w-7"
@@ -151,13 +155,14 @@ function DragonSlots({
   icons: ObjectiveIconSlot[];
   side: "blue" | "red";
 }) {
+  const copyText = useCopy();
   const visibleIcons = icons.slice(0, 4);
   const visibleIconLabels = visibleIcons.map((icon) => icon.label).join(", ");
 
   return (
     <span
       className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-surface-muted/70 p-0.5 sm:gap-1 sm:p-1 wide:!gap-1.5"
-      aria-label={`${side === "blue" ? "블루" : "레드"} 드래곤 ${visibleIcons.length}개${visibleIconLabels ? `: ${visibleIconLabels}` : ""}`}
+      aria-label={copyText("{0} 드래곤 {1}개{2}", [copyText(side === "blue" ? "블루" : "레드"), visibleIcons.length, visibleIconLabels ? `: ${visibleIconLabels}` : ""])}
     >
       {Array.from({ length: 4 }, (_, index) => {
         const icon = visibleIcons[index];
@@ -197,13 +202,14 @@ function ObjectiveTeamRail({
   set: SetResult;
   side: "blue" | "red";
 }) {
+  const copyText = useCopy();
   const metrics = objectiveMetrics(set, side);
   const dragonIcons = dragonIconsForSide(set, side, { includeElder: false });
   const orderedMetrics = side === "blue" ? metrics : [...metrics].reverse();
   const metricGroup = (
     <span
       className="inline-flex shrink-0 items-center gap-1 sm:gap-2 wide:!gap-2.5"
-      aria-label={`${side === "blue" ? "블루" : "레드"} 일반 목표물`}
+      aria-label={copyText("{0} 일반 목표물", [copyText(side === "blue" ? "블루" : "레드")])}
     >
       {orderedMetrics.map((metric) => (
         <ObjectiveCountChip key={metric.label} {...metric} />
@@ -220,7 +226,7 @@ function ObjectiveTeamRail({
           : "justify-start min-[1024px]:justify-self-start"
       }`}
       role="group"
-      aria-label={`${side === "blue" ? "블루" : "레드"} 팀 목표물`}
+      aria-label={copyText("{0} 팀 목표물", [copyText(side === "blue" ? "블루" : "레드")])}
     >
       {side === "blue" ? metricGroup : dragonGroup}
       <span
@@ -239,6 +245,7 @@ function CompactObjectiveGrid({
   set: SetResult;
   side: "blue" | "red";
 }) {
+  const copyText = useCopy();
   const metrics = [
     {
       label: "공허 유충",
@@ -280,7 +287,7 @@ function CompactObjectiveGrid({
           <span
             key={metric.label}
             className="flex min-w-0 items-center justify-center gap-1"
-            aria-label={`${metric.label} ${metric.count}개`}
+            aria-label={copyText("{0} {1}개", [metric.label, metric.count])}
             role="listitem"
           >
             <Image
@@ -328,6 +335,7 @@ function CompactScoreboard({
   blueOutcome: ReturnType<typeof teamOutcome>;
   redOutcome: ReturnType<typeof teamOutcome>;
 }) {
+  const copyText = useCopy();
   const teamCell = (
     team: Team | undefined,
     name: string,
@@ -360,15 +368,15 @@ function CompactScoreboard({
         />
       </div>
 
-      <section className="px-2 py-3 sm:px-3" aria-label="목표물">
+      <section className="px-2 py-3 sm:px-3" aria-label={copyText("목표물")}>
         <div className="grid grid-cols-[minmax(0,1fr)_3.5rem_minmax(0,1fr)] items-center sm:grid-cols-[minmax(0,1fr)_4rem_minmax(0,1fr)]">
           <CompactObjectiveGrid set={set} side="blue" />
-          <span className="text-center text-xs font-medium text-muted">목표물</span>
+          <span className="text-center text-xs font-medium text-muted"><Copy source={"목표물"} /></span>
           <CompactObjectiveGrid set={set} side="red" />
         </div>
       </section>
 
-      <section className="border-t border-border/50 px-2 py-3 sm:px-3" aria-label="골드">
+      <section className="border-t border-border/50 px-2 py-3 sm:px-3" aria-label={copyText("골드")}>
         <div className="grid grid-cols-[minmax(0,1fr)_2.5rem_minmax(0,1fr)] items-center sm:grid-cols-[minmax(0,1fr)_3rem_minmax(0,1fr)]">
           <div className="flex min-w-0 items-center gap-2">
             <strong className="whitespace-nowrap text-xs font-medium tabular-nums text-[var(--ui-ink)] sm:text-sm">
@@ -381,7 +389,7 @@ function CompactScoreboard({
               />
             </div>
           </div>
-          <span className="text-center text-xs font-medium text-muted">골드</span>
+          <span className="text-center text-xs font-medium text-muted"><Copy source={"골드"} /></span>
           <div className="flex min-w-0 items-center gap-2">
             <div className="h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-surface-muted">
               <div
@@ -493,7 +501,7 @@ function PlayerStatBoard({
 
   const heading = (
     <h2 id="player-stats" className="home-section-title text-[length:var(--ui-title-size)] text-[var(--ui-ink)]">
-      선수 스탯
+      <Copy source={"선수 스탯"} />
     </h2>
   );
 
@@ -503,7 +511,7 @@ function PlayerStatBoard({
         <>
           {heading}
           <div className="rounded-lg bg-surface p-4 text-sm text-muted shadow-sm ring-1 ring-border/60">
-            선수 스탯이 아직 연결되지 않았습니다.
+            <Copy source={"선수 스탯이 아직 연결되지 않았습니다."} />
           </div>
         </>
       ) : (
@@ -521,10 +529,11 @@ function SetNavigation({
   sets: SetResult[];
   currentSetId: string;
 }) {
+  const copyText = useCopy();
   if (sets.length <= 1) return null;
 
   return (
-    <nav className="flex flex-wrap gap-1.5 sm:gap-2" aria-label="같은 매치 세트 이동">
+    <nav className="flex flex-wrap gap-1.5 sm:gap-2" aria-label={copyText("같은 매치 세트 이동")}>
       {sets.map((item) => {
         const active = item.id === currentSetId;
         return (
@@ -538,7 +547,7 @@ function SetNavigation({
                 : "border-border bg-surface hover:bg-surface-muted"
             }`}
           >
-            {item.setNumber}세트
+            {item.setNumber}<Copy source={"세트"} />
           </Link>
         );
       })}
@@ -555,6 +564,7 @@ export async function SetDetailContent({
   setId: string;
   embedded?: boolean;
 }) {
+  const copyText = createCopy(await getTranslations());
   const [match, set] = await Promise.all([
     getMatchById(matchId),
     getSetById(setId),
@@ -689,14 +699,14 @@ export async function SetDetailContent({
       {embedded ? null : (
         <section className="flex flex-col gap-3 md:gap-4 lg:gap-6">
           <PageHeader
-            title={`${set.setNumber}세트`}
+            title={copyText("{0}세트", [set.setNumber])}
             breadcrumbs={[
               { label: "홈", href: "/" },
               {
                 label: `${teamLabel(teams, match.teamAId)} vs ${teamLabel(teams, match.teamBId)}`,
                 href: `/matches/${match.id}`,
               },
-              { label: `${set.setNumber}세트` },
+              { label: copyText("{0}세트", [set.setNumber]) },
             ]}
           />
           <SetNavigation match={match} sets={matchSets} currentSetId={set.id} />
@@ -709,10 +719,10 @@ export async function SetDetailContent({
             id="postgame-breakdown"
             className="home-section-title text-[length:var(--ui-title-size)] text-[var(--ui-ink)]"
           >
-            스코어보드
+            <Copy source={"스코어보드"} />
           </h2>
           <span className="shrink-0 pb-0.5 text-[13px] font-medium text-muted">
-            {set.setNumber}세트 · {durationLabel(set.durationSeconds)}
+            {copyText("{0}세트", [set.setNumber])} <GameDuration seconds={set.durationSeconds} />
           </span>
         </div>
 
@@ -803,7 +813,7 @@ export async function SetDetailContent({
             <div className="hidden grid-cols-[minmax(0,1fr)_4rem_minmax(0,1fr)] items-center gap-2 rounded-lg bg-surface px-3 py-3 min-[1024px]:grid sm:px-4 wide:grid-cols-[minmax(0,1fr)_5rem_minmax(0,1fr)] wide:!gap-4 wide:!px-5">
               <ObjectiveTeamRail set={set} side="blue" />
               <span className="flex h-8 items-center justify-center rounded-full bg-surface-muted/60 px-3 text-[13px] font-medium text-muted">
-                목표물
+                <Copy source={"목표물"} />
               </span>
               <ObjectiveTeamRail set={set} side="red" />
             </div>
@@ -825,7 +835,7 @@ export async function SetDetailContent({
               </div>
             </div>
             <p className="text-center text-[13px] font-medium text-muted">
-              골드
+              <Copy source={"골드"} />
             </p>
             <div className="grid w-full max-w-64 grid-cols-[minmax(2rem,1fr)_auto] items-center gap-3 justify-self-start">
               <div className="h-1 overflow-hidden rounded-full bg-surface-muted">
@@ -863,7 +873,7 @@ export async function SetDetailContent({
 
       <section className="flex flex-col gap-3" aria-labelledby="set-timeline">
         <h2 id="set-timeline" className="home-section-title text-[length:var(--ui-title-size)] text-[var(--ui-ink)]">
-          타임라인
+          <Copy source={"타임라인"} />
         </h2>
         <div className="overflow-hidden rounded-lg border border-border/60 bg-[var(--ui-surface)]">
           <GameTimeline
@@ -883,12 +893,12 @@ export async function SetDetailContent({
       </section>
 
       {embedded ? null : (
-        <section className="flex flex-wrap gap-2" aria-label="이동">
+        <section className="flex flex-wrap gap-2" aria-label={copyText("이동")}>
           <Link
             href={matchHref(match)}
             className="rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm font-semibold hover:bg-surface-muted"
           >
-            매치 상세
+            <Copy source={"매치 상세"} />
           </Link>
         </section>
       )}

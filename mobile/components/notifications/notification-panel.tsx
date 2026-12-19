@@ -1,3 +1,6 @@
+import { useLocale } from 'use-intl';
+import { localizedElapsedTime } from '@/lib/schedule-dates';
+import { useCopy } from "@/lib/i18n";
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import Bell from 'lucide-react-native/icons/bell';
@@ -26,17 +29,20 @@ function iconFor(kind: InAppNotificationKind): LucideIcon {
   return Bell;
 }
 
-function relativeTime(value: string) {
+function relativeTime(value: string, locale: string) {
+  if (locale !== 'ko') return localizedElapsedTime(value, locale);
   const elapsed = Math.max(0, Date.now() - new Date(value).getTime());
   const minutes = Math.floor(elapsed / 60_000);
   if (minutes < 1) return '방금';
   if (minutes < 60) return `${minutes}분 전`;
   const hours = Math.floor(minutes / 60);
   if (hours < 24) return `${hours}시간 전`;
-  return new Intl.DateTimeFormat('ko-KR', { day: 'numeric', month: 'numeric' }).format(new Date(value));
+  return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'numeric' }).format(new Date(value));
 }
 
 function NotificationRow({ notification, onClose }: { notification: InAppNotification; onClose: () => void }) {
+  const copyText = useCopy();
+  const locale = useLocale();
   const router = useRouter();
   const { fonts, theme } = useMinionTheme();
   const { markNotificationRead, removeNotification } = useInAppNotifications();
@@ -56,7 +62,7 @@ function NotificationRow({ notification, onClose }: { notification: InAppNotific
 
   return (
     <View style={[styles.row, { backgroundColor: unread ? theme.surface : 'transparent', borderColor: theme.border }]}>
-      <Pressable accessibilityLabel={`${notification.title} 알림${unread ? ', 읽지 않음' : ''}`} onPress={open} style={styles.rowMain}>
+      <Pressable accessibilityLabel={copyText("{0} 알림{1}", [copyText(notification.title), copyText(unread ? ', 읽지 않음' : '')])} onPress={open} style={styles.rowMain}>
         <View style={[styles.iconBox, { backgroundColor: theme.card, overflow: 'hidden' }]}>
           {imageUrl ? (
             <Image contentFit={fillThumbnail ? 'cover' : 'contain'} source={{ uri: imageUrl }} style={fillThumbnail ? styles.imageFill : styles.imageContain} />
@@ -65,13 +71,13 @@ function NotificationRow({ notification, onClose }: { notification: InAppNotific
         </View>
         <View style={styles.copy}>
           <View style={styles.titleRow}>
-            <Text numberOfLines={1} style={[styles.title, { color: unread ? theme.ink : theme.muted }, unread ? fonts.bold : fonts.medium]}>{notification.title}</Text>
-            <Text style={[styles.time, { color: theme.muted }, fonts.medium]}>{relativeTime(notification.createdAt)}</Text>
+            <Text numberOfLines={1} style={[styles.title, { color: unread ? theme.ink : theme.muted }, unread ? fonts.bold : fonts.medium]}>{copyText(notification.title)}</Text>
+            <Text style={[styles.time, { color: theme.muted }, fonts.medium]}>{relativeTime(notification.createdAt, locale)}</Text>
           </View>
-          {notification.description ? <Text numberOfLines={2} style={[styles.description, { color: theme.muted }, fonts.regular]}>{notification.description}</Text> : null}
+          {notification.description ? <Text numberOfLines={2} style={[styles.description, { color: theme.muted }, fonts.regular]}>{copyText(notification.description)}</Text> : null}
         </View>
       </Pressable>
-      <Pressable accessibilityLabel={`${notification.title} 알림 삭제`} hitSlop={4} onPress={() => removeNotification(notification.id)} style={styles.removeButton}>
+      <Pressable accessibilityLabel={copyText("{0} 알림 삭제", [copyText(notification.title)])} hitSlop={4} onPress={() => removeNotification(notification.id)} style={styles.removeButton}>
         <X color={theme.muted} size={15} />
       </Pressable>
     </View>
@@ -79,20 +85,21 @@ function NotificationRow({ notification, onClose }: { notification: InAppNotific
 }
 
 export function NotificationPanel({ onClose, open }: { onClose: () => void; open: boolean }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   const { clearNotifications, markAllNotificationsRead, notifications, unreadCount } = useInAppNotifications();
   const actions = (
     <>
       {unreadCount > 0 ? (
-        <Pressable accessibilityLabel={`읽지 않은 알림 ${unreadCount}개 모두 읽음 처리`} onPress={markAllNotificationsRead} style={styles.actionButton}>
+        <Pressable accessibilityLabel={copyText("읽지 않은 알림 {0}개 모두 읽음 처리", [unreadCount])} onPress={markAllNotificationsRead} style={styles.actionButton}>
           <CheckCheck color={theme.muted} size={15} />
-          <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 13 }}>모두 읽음</Text>
+          <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 13 }}>{copyText("모두 읽음")}</Text>
         </Pressable>
       ) : null}
       {notifications.length > 0 ? (
-        <Pressable accessibilityLabel="알림 모두 비우기" onPress={clearNotifications} style={styles.actionButton}>
+        <Pressable accessibilityLabel={copyText("알림 모두 비우기")} onPress={clearNotifications} style={styles.actionButton}>
           <Trash2 color={theme.muted} size={15} />
-          <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 13 }}>비우기</Text>
+          <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 13 }}>{copyText("비우기")}</Text>
         </Pressable>
       ) : null}
     </>
@@ -104,7 +111,7 @@ export function NotificationPanel({ onClose, open }: { onClose: () => void; open
       onClose={onClose}
       open={open}
       scrollable={notifications.length > 0}
-      title="알림">
+      title={copyText("알림")}>
       {notifications.length > 0 ? (
         <View style={styles.list}>
           {notifications.map((notification) => <NotificationRow key={notification.id} notification={notification} onClose={onClose} />)}
@@ -112,8 +119,8 @@ export function NotificationPanel({ onClose, open }: { onClose: () => void; open
       ) : (
         <View style={styles.empty}>
           <Bell color={theme.muted} size={23} />
-          <Text style={{ color: theme.ink, ...fonts.bold, fontSize: 15, lineHeight: 22.5, marginTop: 8 }}>새 알림이 없습니다</Text>
-          <Text style={{ color: theme.muted, ...fonts.regular, fontSize: 13, lineHeight: 19.5, marginTop: 4 }}>새 소식이 도착하면 여기에 표시됩니다.</Text>
+          <Text style={{ color: theme.ink, ...fonts.bold, fontSize: 15, lineHeight: 22.5, marginTop: 8 }}>{copyText("새 알림이 없습니다")}</Text>
+          <Text style={{ color: theme.muted, ...fonts.regular, fontSize: 13, lineHeight: 19.5, marginTop: 4 }}>{copyText("새 소식이 도착하면 여기에 표시됩니다.")}</Text>
         </View>
       )}
     </BottomSheet>

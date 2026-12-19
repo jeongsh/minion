@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import Bell from 'lucide-react-native/icons/bell';
 import Camera from 'lucide-react-native/icons/camera';
 import Radio from 'lucide-react-native/icons/radio';
@@ -46,6 +47,7 @@ export function FanNotificationPreferenceSheet({
   teamColor: string;
   teamName: string;
 }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   const [pending, setPending] = useState(false);
   const [selection, setSelection] = useState<MobileTeamNotificationSelection>(EMPTY_SELECTION);
@@ -67,12 +69,12 @@ export function FanNotificationPreferenceSheet({
       maxHeight="92%"
       onClose={onClose}
       open={open}
-      title={`${teamName} 알림 설정`}
+      title={copyText("{0} 알림 설정", [teamName])}
     >
       {canConfigure ? (
         <>
-          <Text style={[styles.description, { color: theme.muted, ...fonts.regular }]}>받고 싶은 소식만 골라주세요. 선택하지 않아도 팔로우는 유지됩니다.</Text>
-          <View accessibilityLabel={`${teamName} 알림 종류`} style={styles.options}>
+          <Text style={[styles.description, { color: theme.muted, ...fonts.regular }]}>{copyText("받고 싶은 소식만 골라주세요. 선택하지 않아도 팔로우는 유지됩니다.")}</Text>
+          <View accessibilityLabel={copyText("{0} 알림 종류", [teamName])} style={styles.options}>
             {OPTIONS.map((option) => {
               const checked = selection[option.key];
               const Icon = option.icon;
@@ -94,8 +96,8 @@ export function FanNotificationPreferenceSheet({
                 >
                   <View style={[styles.icon, { backgroundColor: theme.surfaceMuted }]}><Icon color={checked ? teamColor : theme.muted} size={19} /></View>
                   <View style={styles.copy}>
-                    <Text style={[styles.optionTitle, { color: theme.ink, ...fonts.bold }]}>{option.title}</Text>
-                    <Text style={[styles.optionDescription, { color: theme.muted, ...fonts.regular }]}>{option.description}</Text>
+                    <Text style={[styles.optionTitle, { color: theme.ink, ...fonts.bold }]}>{copyText(option.title)}</Text>
+                    <Text style={[styles.optionDescription, { color: theme.muted, ...fonts.regular }]}>{copyText(option.description)}</Text>
                   </View>
                   <View style={[styles.switchTrack, { backgroundColor: checked ? teamColor : theme.border }]}><View style={[styles.switchKnob, { transform: [{ translateX: checked ? 20 : 0 }] }]} /></View>
                 </Pressable>
@@ -103,18 +105,18 @@ export function FanNotificationPreferenceSheet({
             })}
           </View>
           <View style={styles.actions}>
-            <Pressable disabled={pending} onPress={onClose} style={[styles.secondary, { borderColor: theme.border }]}><Text style={[styles.buttonText, { color: theme.muted, ...fonts.medium }]}>나중에</Text></Pressable>
+            <Pressable disabled={pending} onPress={onClose} style={[styles.secondary, { borderColor: theme.border }]}><Text style={[styles.buttonText, { color: theme.muted, ...fonts.medium }]}>{copyText("나중에")}</Text></Pressable>
             <Pressable disabled={pending} onPress={() => void save()} style={[styles.primary, { backgroundColor: teamColor, opacity: pending ? 0.55 : 1 }]}>
-              {pending ? <ActivityIndicator color="#ffffff" size="small" /> : <Text style={[styles.buttonText, { color: '#ffffff', ...fonts.medium }]}>{anySelected ? '선택 완료' : '알림 없이 팔로우'}</Text>}
+              {pending ? <ActivityIndicator color="#ffffff" size="small" /> : <Text style={[styles.buttonText, { color: '#ffffff', ...fonts.medium }]}>{anySelected ? copyText("선택 완료") : copyText("알림 없이 팔로우")}</Text>}
             </Pressable>
           </View>
         </>
       ) : (
         <>
-          <Text style={[styles.description, { color: theme.muted, ...fonts.regular }]}>로그인하면 경기, Instagram, 동영상 등 받고 싶은 팀 소식만 선택할 수 있어요.</Text>
+          <Text style={[styles.description, { color: theme.muted, ...fonts.regular }]}>{copyText("로그인하면 경기, Instagram, 동영상 등 받고 싶은 팀 소식만 선택할 수 있어요.")}</Text>
           <View style={styles.actions}>
-            <Pressable onPress={onClose} style={[styles.secondary, { borderColor: theme.border }]}><Text style={[styles.buttonText, { color: theme.muted, ...fonts.medium }]}>나중에</Text></Pressable>
-            <Pressable onPress={onLogin} style={[styles.primary, { backgroundColor: teamColor }]}><Text style={[styles.buttonText, { color: '#ffffff', ...fonts.medium }]}>로그인하고 설정</Text></Pressable>
+            <Pressable onPress={onClose} style={[styles.secondary, { borderColor: theme.border }]}><Text style={[styles.buttonText, { color: theme.muted, ...fonts.medium }]}>{copyText("나중에")}</Text></Pressable>
+            <Pressable onPress={onLogin} style={[styles.primary, { backgroundColor: teamColor }]}><Text style={[styles.buttonText, { color: '#ffffff', ...fonts.medium }]}>{copyText("로그인하고 설정")}</Text></Pressable>
           </View>
         </>
       )}

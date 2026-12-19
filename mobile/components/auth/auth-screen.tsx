@@ -1,3 +1,5 @@
+import { useLocale } from 'use-intl';
+import { useCopy } from "@/lib/i18n";
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import Check from 'lucide-react-native/icons/check';
@@ -18,6 +20,8 @@ const loginCharacter = require('@/assets/characters/pen-4.png');
 const signupCharacter = require('@/assets/characters/flag-3.png');
 
 export function AuthScreen({ mode }: { mode: Mode }) {
+  const locale = useLocale();
+  const copyText = useCopy();
   const router = useRouter();
   const params = useLocalSearchParams<{ error?: string; next?: string }>();
   const insets = useSafeAreaInsets();
@@ -46,14 +50,14 @@ export function AuthScreen({ mode }: { mode: Mode }) {
       setError(result.error);
       setMessage(result.message ?? null);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : '인증 처리 중 오류가 발생했습니다.');
+      setError(caught instanceof Error ? caught.message : copyText('인증 처리 중 오류가 발생했습니다.'));
     } finally { setPending(null); }
   };
 
   const submit = () => {
-    if (!configured) return setError('앱의 Supabase 공개 설정이 필요합니다.');
-    if (!email.trim() || password.length < 6) return setError('이메일과 6자 이상의 비밀번호를 입력해주세요.');
-    if (mode === 'signup' && (!ageConfirmed || !termsAccepted || !privacyAccepted)) return setError('만 14세 이상 확인과 필수 약관에 동의해주세요.');
+    if (!configured) return setError(copyText('앱의 Supabase 공개 설정이 필요합니다.'));
+    if (!email.trim() || password.length < 6) return setError(copyText('이메일과 6자 이상의 비밀번호를 입력해주세요.'));
+    if (mode === 'signup' && (!ageConfirmed || !termsAccepted || !privacyAccepted)) return setError(copyText('만 14세 이상 확인과 필수 약관에 동의해주세요.'));
     void run('email', () => mode === 'login' ? signInWithEmail(email, password, returnTo) : signUpWithEmail(email, password, favoriteTeamReturnTo));
   };
 
@@ -67,9 +71,9 @@ export function AuthScreen({ mode }: { mode: Mode }) {
 
   const consentGroup = (
     <View style={[styles.consentGroup, { backgroundColor: theme.surfaceMuted, borderColor: theme.border }]}>
-      <ConsentCheck checked={ageConfirmed} label="만 14세 이상" onPress={() => setAgeConfirmed((value) => !value)} />
-      <ConsentCheck checked={termsAccepted} label="이용약관 동의" link="보기" onLinkPress={() => void Linking.openURL(`${mobileApiOrigin}/terms`)} onPress={() => setTermsAccepted((value) => !value)} />
-      <ConsentCheck checked={privacyAccepted} label="개인정보 수집·이용 동의" link="보기" onLinkPress={() => void Linking.openURL(`${mobileApiOrigin}/privacy`)} onPress={() => setPrivacyAccepted((value) => !value)} />
+      <ConsentCheck checked={ageConfirmed} label={copyText("만 14세 이상")} onPress={() => setAgeConfirmed((value) => !value)} />
+      <ConsentCheck checked={termsAccepted} label={copyText("이용약관 동의")} link={copyText("보기")} onLinkPress={() => void Linking.openURL(`${mobileApiOrigin}/terms?lang=${locale}`)} onPress={() => setTermsAccepted((value) => !value)} />
+      <ConsentCheck checked={privacyAccepted} label={copyText("개인정보 수집·이용 동의")} link={copyText("보기")} onLinkPress={() => void Linking.openURL(`${mobileApiOrigin}/privacy?lang=${locale}`)} onPress={() => setPrivacyAccepted((value) => !value)} />
     </View>
   );
 
@@ -77,10 +81,10 @@ export function AuthScreen({ mode }: { mode: Mode }) {
     return (
       <KeyboardAwareView style={[styles.screen, { backgroundColor: theme.pageBackground }]}>
         <View style={[styles.header, { borderBottomColor: colorScheme === 'dark' ? '#343840' : '#e8e8eb', height: insets.top + 56, paddingTop: insets.top }]}>
-          <Pressable accessibilityLabel="이전 화면" onPress={() => router.replace('/')} style={styles.headerBack}>
+          <Pressable accessibilityLabel={copyText("이전 화면")} onPress={() => router.replace('/')} style={styles.headerBack}>
             <ChevronLeft color={theme.ink} size={22} />
           </Pressable>
-          <Text numberOfLines={1} style={[styles.headerTitle, { color: theme.ink, ...fonts.black }]}>로그인</Text>
+          <Text numberOfLines={1} style={[styles.headerTitle, { color: theme.ink, ...fonts.black }]}>{copyText("로그인")}</Text>
           <View style={styles.headerSide} />
         </View>
         <ScrollView
@@ -91,14 +95,14 @@ export function AuthScreen({ mode }: { mode: Mode }) {
             <View style={styles.loginIntro}>
               <View style={styles.loginIntroCopy}>
                 <Text style={[styles.loginBrand, { ...fonts.black }]}>MINION.</Text>
-                <Text style={[styles.loginTitle, { ...fonts.display }]}>{title}</Text>
-                <Text style={[styles.loginDescription, { ...fonts.bold }]}>{description}</Text>
+                <Text style={[styles.loginTitle, { ...fonts.display }]}>{copyText(title)}</Text>
+                <Text style={[styles.loginDescription, { ...fonts.bold }]}>{copyText(description)}</Text>
               </View>
               <Image contentFit="contain" contentPosition="bottom" source={loginCharacter} style={styles.loginCharacter} />
             </View>
             <View style={styles.loginFormWrap}>
               <View style={styles.emailForm}>
-                <Field label="이메일">
+                <Field label={copyText("이메일")}>
                   <TextInput
                     autoCapitalize="none"
                     autoComplete="email"
@@ -108,7 +112,7 @@ export function AuthScreen({ mode }: { mode: Mode }) {
                     value={email}
                   />
                 </Field>
-                <Field label="비밀번호">
+                <Field label={copyText("비밀번호")}>
                   <TextInput
                     autoCapitalize="none"
                     autoComplete="current-password"
@@ -118,28 +122,28 @@ export function AuthScreen({ mode }: { mode: Mode }) {
                     value={password}
                   />
                 </Field>
-                {error ? <Text accessibilityRole="alert" style={styles.loginError}>{error}</Text> : null}
-                {message ? <Text style={[styles.loginMessage, { color: theme.text, ...fonts.regular }]}>{message}</Text> : null}
+                {error ? <Text accessibilityRole="alert" style={styles.loginError}>{copyText(error)}</Text> : null}
+                {message ? <Text style={[styles.loginMessage, { color: theme.text, ...fonts.regular }]}>{copyText(message)}</Text> : null}
                 <Pressable disabled={loginDisabled} onPress={() => startLogin(submit)} style={[styles.loginPrimary, { opacity: loginDisabled ? 0.5 : 1 }]}>
-                  {pending === 'email' ? <ActivityIndicator color="#ffffff" /> : <Text style={[styles.loginPrimaryText, { ...fonts.black }]}>로그인</Text>}
+                  {pending === 'email' ? <ActivityIndicator color="#ffffff" /> : <Text style={[styles.loginPrimaryText, { ...fonts.black }]}>{copyText("로그인")}</Text>}
                 </Pressable>
                 <Text style={[styles.accountLinks, { color: formMuted, ...fonts.regular }]}>
-                  계정이 없으신가요?{' '}
-                  <Text onPress={() => router.replace(`/signup?next=${encodeURIComponent(returnTo)}` as never)} style={[styles.inlineLink, { color: theme.ink, ...fonts.bold }]}>회원가입</Text>
+                  {copyText("계정이 없으신가요?")}{' '}
+                  <Text onPress={() => router.replace(`/signup?next=${encodeURIComponent(returnTo)}` as never)} style={[styles.inlineLink, { color: theme.ink, ...fonts.bold }]}>{copyText("회원가입")}</Text>
                   {' · '}
-                  <Text onPress={() => void Linking.openURL(`${mobileApiOrigin}/forgot-password`)} style={[styles.inlineLink, { color: theme.ink, ...fonts.bold }]}>비밀번호 재설정</Text>
+                  <Text onPress={() => void Linking.openURL(`${mobileApiOrigin}/forgot-password`)} style={[styles.inlineLink, { color: theme.ink, ...fonts.bold }]}>{copyText("비밀번호 재설정")}</Text>
                 </Text>
               </View>
               <View style={styles.loginDivider}>
                 <View style={[styles.rule, { backgroundColor: theme.border }]} />
-                <Text style={[styles.dividerText, { color: theme.muted, ...fonts.medium }]}>또는</Text>
+                <Text style={[styles.dividerText, { color: theme.muted, ...fonts.medium }]}>{copyText("또는")}</Text>
                 <View style={[styles.rule, { backgroundColor: theme.border }]} />
               </View>
               <View style={styles.socialList}>
-                {Platform.OS === 'ios' ? <SocialButton compact disabled={loginDisabled} icon={<AppleIcon />} label="Apple로 계속하기" onPress={() => startLogin(() => void run('apple', () => signInWithOAuth('apple', returnTo)))} pending={pending === 'apple'} text="#ffffff" tone="#000000" /> : null}
-                <SocialButton border={colorScheme === 'dark' ? '#8e918f' : '#747775'} compact disabled={loginDisabled} icon={<GoogleIcon />} label="구글로 계속하기" onPress={() => startLogin(() => void run('google', () => signInWithOAuth('google', returnTo)))} pending={pending === 'google'} text={colorScheme === 'dark' ? '#e3e3e3' : '#1f1f1f'} tone={colorScheme === 'dark' ? '#131314' : '#ffffff'} />
-                <SocialButton compact disabled={loginDisabled} icon={<KakaoIcon />} label="카카오로 계속하기" onPress={() => startLogin(() => void run('kakao', () => signInWithOAuth('kakao', returnTo)))} pending={pending === 'kakao'} text="#191600" tone="#fee500" />
-                <SocialButton compact disabled={loginDisabled} icon={<NaverIcon />} label="네이버로 계속하기" onPress={() => startLogin(() => void run('naver', () => signInWithOAuth('naver', returnTo)))} pending={pending === 'naver'} text="#ffffff" tone="#03c75a" />
+                {Platform.OS === 'ios' ? <SocialButton compact disabled={loginDisabled} icon={<AppleIcon />} label={copyText("Apple로 계속하기")} onPress={() => startLogin(() => void run('apple', () => signInWithOAuth('apple', returnTo)))} pending={pending === 'apple'} text="#ffffff" tone="#000000" /> : null}
+                <SocialButton border={colorScheme === 'dark' ? '#8e918f' : '#747775'} compact disabled={loginDisabled} icon={<GoogleIcon />} label={copyText("구글로 계속하기")} onPress={() => startLogin(() => void run('google', () => signInWithOAuth('google', returnTo)))} pending={pending === 'google'} text={colorScheme === 'dark' ? '#e3e3e3' : '#1f1f1f'} tone={colorScheme === 'dark' ? '#131314' : '#ffffff'} />
+                <SocialButton compact disabled={loginDisabled} icon={<KakaoIcon />} label={copyText("카카오로 계속하기")} onPress={() => startLogin(() => void run('kakao', () => signInWithOAuth('kakao', returnTo)))} pending={pending === 'kakao'} text="#191600" tone="#fee500" />
+                <SocialButton compact disabled={loginDisabled} icon={<NaverIcon />} label={copyText("네이버로 계속하기")} onPress={() => startLogin(() => void run('naver', () => signInWithOAuth('naver', returnTo)))} pending={pending === 'naver'} text="#ffffff" tone="#03c75a" />
               </View>
             </View>
           </View>
@@ -151,25 +155,25 @@ export function AuthScreen({ mode }: { mode: Mode }) {
   return (
     <KeyboardAwareView style={{ backgroundColor: theme.pageBackground, flex: 1 }}>
       <ScrollView contentContainerStyle={[styles.page, { paddingBottom: insets.bottom + 24, paddingTop: insets.top + 12 }]} keyboardShouldPersistTaps="handled">
-        <Pressable accessibilityLabel="뒤로" onPress={() => router.back()} style={styles.back}><ChevronLeft color={theme.ink} size={22} /></Pressable>
+        <Pressable accessibilityLabel={copyText("뒤로")} onPress={() => router.back()} style={styles.back}><ChevronLeft color={theme.ink} size={22} /></Pressable>
         <View style={[styles.shell, { backgroundColor: theme.surface, borderColor: theme.border }]}>
           <View style={styles.intro}>
-            <View style={styles.introCopy}><Text style={[styles.brand, { ...fonts.black }]}>MINION.</Text><Text style={[styles.title, { ...fonts.display }]}>{title}</Text><Text style={[styles.description, { ...fonts.bold }]}>{description}</Text></View>
+            <View style={styles.introCopy}><Text style={[styles.brand, { ...fonts.black }]}>MINION.</Text><Text style={[styles.title, { ...fonts.display }]}>{copyText(title)}</Text><Text style={[styles.description, { ...fonts.bold }]}>{copyText(description)}</Text></View>
             <Image contentFit="contain" contentPosition="bottom" source={signupCharacter} style={styles.character} />
           </View>
           <View style={styles.form}>
-            {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
-            {message ? <Text style={[styles.message, { color: theme.text }]}>{message}</Text> : null}
+            {error ? <Text accessibilityRole="alert" style={styles.error}>{copyText(error)}</Text> : null}
+            {message ? <Text style={[styles.message, { color: theme.text }]}>{copyText(message)}</Text> : null}
 
             {showEmailForm ? (
               <View style={styles.expandedEmailForm}>
                 <Pressable onPress={() => setShowEmailForm(false)}>
-                  <Text style={[styles.collapseEmail, { color: theme.muted, ...fonts.medium }]}>← 이메일 가입 접기</Text>
+                  <Text style={[styles.collapseEmail, { color: theme.muted, ...fonts.medium }]}>{copyText("← 이메일 가입 접기")}</Text>
                 </Pressable>
-                <Field label="이메일"><TextInput autoCapitalize="none" autoComplete="email" keyboardType="email-address" onChangeText={setEmail} placeholder="fan@minion.gg" placeholderTextColor={theme.muted} style={[styles.input, { borderColor: theme.border, color: theme.ink, ...fonts.regular }]} value={email} /></Field>
-                <Field label="비밀번호"><TextInput autoCapitalize="none" autoComplete="new-password" onChangeText={setPassword} placeholder="6자 이상" placeholderTextColor={theme.muted} secureTextEntry style={[styles.input, { borderColor: theme.border, color: theme.ink, ...fonts.regular }]} value={password} /></Field>
+                <Field label={copyText("이메일")}><TextInput autoCapitalize="none" autoComplete="email" keyboardType="email-address" onChangeText={setEmail} placeholder="fan@minion.gg" placeholderTextColor={theme.muted} style={[styles.input, { borderColor: theme.border, color: theme.ink, ...fonts.regular }]} value={email} /></Field>
+                <Field label={copyText("비밀번호")}><TextInput autoCapitalize="none" autoComplete="new-password" onChangeText={setPassword} placeholder={copyText("6자 이상")} placeholderTextColor={theme.muted} secureTextEntry style={[styles.input, { borderColor: theme.border, color: theme.ink, ...fonts.regular }]} value={password} /></Field>
                 {consentGroup}
-                <Pressable disabled={Boolean(pending)} onPress={submit} style={[styles.primary, { backgroundColor: theme.accent, opacity: pending ? 0.65 : 1 }]}>{pending === 'email' ? <ActivityIndicator color="#061018" /> : <Text style={[styles.primaryText, { ...fonts.medium }]}>회원가입</Text>}</Pressable>
+                <Pressable disabled={Boolean(pending)} onPress={submit} style={[styles.primary, { backgroundColor: theme.accent, opacity: pending ? 0.65 : 1 }]}>{pending === 'email' ? <ActivityIndicator color="#061018" /> : <Text style={[styles.primaryText, { ...fonts.medium }]}>{copyText("회원가입")}</Text>}</Pressable>
               </View>
             ) : (
               <Pressable
@@ -178,21 +182,21 @@ export function AuthScreen({ mode }: { mode: Mode }) {
                 style={[styles.emailChoice, { backgroundColor: theme.surface, borderColor: theme.border, opacity: pending ? 0.5 : 1 }]}
               >
                 <Mail color={theme.ink} size={16} />
-                <Text style={[styles.emailChoiceText, { color: theme.ink, ...fonts.medium }]}>이메일로 가입하기</Text>
+                <Text style={[styles.emailChoiceText, { color: theme.ink, ...fonts.medium }]}>{copyText("이메일로 가입하기")}</Text>
               </Pressable>
             )}
 
-            <Pressable onPress={() => router.replace(`/login?next=${encodeURIComponent(returnTo)}` as never)}><Text style={[styles.switchMode, { color: theme.muted, ...fonts.medium }]}>이미 계정이 있으신가요?  로그인</Text></Pressable>
+            <Pressable onPress={() => router.replace(`/login?next=${encodeURIComponent(returnTo)}` as never)}><Text style={[styles.switchMode, { color: theme.muted, ...fonts.medium }]}>{copyText("이미 계정이 있으신가요?  로그인")}</Text></Pressable>
             {!showEmailForm ? (
               <>
-                <View style={styles.or}><View style={[styles.rule, { backgroundColor: theme.border }]} /><Text style={[styles.dividerText, { color: theme.muted, ...fonts.medium }]}>또는</Text><View style={[styles.rule, { backgroundColor: theme.border }]} /></View>
+                <View style={styles.or}><View style={[styles.rule, { backgroundColor: theme.border }]} /><Text style={[styles.dividerText, { color: theme.muted, ...fonts.medium }]}>{copyText("또는")}</Text><View style={[styles.rule, { backgroundColor: theme.border }]} /></View>
                 <View style={styles.socialList}>
-                  {Platform.OS === 'ios' ? <SocialButton compact disabled={socialSignupDisabled} icon={<AppleIcon />} label="Apple로 회원가입" onPress={() => startSocialSignup('apple')} pending={pending === 'apple'} text="#ffffff" tone="#000000" /> : null}
-                  <SocialButton border={colorScheme === 'dark' ? '#8e918f' : '#747775'} compact disabled={socialSignupDisabled} icon={<GoogleIcon />} label="구글로 회원가입" onPress={() => startSocialSignup('google')} pending={pending === 'google'} text={colorScheme === 'dark' ? '#e3e3e3' : '#1f1f1f'} tone={colorScheme === 'dark' ? '#131314' : '#ffffff'} />
-                  <SocialButton compact disabled={socialSignupDisabled} icon={<KakaoIcon />} label="카카오로 회원가입" onPress={() => startSocialSignup('kakao')} pending={pending === 'kakao'} text="#191600" tone="#fee500" />
-                  <SocialButton compact disabled={socialSignupDisabled} icon={<NaverIcon />} label="네이버로 회원가입" onPress={() => startSocialSignup('naver')} pending={pending === 'naver'} text="#ffffff" tone="#03c75a" />
+                  {Platform.OS === 'ios' ? <SocialButton compact disabled={socialSignupDisabled} icon={<AppleIcon />} label={copyText("Apple로 회원가입")} onPress={() => startSocialSignup('apple')} pending={pending === 'apple'} text="#ffffff" tone="#000000" /> : null}
+                  <SocialButton border={colorScheme === 'dark' ? '#8e918f' : '#747775'} compact disabled={socialSignupDisabled} icon={<GoogleIcon />} label={copyText("구글로 회원가입")} onPress={() => startSocialSignup('google')} pending={pending === 'google'} text={colorScheme === 'dark' ? '#e3e3e3' : '#1f1f1f'} tone={colorScheme === 'dark' ? '#131314' : '#ffffff'} />
+                  <SocialButton compact disabled={socialSignupDisabled} icon={<KakaoIcon />} label={copyText("카카오로 회원가입")} onPress={() => startSocialSignup('kakao')} pending={pending === 'kakao'} text="#191600" tone="#fee500" />
+                  <SocialButton compact disabled={socialSignupDisabled} icon={<NaverIcon />} label={copyText("네이버로 회원가입")} onPress={() => startSocialSignup('naver')} pending={pending === 'naver'} text="#ffffff" tone="#03c75a" />
                 </View>
-                <Text style={[styles.consentNotice, { color: theme.muted, ...fonts.regular }]}>계속 진행하면 만 14세 이상이며 <Text onPress={() => void Linking.openURL(`${mobileApiOrigin}/terms`)} style={styles.noticeLink}>이용약관</Text> 및 <Text onPress={() => void Linking.openURL(`${mobileApiOrigin}/privacy`)} style={styles.noticeLink}>개인정보처리방침</Text>에 동의하는 것으로 간주합니다.</Text>
+                <Text style={[styles.consentNotice, { color: theme.muted, ...fonts.regular }]}>{copyText("계속 진행하면 만 14세 이상이며")} <Text onPress={() => void Linking.openURL(`${mobileApiOrigin}/terms?lang=${locale}`)} style={styles.noticeLink}>{copyText("이용약관")}</Text> {copyText("및")} <Text onPress={() => void Linking.openURL(`${mobileApiOrigin}/privacy?lang=${locale}`)} style={styles.noticeLink}>{copyText("개인정보처리방침")}</Text>{copyText("에 동의하는 것으로 간주합니다.")}</Text>
               </>
             ) : null}
           </View>
@@ -202,14 +206,18 @@ export function AuthScreen({ mode }: { mode: Mode }) {
   );
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) { const { fonts, theme } = useMinionTheme(); return <View style={styles.field}><Text style={{ color: theme.ink, ...fonts.medium, fontSize: 14, lineHeight: 20 }}>{label}</Text>{children}</View>; }
-function SocialButton({ border, compact = false, disabled, icon, label, onPress, pending, text, tone }: { border?: string; compact?: boolean; disabled: boolean; icon?: React.ReactNode; label: string; onPress: () => void; pending: boolean; text: string; tone: string }) { const { fonts } = useMinionTheme(); return <Pressable disabled={disabled} onPress={onPress} style={[styles.social, compact && styles.socialCompact, { backgroundColor: tone, borderColor: border ?? tone, opacity: disabled && !pending ? 0.5 : 1 }]}>{pending ? <ActivityIndicator color={text} /> : <View style={styles.socialContent}>{icon}<Text style={{ color: text, ...fonts.medium, fontSize: compact ? 13 : 14 }}>{label}</Text></View>}</Pressable>; }
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  const copyText = useCopy(); const { fonts, theme } = useMinionTheme(); return <View style={styles.field}><Text style={{ color: theme.ink, ...fonts.medium, fontSize: 14, lineHeight: 20 }}>{copyText(label)}</Text>{children}</View>; }
+function SocialButton({ border, compact = false, disabled, icon, label, onPress, pending, text, tone }: { border?: string; compact?: boolean; disabled: boolean; icon?: React.ReactNode; label: string; onPress: () => void; pending: boolean; text: string; tone: string }) {
+  const copyText = useCopy(); const { fonts } = useMinionTheme(); return <Pressable disabled={disabled} onPress={onPress} style={[styles.social, compact && styles.socialCompact, { backgroundColor: tone, borderColor: border ?? tone, opacity: disabled && !pending ? 0.5 : 1 }]}>{pending ? <ActivityIndicator color={text} /> : <View style={styles.socialContent}>{icon}<Text style={{ color: text, ...fonts.medium, fontSize: compact ? 13 : 14 }}>{copyText(label)}</Text></View>}</Pressable>; }
 
 function ConsentCheck({ checked, label, link, onLinkPress, onPress }: { checked: boolean; label: string; link?: string; onLinkPress?: () => void; onPress: () => void }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   return (
     <View style={styles.consentRow}>
       <Pressable
+        accessibilityLabel={label}
         accessibilityRole="checkbox"
         accessibilityState={{ checked }}
         hitSlop={6}
@@ -219,9 +227,9 @@ function ConsentCheck({ checked, label, link, onLinkPress, onPress }: { checked:
         {checked ? <Check color={theme.surface} size={12} strokeWidth={3} /> : null}
       </Pressable>
       <Pressable onPress={onPress} style={styles.consentLabelPressable}>
-        <Text style={[styles.consentLabel, { color: theme.text, ...fonts.medium }]}>{label} <Text style={styles.requiredText}>(필수)</Text></Text>
+        <Text style={[styles.consentLabel, { color: theme.text, ...fonts.medium }]}>{copyText(label)} <Text style={styles.requiredText}>{copyText("(필수)")}</Text></Text>
       </Pressable>
-      {link && onLinkPress ? <Text onPress={onLinkPress} style={[styles.consentLink, { color: theme.muted, ...fonts.medium }]}>{link}</Text> : null}
+      {link && onLinkPress ? <Text onPress={onLinkPress} style={[styles.consentLink, { color: theme.muted, ...fonts.medium }]}>{copyText(link)}</Text> : null}
     </View>
   );
 }

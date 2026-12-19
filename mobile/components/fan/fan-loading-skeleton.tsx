@@ -1,9 +1,11 @@
+import { useCopy } from "@/lib/i18n";
 import { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 
 import { useMinionTheme } from '@/hooks/use-minion-theme';
 
 export function FanLoadingSkeleton({ section = 'home' }: { section?: 'home' | 'players' | 'schedule' | 'social' | 'videos' }) {
+  const copyText = useCopy();
   const { theme } = useMinionTheme();
   const opacity = useRef(new Animated.Value(0.55)).current;
 
@@ -17,23 +19,23 @@ export function FanLoadingSkeleton({ section = 'home' }: { section?: 'home' | 'p
   }, [opacity]);
 
   if (section === 'players') {
-    return <Animated.View accessibilityLabel="선수단을 불러오는 중입니다" style={[styles.grid, { opacity }]}>{Array.from({ length: 8 }, (_, index) => <View key={index} style={[styles.player, { backgroundColor: theme.card, borderColor: theme.border }]}><View style={[styles.playerImage, { backgroundColor: theme.surfaceMuted }]} /><Bone height={16} width="56%" /><Bone height={13} width="76%" /></View>)}</Animated.View>;
+    return <Animated.View accessibilityLabel={copyText("선수단을 불러오는 중입니다")} style={[styles.grid, { opacity }]}>{Array.from({ length: 8 }, (_, index) => <View key={index} style={[styles.player, { backgroundColor: theme.card, borderColor: theme.border }]}><View style={[styles.playerImage, { backgroundColor: theme.surfaceMuted }]} /><Bone height={16} width="56%" /><Bone height={13} width="76%" /></View>)}</Animated.View>;
   }
 
   if (section === 'social') {
-    return <Animated.View accessibilityLabel="소셜 피드를 불러오는 중입니다" style={[styles.socialGrid, { opacity }]}>{Array.from({ length: 12 }, (_, index) => <View key={index} style={[styles.social, { backgroundColor: theme.surfaceMuted }]} />)}</Animated.View>;
+    return <Animated.View accessibilityLabel={copyText("소셜 피드를 불러오는 중입니다")} style={[styles.socialGrid, { opacity }]}>{Array.from({ length: 12 }, (_, index) => <View key={index} style={[styles.social, { backgroundColor: theme.surfaceMuted }]} />)}</Animated.View>;
   }
 
   if (section === 'videos') {
-    return <Animated.View accessibilityLabel="영상을 불러오는 중입니다" style={[styles.grid, { opacity }]}>{Array.from({ length: 8 }, (_, index) => <View key={index} style={styles.video}><View style={[styles.videoImage, { backgroundColor: theme.surfaceMuted }]} /><Bone height={13} width="94%" /><Bone height={12} width="45%" /></View>)}</Animated.View>;
+    return <Animated.View accessibilityLabel={copyText("영상을 불러오는 중입니다")} style={[styles.grid, { opacity }]}>{Array.from({ length: 8 }, (_, index) => <View key={index} style={styles.video}><View style={[styles.videoImage, { backgroundColor: theme.surfaceMuted }]} /><Bone height={13} width="94%" /><Bone height={12} width="45%" /></View>)}</Animated.View>;
   }
 
   if (section === 'schedule') {
-    return <Animated.View accessibilityLabel="경기 일정을 불러오는 중입니다" style={[styles.schedule, { opacity }]}><Bone height={25} width="32%" />{Array.from({ length: 3 }, (_, index) => <View key={index} style={[styles.scheduleCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>{Array.from({ length: 2 }, (_, row) => <View key={row} style={styles.scheduleRow}><Bone height={14} width={42} /><Bone height={30} width="68%" /></View>)}</View>)}</Animated.View>;
+    return <Animated.View accessibilityLabel={copyText("경기 일정을 불러오는 중입니다")} style={[styles.schedule, { opacity }]}><Bone height={25} width="32%" />{Array.from({ length: 3 }, (_, index) => <View key={index} style={[styles.scheduleCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>{Array.from({ length: 2 }, (_, row) => <View key={row} style={styles.scheduleRow}><Bone height={14} width={42} /><Bone height={30} width="68%" /></View>)}</View>)}</Animated.View>;
   }
 
   return (
-    <Animated.View accessibilityLabel="팬페이지를 불러오는 중입니다" style={[styles.home, { opacity }]}>
+    <Animated.View accessibilityLabel={copyText("팬페이지를 불러오는 중입니다")} style={[styles.home, { opacity }]}>
       <View style={[styles.hero, { backgroundColor: theme.surfaceMuted }]}><View style={[styles.logo, { backgroundColor: theme.surface }]} /><View style={styles.heroText}><Bone height={24} width="68%" /><Bone height={38} width={172} /></View></View>
       <HomeSection themeColor={theme.surfaceMuted} kind="match" />
       <HomeSection themeColor={theme.surfaceMuted} kind="community" />

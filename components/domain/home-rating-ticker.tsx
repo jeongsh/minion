@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -8,6 +9,7 @@ import type { HomeRatingReview } from "@/lib/data/home-rating-reviews";
 import styles from "./home-rating-ticker.module.css";
 
 export function HomeRatingTicker({ items }: { items: HomeRatingReview[] }) {
+  const copyText = useCopy();
   const [index, setIndex] = useState(0);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -41,7 +43,7 @@ export function HomeRatingTicker({ items }: { items: HomeRatingReview[] }) {
   if (!item) return null;
 
   return (
-    <section aria-label="최근 경기 한줄평" className={`hidden md:block ${styles.ticker}`}
+    <section aria-label={copyText("최근 경기 한줄평")} className={`hidden md:block ${styles.ticker}`}
       onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
       onFocusCapture={() => setFocused(true)}
       onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}>
@@ -60,7 +62,7 @@ export function HomeRatingTicker({ items }: { items: HomeRatingReview[] }) {
               </span>
           </div>
         }>
-        최근 경기 한줄평
+        {copyText("최근 경기 한줄평")}
       </SectionHeading>
       </Link>
     </section>

@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { Image } from 'expo-image';
 import * as Linking from 'expo-linking';
 import { useLocalSearchParams } from 'expo-router';
@@ -40,21 +41,23 @@ function SocialIcon({ id, color }: { id: string; color: string }) {
 }
 
 function SectionHeading({ caption, children }: { caption?: string; children: string }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   return (
     <View style={styles.sectionHeading}>
       <Text style={{ color: theme.ink, ...fonts.display, fontSize: 16, lineHeight: 22 }}>{children}</Text>
-      {caption ? <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 14, lineHeight: 20 }}>{caption}</Text> : null}
+      {caption ? <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 14, lineHeight: 20 }}>{copyText(caption)}</Text> : null}
     </View>
   );
 }
 
 function Profile({ accent, data }: { accent: string; data: MobilePlayerDetailDto }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   const imageUrl = resolveApiAssetUrl(data.player.profileImage?.url);
   const teamLogoUrl = resolveApiAssetUrl(data.team?.logo?.url);
   return (
-    <View accessibilityLabel={`${data.player.name} 프로필`} style={styles.profile}>
+    <View accessibilityLabel={copyText("{0} 프로필", [data.player.name])} style={styles.profile}>
       <View style={[styles.profileImage, { backgroundColor: theme.card }]}>
         {imageUrl ? <Image accessibilityLabel={data.player.name} contentFit="cover" contentPosition="top" source={{ uri: imageUrl }} style={StyleSheet.absoluteFill} transition={120} /> : null}
         <View style={[styles.positionBadge, { backgroundColor: accent }]}>
@@ -66,12 +69,12 @@ function Profile({ accent, data }: { accent: string; data: MobilePlayerDetailDto
         {data.player.realName ? <Text numberOfLines={1} style={{ color: theme.muted, ...fonts.regular, fontSize: 14, lineHeight: 20, marginTop: 4 }}>{data.player.realName}</Text> : null}
         <View style={styles.profileBottom}>
           <View style={styles.profileTeam}>
-            {teamLogoUrl ? <Image accessibilityLabel={data.team?.name} contentFit="contain" source={{ uri: teamLogoUrl }} style={styles.profileTeamLogo} /> : null}
+            {teamLogoUrl ? <Image accessibilityLabel={data.team?.name && copyText(data.team.name)} contentFit="contain" source={{ uri: teamLogoUrl }} style={styles.profileTeamLogo} /> : null}
             <Text numberOfLines={1} style={{ color: theme.ink, ...fonts.medium, fontSize: 13, lineHeight: 20 }}>{data.team?.shortName ?? 'FA'}</Text>
           </View>
           <View style={styles.socials}>
             {data.player.socialLinks.map((link) => (
-              <Pressable accessibilityLabel={link.label} accessibilityRole="link" key={link.id} onPress={() => void Linking.openURL(link.url)} style={[styles.socialButton, { borderColor: theme.border }]}>
+              <Pressable accessibilityLabel={copyText(link.label)} accessibilityRole="link" key={link.id} onPress={() => void Linking.openURL(link.url)} style={[styles.socialButton, { borderColor: theme.border }]}>
                 <SocialIcon color={theme.ink} id={link.id} />
               </Pressable>
             ))}
@@ -83,22 +86,23 @@ function Profile({ accent, data }: { accent: string; data: MobilePlayerDetailDto
 }
 
 function TeamMeta({ accent, data }: { accent: string; data: MobilePlayerDetailDto }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   const teamLogoUrl = resolveApiAssetUrl(data.team?.logo?.url);
   return (
     <View style={[styles.teamStrip, { backgroundColor: theme.surface, borderColor: theme.border }]}>
       <View style={styles.teamStripTop}>
         <View style={styles.metaGroup}>
-          <Text style={{ color: theme.muted, ...fonts.regular, fontSize: 13, lineHeight: 20 }}>팀</Text>
-          {teamLogoUrl ? <Image accessibilityLabel={data.team?.name} contentFit="contain" source={{ uri: teamLogoUrl }} style={styles.teamLogo} /> : <Text style={{ color: theme.ink, ...fonts.medium, fontSize: 14 }}>{data.team?.shortName ?? '-'}</Text>}
+          <Text style={{ color: theme.muted, ...fonts.regular, fontSize: 13, lineHeight: 20 }}>{copyText("팀")}</Text>
+          {teamLogoUrl ? <Image accessibilityLabel={data.team?.name && copyText(data.team.name)} contentFit="contain" source={{ uri: teamLogoUrl }} style={styles.teamLogo} /> : <Text style={{ color: theme.ink, ...fonts.medium, fontSize: 14 }}>{data.team?.shortName ?? '-'}</Text>}
         </View>
         <View style={styles.metaGroup}>
-          <Text style={{ color: theme.muted, ...fonts.regular, fontSize: 14, lineHeight: 20 }}>순위</Text>
-          <Text style={{ color: accent, ...fonts.medium, fontSize: 16, lineHeight: 24 }}>{data.teamMeta.rank == null ? '-' : `${data.teamMeta.rank}위`}</Text>
+          <Text style={{ color: theme.muted, ...fonts.regular, fontSize: 14, lineHeight: 20 }}>{copyText("순위")}</Text>
+          <Text style={{ color: accent, ...fonts.medium, fontSize: 16, lineHeight: 24 }}>{data.teamMeta.rank == null ? '-' : copyText("{0}위", [data.teamMeta.rank])}</Text>
         </View>
       </View>
       <View style={styles.metaGroup}>
-        <Text style={{ color: theme.muted, ...fonts.regular, fontSize: 14, lineHeight: 20 }}>최근 5경기</Text>
+        <Text style={{ color: theme.muted, ...fonts.regular, fontSize: 14, lineHeight: 20 }}>{copyText("최근 5경기")}</Text>
         <Text style={{ color: theme.ink, ...fonts.medium, fontSize: 16, letterSpacing: 0.4, lineHeight: 24 }}>{data.teamMeta.recent || '-'}</Text>
       </View>
     </View>
@@ -106,31 +110,33 @@ function TeamMeta({ accent, data }: { accent: string; data: MobilePlayerDetailDt
 }
 
 function StatsSection({ accent, data }: { accent: string; data: MobilePlayerDetailDto }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   return (
-    <View accessibilityLabel="선수 지표">
+    <View accessibilityLabel={copyText("선수 지표")}>
       <View style={styles.statsHeading}>
-        <Text style={{ color: theme.ink, ...fonts.display, fontSize: 16, lineHeight: 22 }}>선수 지표</Text>
+        <Text style={{ color: theme.ink, ...fonts.display, fontSize: 16, lineHeight: 22 }}>{copyText("선수 지표")}</Text>
         <View style={styles.legend}>
-          <View style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: accent }]} /><Text style={{ color: theme.muted, ...fonts.regular, fontSize: 13 }}>선수</Text></View>
-          <View style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: theme.muted }]} /><Text style={{ color: theme.muted, ...fonts.regular, fontSize: 13 }}>동 포지션 평균</Text></View>
+          <View style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: accent }]} /><Text style={{ color: theme.muted, ...fonts.regular, fontSize: 13 }}>{copyText("선수")}</Text></View>
+          <View style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: theme.muted }]} /><Text style={{ color: theme.muted, ...fonts.regular, fontSize: 13 }}>{copyText("동 포지션 평균")}</Text></View>
         </View>
       </View>
-      {data.axes.length ? <PlayerDetailRadar accent={accent} axes={data.axes} /> : <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 14 }}>표시할 경기 지표가 없습니다.</Text>}
+      {data.axes.length ? <PlayerDetailRadar accent={accent} axes={data.axes} /> : <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 14 }}>{copyText("표시할 경기 지표가 없습니다.")}</Text>}
     </View>
   );
 }
 
 function SeasonSummary({ data }: { data: MobilePlayerDetailDto }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   const headers = ['출전 세트', '승률', 'KDA', '최근 폼', '공식 POM'];
   const values = [String(data.season.setCount), percentValue(data.season.winRate), statValue(data.season.kda, 2), statValue(data.season.formScore), String(data.season.pomCount)];
   return (
     <View>
-      <SectionHeading caption={data.season.label}>시즌 요약</SectionHeading>
+      <SectionHeading caption={data.season.label}>{copyText("시즌 요약")}</SectionHeading>
       <View style={[styles.summaryFrame, { borderColor: theme.border }]}>
         <View style={[styles.summaryHeader, { backgroundColor: theme.card }]}>
-          {headers.map((label) => <Text key={label} style={[styles.summaryCell, { color: theme.muted, ...fonts.medium }]}>{label}</Text>)}
+          {headers.map((label) => <Text key={label} style={[styles.summaryCell, { color: theme.muted, ...fonts.medium }]}>{copyText(label)}</Text>)}
         </View>
         <View style={styles.summaryValues}>
           {values.map((value, index) => (
@@ -162,6 +168,7 @@ function isPlayerDetailDto(value: unknown): value is MobilePlayerDetailDto {
 }
 
 export function PlayerDetail() {
+  const copyText = useCopy();
   const { playerSlug } = useLocalSearchParams<{ playerSlug: string }>();
   const { theme } = useMinionTheme();
   const [selectedSegment, setSelectedSegment] = useState<string | null>(null);
@@ -178,7 +185,7 @@ export function PlayerDetail() {
 
   if (error && !playerData) return <MinionScreen refreshControl={refreshControl}><ErrorState onRetry={refresh} title={error} /></MinionScreen>;
   if (!playerData && (loading || data)) return <MinionScreen refreshControl={refreshControl}><PlayerDetailLoadingSkeleton /></MinionScreen>;
-  if (!playerData) return <MinionScreen refreshControl={refreshControl}><ErrorState onRetry={refresh} title="선수 정보를 찾을 수 없습니다." /></MinionScreen>;
+  if (!playerData) return <MinionScreen refreshControl={refreshControl}><ErrorState onRetry={refresh} title={copyText("선수 정보를 찾을 수 없습니다.")} /></MinionScreen>;
 
   const accent = playerData.team?.primaryColor || theme.accent;
   return (
@@ -191,7 +198,7 @@ export function PlayerDetail() {
         <SeasonSummary data={playerData} />
         <ContentBanner placement="player-detail-1" enabled={playerData.season.setCount > 0} suspended={segmentOpen} />
         <View>
-          <SectionHeading caption={`전체 ${playerData.champions.length}개`}>챔피언</SectionHeading>
+          <SectionHeading caption={copyText("전체 {0}개", [playerData.champions.length])}>{copyText("챔피언")}</SectionHeading>
           <PlayerChampionUsageTable accent={accent} rows={playerData.champions} />
         </View>
         <PlayerRecentMatches matches={playerData.recentMatches} playerSlug={playerData.player.slug} segment={playerData.activeSegment} />

@@ -1,5 +1,6 @@
 "use client";
 
+import { Copy, useCopy } from "@/components/i18n";
 import Link from "next/link";
 import { useActionState } from "react";
 
@@ -9,6 +10,7 @@ import { signInAction } from "@/lib/auth/actions";
 import { INITIAL_AUTH_STATE } from "@/lib/auth/action-state";
 
 export function LoginForm({ initialError, next = "/" }: { initialError?: string; next?: string }) {
+  const copyText = useCopy();
   const [state, formAction, pending] = useActionState(
     signInAction,
     initialError ? { error: initialError } : INITIAL_AUTH_STATE,
@@ -20,7 +22,7 @@ export function LoginForm({ initialError, next = "/" }: { initialError?: string;
         <input type="hidden" name="next" value={next} />
         <div className="flex flex-col gap-1.5">
           <label htmlFor="email" className="text-sm font-medium">
-            이메일
+            {copyText("이메일")}
           </label>
           <input
             id="email"
@@ -35,7 +37,7 @@ export function LoginForm({ initialError, next = "/" }: { initialError?: string;
 
         <div className="flex flex-col gap-1.5">
           <label htmlFor="password" className="text-sm font-medium">
-            비밀번호
+            {copyText("비밀번호")}
           </label>
           <input
             id="password"
@@ -50,28 +52,28 @@ export function LoginForm({ initialError, next = "/" }: { initialError?: string;
 
         {state.error ? (
           <p role="alert" className="text-sm text-red-600">
-            {state.error}
+            <Copy source={state.error} />
           </p>
         ) : null}
 
         <Button type="submit" disabled={pending}>
-          {pending ? "로그인 중…" : "로그인"}
+          {pending ? copyText("로그인 중…") : copyText("로그인")}
         </Button>
 
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-base font-normal" style={{ color: "var(--muted)" }}>
-          계정이 없으신가요?{" "}
+          {copyText("계정이 없으신가요?")}{" "}
           <Link href="/signup" className="text-sm font-medium underline">
-            회원가입
+            {copyText("회원가입")}
           </Link>
           <Link href="/forgot-password" className="text-sm font-medium underline">
-            비밀번호 재설정
+            {copyText("비밀번호 재설정")}
           </Link>
         </p>
       </form>
 
       <div className="flex items-center gap-3 text-[13px] font-medium text-[var(--ui-muted)]">
         <span className="h-px flex-1 bg-[var(--ui-border)]" />
-        또는
+        {copyText("또는")}
         <span className="h-px flex-1 bg-[var(--ui-border)]" />
       </div>
 

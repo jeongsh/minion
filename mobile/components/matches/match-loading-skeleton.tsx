@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 
@@ -9,6 +10,7 @@ function Bone({ style }: { style?: StyleProp<ViewStyle> }) {
 }
 
 export function MatchLoadingSkeleton({ preview = false }: { preview?: boolean }) {
+  const copyText = useCopy();
   const { width } = useWindowDimensions();
   const opacity = useRef(new Animated.Value(0.5)).current;
 
@@ -24,7 +26,7 @@ export function MatchLoadingSkeleton({ preview = false }: { preview?: boolean })
   }, [opacity]);
 
   return (
-    <Animated.View accessibilityLabel="경기 상세 불러오는 중" accessibilityRole="progressbar" style={[styles.root, { opacity }]}>
+    <Animated.View accessibilityLabel={copyText("경기 상세 불러오는 중")} accessibilityRole="progressbar" style={[styles.root, { opacity }]}>
       <Bone style={{ borderRadius: 8, height: 130, marginHorizontal: -16 }} />
       <View style={{ flexDirection: 'row', gap: 8, paddingVertical: 8 }}><Bone style={{ borderRadius: 10, height: 40, flex: 1 }} /><Bone style={{ borderRadius: 8, height: 40, width: 85 }} /></View>
       {preview ? <View style={{ gap: 12 }}><Bone style={{ height: 76, borderRadius: 12 }} /><Bone style={{ height: 28, width: 100, marginTop: 8 }} /><Bone style={{ height: width >= 640 ? 220 : 320, borderRadius: 12 }} /><View style={{ flexDirection: width >= 768 ? 'row' : 'column', gap: 12 }}>{[0, 1].map((key) => <Bone key={key} style={{ height: 400, borderRadius: 12, flex: width >= 768 ? 1 : undefined }} />)}</View><Bone style={{ height: 296, borderRadius: 12 }} /><View style={{ flexDirection: width >= 768 ? 'row' : 'column', gap: 12 }}><Bone style={{ height: 224, borderRadius: 12, flex: width >= 768 ? 1 : undefined }} /><Bone style={{ height: 294, borderRadius: 12, flex: width >= 768 ? 1 : undefined }} /></View></View> : <>

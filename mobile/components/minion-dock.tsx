@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { Image } from 'expo-image';
 import { usePathname, useRouter } from 'expo-router';
 import type { LucideIcon } from 'lucide-react-native';
@@ -23,6 +24,7 @@ const items: DockItem[] = [
 ];
 
 export function MinionDock() {
+  const copyText = useCopy();
   const pathname = usePathname();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -32,7 +34,7 @@ export function MinionDock() {
   const inactiveColor = '#777b82';
 
   return (
-    <View accessibilityRole="tablist" accessibilityLabel="모바일 주요 메뉴" style={[styles.dock, { backgroundColor: theme.pageBackground, borderTopColor: dockBorder, height: theme.size.dock + insets.bottom, paddingBottom: insets.bottom }]}>
+    <View accessibilityRole="tablist" accessibilityLabel={copyText("모바일 주요 메뉴")} style={[styles.dock, { backgroundColor: theme.pageBackground, borderTopColor: dockBorder, height: theme.size.dock + insets.bottom, paddingBottom: insets.bottom }]}>
       {items.map(({ href, icon: Icon, label }) => {
         const active = shellDockActive(pathname, href);
         const fanLogo = href === '/fan' && favoriteTeam;
@@ -63,7 +65,7 @@ export function MinionDock() {
                 <Icon color={active ? theme.ink : inactiveColor} size={20} strokeWidth={active ? 2.5 : 2} />
               </View>
             )}
-            <Text numberOfLines={1} style={[styles.label, { color: active ? theme.ink : inactiveColor, ...fonts.display }]}>{label}</Text>
+            <Text numberOfLines={1} style={[styles.label, { color: active ? theme.ink : inactiveColor, ...fonts.medium }]}>{copyText(label)}</Text>
           </Pressable>
         );
       })}
@@ -75,7 +77,7 @@ const styles = StyleSheet.create({
   dock: { alignItems: 'flex-start', borderTopWidth: 1, bottom: 0, flexDirection: 'row', left: 0, paddingTop: 4, position: 'absolute', right: 0, zIndex: 50 },
   item: { alignItems: 'center', flex: 1, gap: 2, minWidth: 0, paddingHorizontal: 4, paddingVertical: 4 },
   iconBox: { alignItems: 'center', height: 20, justifyContent: 'center', width: 20 },
-  label: { fontSize: 11, lineHeight: 16.5 },
+  label: { fontSize: 13, lineHeight: 18 },
   favoriteLogo: { alignItems: 'center', borderRadius: 20, borderWidth: 3, height: 40, justifyContent: 'center', marginTop: -20, width: 40 },
   logoImage: { height: 28, width: 28 },
 });

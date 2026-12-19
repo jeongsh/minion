@@ -1,8 +1,10 @@
+import { useCopy } from "@/components/use-copy";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Loading() {
+  const copyText = useCopy();
   return (
-    <main className="layout-wide min-w-0 space-y-5 py-6 sm:py-8 xl:px-10" aria-busy="true" aria-label="내 예측 리포트 불러오는 중">
+    <main className="layout-wide min-w-0 space-y-5 py-6 sm:py-8 xl:px-10" aria-busy="true" aria-label={copyText("내 예측 리포트 불러오는 중")}>
       <Skeleton className="h-9 w-44" />
       <div className="flex gap-3"><Skeleton className="h-10 w-48" /><Skeleton className="h-10 w-28" /></div>
       <Skeleton className="h-[89px] w-full rounded-lg" />
