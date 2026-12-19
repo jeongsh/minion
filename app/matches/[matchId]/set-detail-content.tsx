@@ -458,7 +458,7 @@ function PlayerStatBoard({
         id: row.line.playerId,
         champion,
         primaryLabel: row.player?.name ?? "-",
-        secondaryLabel: champion?.name ?? "-",
+        secondaryLabel: champion?.name ? <Copy source={`champion:${champion.name}`} /> : "-",
         championLevel: row.line.championLevel,
         spellIds: row.line.spellIds,
         runeIds: row.line.runeIds,
