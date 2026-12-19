@@ -1,3 +1,5 @@
+import { useCopy } from "@/components/use-copy";
+import { Copy } from "@/components/i18n";
 import type { CSSProperties, ReactNode } from "react";
 import { StatRadar } from "@/components/charts/stat-radar";
 import { PowerRankingChart } from "@/components/charts/power-ranking-chart";
@@ -57,8 +59,8 @@ function HeroTeam({ team, league, rank, align }: { team?: Team; league: string |
         </div>
         {rank != null ? (
           <span className="flex h-4 items-baseline gap-1 whitespace-nowrap leading-4 sm:h-5 sm:leading-5">
-            <span className="text-[13px] font-medium text-[var(--ui-muted)]"><span className="hidden sm:inline">글로벌 </span>파워랭킹</span>
-            <strong className="text-[13px] font-medium tabular-nums text-[var(--ui-ink)] sm:text-sm">{rank}위</strong>
+            <span className="text-[13px] font-medium text-[var(--ui-muted)]"><span className="hidden sm:inline"><Copy source={"글로벌"} /> </span><Copy source={"파워랭킹"} /></span>
+            <strong className="text-[13px] font-medium tabular-nums text-[var(--ui-ink)] sm:text-sm"><Copy source="{0}위" values={[rank]} /></strong>
           </span>
         ) : null}
       </div>
@@ -88,6 +90,7 @@ export function MatchPreview({
   accuracy: MatchPreviewAccuracy;
   powerRankings: MatchPowerRankings;
 }) {
+  const copyText = useCopy();
   const teamA = teams.find((team) => team.id === match.teamAId);
   const teamB = teams.find((team) => team.id === match.teamBId);
   const names = [teamLabel(teams, match.teamAId), teamLabel(teams, match.teamBId)];
@@ -115,7 +118,7 @@ export function MatchPreview({
       {poll}
       <section className="mobile-full-bleed mobile-gutter md:mx-0" aria-labelledby="ai-match-preview">
         <SectionHeading aside={share}>
-          <span id="ai-match-preview">AI 브리핑</span>
+          <span id="ai-match-preview"><Copy source={"AI 브리핑"} /></span>
         </SectionHeading>
         <div className="flex flex-col gap-3">
           <div className={`rounded-xl ${CARD_SURFACE} p-4 sm:p-5`}>
@@ -136,7 +139,7 @@ export function MatchPreview({
 
           {watchPoints.length ? (
             <section className={`rounded-xl ${CARD_SURFACE} p-4 sm:p-5`} aria-labelledby="match-watch-points">
-              <h3 id="match-watch-points" className="text-lg font-bold leading-7 text-[var(--ui-ink)]">관전 포인트</h3>
+              <h3 id="match-watch-points" className="text-lg font-bold leading-7 text-[var(--ui-ink)]"><Copy source={"관전 포인트"} /></h3>
               <ChartReveal>
                 <ol className="mt-3 grid gap-3">
                   {watchPoints.map((point, index) => (
@@ -155,45 +158,45 @@ export function MatchPreview({
             meetings={priorMeetings} headToHead={buildHeadToHead(match, priorMeetings)} formatDate={formatDate} />
 
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            <ChartCard title="팀 성향 레이더"
+            <ChartCard title={copyText("팀 성향 레이더")}
               legend={<Legend names={names} colors={lineColors} variant="line" />}>
               <div className="h-[280px] min-w-0" data-radar>
-                <StatRadar axes={TEAM_STYLE_AXES} label={`${names[0]}와 ${names[1]}의 팀 성향 비교`} showComparisonValues
+                <StatRadar axes={TEAM_STYLE_AXES} label={copyText("{0}와 {1}의 팀 성향 비교", [names[0], names[1]])} showComparisonValues
                   series={styleTeams.map((item, index) => ({ label: names[index], color: lineColors[index], scores: item.scores, values: item.values.map(formatTeamStyle), dashed: index === 1 }))} />
               </div>
             </ChartCard>
-            <ChartCard title="글로벌 파워랭킹 추이"
+            <ChartCard title={copyText("글로벌 파워랭킹 추이")}
               legend={<Legend names={names} colors={lineColors} variant="line" />}>
               <div data-wipe><PowerRankingChart series={chartSeries} error={powerRankings.status === "error"} /></div>
             </ChartCard>
           </div>
 
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            <ChartCard title="첫 드래곤 시점">
+            <ChartCard title={copyText("첫 드래곤 시점")}>
               <FirstDragonChart names={names} colors={colors} minutes={dragonMinutes} />
             </ChartCard>
-            <ChartCard title="진영별 승률" legend={<Legend names={["블루", "레드"]} colors={["var(--team-blue)", "var(--team-red)"]} />}>
+            <ChartCard title={copyText("진영별 승률")} legend={<Legend names={["블루", "레드"]} colors={["var(--team-blue)", "var(--team-red)"]} />}>
               <SideWinRates names={names} teams={visualTeams} logos={[teamA, teamB]} />
             </ChartCard>
           </div>
 
-          <ChartCard title="라인별 15분 골드 격차" legend={<Legend names={names} colors={colors} />}>
+          <ChartCard title={copyText("라인별 15분 골드 격차")} legend={<Legend names={names} colors={colors} />}>
             <LaneGoldChart lanes={visualTeams.map((team) => team.lanes)} colors={colors} playerName={playerName} />
           </ChartCard>
 
           {championPriority.some((item) => item.picksA) && championPriority.some((item) => item.picksB) ? (
-            <ChartCard title="챔피언 우선순위 맵" legend={<Legend names={names} colors={colors} />}>
+            <ChartCard title={copyText("챔피언 우선순위 맵")} legend={<Legend names={names} colors={colors} />}>
               <ChampionPriorityMap names={names} colors={colors} items={championPriority} champions={champions} />
             </ChartCard>
           ) : null}
 
           {leagueRecord ? (
-            <ChartCard title="리그 간 전력 비교">
+            <ChartCard title={copyText("리그 간 전력 비교")}>
               <LeagueRecordBar record={leagueRecord} colors={colors} />
             </ChartCard>
           ) : null}
 
-          <ChartCard title="AI 예측 적중률">
+          <ChartCard title={copyText("AI 예측 적중률")}>
             <AccuracySummary accuracy={accuracy} />
           </ChartCard>
         </div>

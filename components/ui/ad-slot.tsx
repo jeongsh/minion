@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { isAdContentPath, isAutoAdContentPath, isRailAdContentPath } from "@/lib/ads-policy";
@@ -45,6 +46,7 @@ export function AdSlot({
   format?: "auto" | "horizontal" | "rectangle" | "vertical";
   enabled?: boolean;
 }) {
+  const copyText = useCopy();
   const containerRef = useRef<HTMLElement>(null);
   const initializedRef = useRef(false);
   const [unfilled, setUnfilled] = useState(false);
@@ -122,7 +124,7 @@ export function AdSlot({
         data-ad-page={pathname}
         data-ad-content={!isRail ? "true" : undefined}
         data-ad-placement={placement}
-        aria-label="광고"
+        aria-label={copyText("광고")}
         style={unfilled ? { display: "none" } : undefined}
         className={`min-w-0 ${resolvedFormat !== "rectangle" && !isRail ? "max-md:!h-[100px]" : ""} ${configured ? "" : "grid place-items-center rounded-[var(--ui-card-radius)] bg-[var(--ui-ad-surface)] text-[12px] font-medium tracking-[.18em] text-[#96999f]"} ${className}`}
       >

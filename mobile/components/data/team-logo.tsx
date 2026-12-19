@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { Image } from 'expo-image';
 import { useEffect, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
@@ -32,6 +33,7 @@ type Props = {
 
 /** 웹 TeamLogo와 동일한 72% 로고·원형 muted 배경·plain 규칙을 사용한다. */
 export function TeamLogo({ plain = false, size = 40, team, themeAware = false }: Props) {
+  const copyText = useCopy();
   const { colorScheme, theme } = useMinionTheme();
   const preferred = themeAware && colorScheme === 'dark' && team?.useWhiteLogoOnDark && team.logoDark
     ? team.logoDark.url
@@ -39,7 +41,7 @@ export function TeamLogo({ plain = false, size = 40, team, themeAware = false }:
   const uri = resolveApiAssetUrl(preferred);
 
   if (!uri) {
-    return <View accessibilityLabel={team?.name ?? '미정 팀'} accessibilityRole="image" style={[styles.fallback, { borderColor: theme.muted, height: size, width: size }]} />;
+    return <View accessibilityLabel={copyText(team?.name ?? '미정 팀')} accessibilityRole="image" style={[styles.fallback, { borderColor: theme.muted, height: size, width: size }]} />;
   }
 
   const imageSize = plain ? size : size * 0.72;

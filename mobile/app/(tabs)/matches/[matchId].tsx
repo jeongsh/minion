@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { useLocalSearchParams } from 'expo-router';
 import { useIsFocused } from '@react-navigation/native';
 import { useCallback, useMemo, useRef, useState } from 'react';
@@ -32,6 +33,7 @@ export default function MatchDetailScreen() {
 }
 
 function MatchDetailContent({ matchId, requestedSet, requestedTab, requestedPlayerId }: { matchId: string; requestedSet?: string; requestedTab?: string; requestedPlayerId?: string }) {
+  const copyText = useCopy();
   const isFocused = useIsFocused();
   const { loading: authLoading, session } = useAuth();
   const { fonts, theme } = useMinionTheme();
@@ -142,7 +144,7 @@ function MatchDetailContent({ matchId, requestedSet, requestedTab, requestedPlay
             </View>
           ) : (
             <View style={[styles.emptyBox, { borderColor: theme.border }]}>
-              <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 14 }}>세트 데이터가 아직 연결되지 않았습니다.</Text>
+              <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 14 }}>{copyText("세트 데이터가 아직 연결되지 않았습니다.")}</Text>
             </View>
           )}
         </View>

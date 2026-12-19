@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { useRouter } from 'expo-router';
 import { Fragment } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -10,6 +11,7 @@ import type { MobileBracketMatch, MobileSwissBracketData } from '../../../packag
 import { SWISS_GROUP_POSITIONS, SWISS_RESULT_POSITIONS } from '../../../packages/contracts/src/tournament-bracket-layout';
 
 export function InlineTournamentMatch({ match }: { match?: MobileBracketMatch }) {
+  const copyText = useCopy();
   const { colorScheme, fonts, theme } = useMinionTheme();
   const tokens = tournamentTokens[colorScheme];
   const hasScore = match?.teamAScore != null && match?.teamBScore != null;
@@ -21,13 +23,14 @@ export function InlineTournamentMatch({ match }: { match?: MobileBracketMatch })
       <View style={[styles.team, index === 1 && { flexDirection: 'row-reverse' }]}>
         <View style={[styles.bar, { backgroundColor: team ? team.primaryColor ?? theme.accent : theme.muted }]} />
         <TeamLogo team={team} size={24} plain themeAware />
-        <Text numberOfLines={1} style={{ color: loser ? tokens.muted : tokens.foreground, flexShrink: 1, fontSize: 14, lineHeight: 20, ...fonts.medium }}>{team?.shortName || '미정'}</Text>
+        <Text numberOfLines={1} style={{ color: loser ? tokens.muted : tokens.foreground, flexShrink: 1, fontSize: 14, lineHeight: 20, ...fonts.medium }}>{team?.shortName || copyText("미정")}</Text>
       </View>
     </Fragment>;
   })}</View>;
 }
 
 export function TournamentSwissBracket({ data }: { data: MobileSwissBracketData }) {
+  const copyText = useCopy();
   const { colorScheme, fonts, theme } = useMinionTheme();
   const router = useRouter();
   const tokens = tournamentTokens[colorScheme];
@@ -53,7 +56,7 @@ export function TournamentSwissBracket({ data }: { data: MobileSwissBracketData 
       const rect = rects.get(group.key)!;
       const label = group.wins === 2 && group.losses === 2 ? '최종 진출전' : group.wins === 2 ? '진출 결정전' : group.losses === 2 ? '탈락 결정전' : '';
       return <View key={group.key} style={[styles.node, { left: rect.x, top: rect.y - 29 }]}>
-        <View style={styles.heading}><Text style={text}>{group.wins}승 {group.losses}패</Text>{label ? <Text style={meta}>{label}</Text> : null}</View>
+        <View style={styles.heading}><Text style={text}>{group.wins}{copyText("승")} {group.losses}{copyText("패")}</Text>{label ? <Text style={meta}>{copyText(label)}</Text> : null}</View>
         <View style={[styles.group, { backgroundColor: tokens.surface, borderColor: tokens.border }]}>
           <View style={[styles.matches, { backgroundColor: theme.card }]}>
             {group.matches.map(match => <Pressable key={match.id} onPress={() => router.navigate(`/matches/${encodeURIComponent(match.id)}` as never)} style={[styles.match, { backgroundColor: tokens.surface }]}><InlineTournamentMatch match={match} /></Pressable>)}
@@ -67,7 +70,7 @@ export function TournamentSwissBracket({ data }: { data: MobileSwissBracketData 
       const rect = rects.get(result.key)!;
       const qualified = result.wins === 3;
       return <View key={result.key} style={[styles.node, { left: rect.x, top: rect.y - 29 }]}>
-        <View style={styles.heading}><Text style={text}>{result.wins}승 {result.losses}패</Text><Text style={meta}>{qualified ? '8강 진출' : '탈락'}</Text></View>
+        <View style={styles.heading}><Text style={text}>{result.wins}{copyText("승")} {result.losses}{copyText("패")}</Text><Text style={meta}>{qualified ? copyText("8강 진출") : copyText("탈락")}</Text></View>
         <View style={[styles.result, { backgroundColor: tokens.surface, borderColor: qualified ? theme.accent : tokens.border }]}>{result.teams.map((team, index) => <View key={index} style={styles.resultTeam}><TeamLogo team={team} size={20} plain themeAware /><Text style={[meta, { color: tokens.foreground }]}>{team?.shortName ?? '–'}</Text></View>)}</View>
       </View>;
     })}

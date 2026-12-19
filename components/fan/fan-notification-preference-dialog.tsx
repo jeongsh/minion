@@ -1,5 +1,6 @@
 "use client";
 
+import { Copy, useCopy } from "@/components/i18n";
 import { Bell, Camera, Radio, Video } from "lucide-react";
 import Link from "next/link";
 import { useId, useState, useTransition } from "react";
@@ -42,6 +43,7 @@ export function FanNotificationPreferenceDialog({
   teamName: string;
   teamSlug: string;
 }) {
+  const copyText = useCopy();
   const titleId = useId();
   const [selection, setSelection] = useState<FanNotificationSelection>(EMPTY_SELECTION);
   const [pending, startTransition] = useTransition();
@@ -71,8 +73,8 @@ export function FanNotificationPreferenceDialog({
       <div className={dialogBodyClassName}>
           {canConfigure ? (
             <>
-              <p className="text-sm font-normal leading-5 text-[var(--ui-muted)]">받고 싶은 소식만 골라주세요. 선택하지 않아도 팔로우는 유지됩니다.</p>
-              <div className="mt-4 space-y-2" aria-label={`${teamName} 알림 종류`}>
+              <p className="text-sm font-normal leading-5 text-[var(--ui-muted)]">{copyText("받고 싶은 소식만 골라주세요. 선택하지 않아도 팔로우는 유지됩니다.")}</p>
+              <div className="mt-4 space-y-2" aria-label={copyText("{0} 알림 종류", [teamName])}>
                 {OPTIONS.map(({ key, title, description, icon: Icon }) => {
                   const checked = selection[key];
                   return (
@@ -85,7 +87,7 @@ export function FanNotificationPreferenceDialog({
                     >
                       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--ui-surface-muted)]" style={{ color: checked ? teamColor : "var(--ui-muted)" }}><Icon size={19} /></span>
                       <span className="min-w-0 flex-1">
-                        <span className="block text-[15px] font-bold leading-[22px] text-[var(--ui-ink)]">{title}</span>
+                        <span className="block text-[15px] font-bold leading-[22px] text-[var(--ui-ink)]"><Copy source={title} /></span>
                         <span className="block text-[13px] font-normal leading-[18px] text-[var(--ui-muted)]">{description}</span>
                       </span>
                       <span aria-hidden="true" className={`relative h-6 w-11 shrink-0 rounded-full transition ${checked ? "bg-[var(--fan-notification-color)]" : "bg-[var(--ui-border)]"}`}><span className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${checked ? "translate-x-5" : ""}`} /></span>
@@ -94,16 +96,16 @@ export function FanNotificationPreferenceDialog({
                 })}
               </div>
               <div className="mt-5 flex gap-2">
-                <button type="button" className="min-h-11 flex-1 rounded-xl border border-[var(--ui-border)] px-4 text-[14px] font-medium text-[var(--ui-muted)]" disabled={pending} onClick={onClose}>나중에</button>
-                <button type="button" className="min-h-11 flex-[1.4] rounded-xl bg-[var(--fan-notification-color)] px-4 text-[14px] font-medium text-white disabled:opacity-50" disabled={pending} onClick={save}>{pending ? "저장 중…" : Object.values(selection).some(Boolean) ? "선택 완료" : "알림 없이 팔로우"}</button>
+                <button type="button" className="min-h-11 flex-1 rounded-xl border border-[var(--ui-border)] px-4 text-[14px] font-medium text-[var(--ui-muted)]" disabled={pending} onClick={onClose}>{copyText("나중에")}</button>
+                <button type="button" className="min-h-11 flex-[1.4] rounded-xl bg-[var(--fan-notification-color)] px-4 text-[14px] font-medium text-white disabled:opacity-50" disabled={pending} onClick={save}>{pending ? copyText("저장 중…") : Object.values(selection).some(Boolean) ? copyText("선택 완료") : copyText("알림 없이 팔로우")}</button>
               </div>
             </>
           ) : (
             <>
-              <p className="text-sm font-normal leading-5 text-[var(--ui-muted)]">로그인하면 경기, Instagram, 동영상 등 받고 싶은 팀 소식만 선택할 수 있어요.</p>
+              <p className="text-sm font-normal leading-5 text-[var(--ui-muted)]">{copyText("로그인하면 경기, Instagram, 동영상 등 받고 싶은 팀 소식만 선택할 수 있어요.")}</p>
               <div className="mt-5 flex gap-2">
-                <button type="button" className="min-h-11 flex-1 rounded-xl border border-[var(--ui-border)] px-4 text-[14px] font-medium text-[var(--ui-muted)]" onClick={onClose}>나중에</button>
-                <Link className="flex min-h-11 flex-[1.4] items-center justify-center rounded-xl bg-[var(--fan-notification-color)] px-4 text-[14px] font-medium text-white" href={`/login?next=${encodeURIComponent(`/fan/${teamSlug}`)}`}>로그인하고 설정</Link>
+                <button type="button" className="min-h-11 flex-1 rounded-xl border border-[var(--ui-border)] px-4 text-[14px] font-medium text-[var(--ui-muted)]" onClick={onClose}>{copyText("나중에")}</button>
+                <Link className="flex min-h-11 flex-[1.4] items-center justify-center rounded-xl bg-[var(--fan-notification-color)] px-4 text-[14px] font-medium text-white" href={`/login?next=${encodeURIComponent(`/fan/${teamSlug}`)}`}>{copyText("로그인하고 설정")}</Link>
               </div>
             </>
           )}

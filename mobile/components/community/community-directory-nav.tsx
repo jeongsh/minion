@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useMemo } from 'react';
@@ -23,6 +24,7 @@ export function CommunityDirectoryNav({
   scope: CommunityScope;
   teamSlug?: string;
 }) {
+  const copyText = useCopy();
   const router = useRouter();
   const { loading: authLoading, session, viewer } = useAuth();
   const { colorScheme, favoriteTeam, theme } = useMinionTheme();
@@ -47,7 +49,7 @@ export function CommunityDirectoryNav({
 
   return (
     <View
-      accessibilityLabel="다른 커뮤니티로 이동"
+      accessibilityLabel={copyText("다른 커뮤니티로 이동")}
       style={[
         styles.directory,
         {
@@ -61,7 +63,7 @@ export function CommunityDirectoryNav({
         showsHorizontalScrollIndicator={false}
       >
         <CommunityLink
-          accessibilityLabel="LCK 커뮤니티로 이동"
+          accessibilityLabel={copyText("LCK 커뮤니티로 이동")}
           active={scope === 'hub'}
           accent={accent}
           icon={
@@ -80,7 +82,7 @@ export function CommunityDirectoryNav({
           const active = scope === 'team' && (team.slug === teamSlug || routeSlug === teamSlug);
           return (
             <CommunityLink
-              accessibilityLabel={`${apiTeam?.name ?? team.name} 팬 커뮤니티로 이동`}
+              accessibilityLabel={copyText("{0} 팬 커뮤니티로 이동", [copyText(apiTeam?.name ?? team.name)])}
               active={active}
               accent={accent}
               icon={<Image contentFit="contain" source={team.logo} style={styles.teamLogo} />}
@@ -110,6 +112,7 @@ function CommunityLink({
   label: string;
   onPress: () => void;
 }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   return (
     <Pressable
@@ -128,7 +131,7 @@ function CommunityLink({
     >
       {icon}
       <Text style={[styles.label, { color: active ? theme.ink : theme.text, ...fonts.medium }]}>
-        {label}
+        {copyText(label)}
       </Text>
     </Pressable>
   );

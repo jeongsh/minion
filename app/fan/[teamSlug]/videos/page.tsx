@@ -1,3 +1,5 @@
+import { localizedMetadata } from "@/i18n/server";
+import { Copy } from "@/components/i18n";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -13,7 +15,11 @@ import { getMediaPage, getMediaTabs } from "@/lib/fan/media-feed";
 export const dynamic = "force-dynamic";
 
 // 외부 유튜브 임베드 위주라 색인 가치가 낮고 팀마다 내용이 겹친다. title만 부여하고 색인 제외.
-export const metadata: Metadata = { title: "영상", robots: { index: false } };
+const metadata: Metadata = { title: "영상", robots: { index: false } };
+
+export function generateMetadata() {
+  return localizedMetadata(metadata);
+}
 
 export default async function FanVideosPage({
   params,
@@ -29,7 +35,7 @@ export default async function FanVideosPage({
 
   return (
     <FanPageShell>
-      <h1 className="sr-only">영상</h1>
+      <h1 className="sr-only"><Copy source={"영상"} /></h1>
       <FanMediaSwitch teamSlug={team.fanSiteHost || teamSlug} active="videos" />
       <PagedFanVideoFeed key={team.id} teamSlug={team.fanSiteHost || teamSlug} teamName={team.shortName} initialPage={initialPage} tabs={tabs} />
     </FanPageShell>

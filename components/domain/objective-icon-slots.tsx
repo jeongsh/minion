@@ -1,3 +1,4 @@
+import { Copy } from "@/components/i18n";
 import Image from "next/image";
 
 import type { ObjectiveIconSlot } from "@/lib/objectives";
@@ -30,8 +31,8 @@ export function ObjectiveIconSlots({
   if (icons.length === 0) {
     return (
       <span className="text-[13px] font-semibold text-muted">
-        {emptyText}
-        {emptyText === "" ? <span className="sr-only">0개</span> : null}
+        <Copy source={emptyText} />
+        {emptyText === "" ? <span className="sr-only"><Copy source={"0개"} /></span> : null}
       </span>
     );
   }

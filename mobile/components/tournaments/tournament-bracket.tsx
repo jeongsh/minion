@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { useRouter } from 'expo-router';
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type View as RNView } from 'react-native';
@@ -297,6 +298,7 @@ function BracketTeamRow({
   team: MobileBracketMatch['teamA'];
   tokens: TournamentTokens;
 }) {
+  const copyText = useCopy();
   const { fonts } = useMinionTheme();
   const textColor = isWinner ? tokens.foreground : tokens.muted;
 
@@ -305,7 +307,7 @@ function BracketTeamRow({
       <View style={[styles.accentBar, { backgroundColor: !team || /^(tbd|미정)$/i.test(team.name.trim()) ? tokens.muted : team.primaryColor ?? accent ?? tokens.muted }]} />
       <TeamLogo plain size={20} team={team} themeAware />
       <Text numberOfLines={1} style={[styles.teamName, { color: textColor, ...fonts.medium }]}>
-        {team?.name ?? placeholder ?? 'TBD'}
+        {copyText(team?.name ?? placeholder ?? 'TBD')}
       </Text>
       <Text style={[styles.score, { color: textColor, ...fonts.medium }]}>{score ?? '-'}</Text>
     </View>

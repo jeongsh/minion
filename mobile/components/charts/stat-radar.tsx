@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { View } from 'react-native';
 import Svg, { Circle, G, Line, Polygon, Polyline, Text as SvgText } from 'react-native-svg';
 
@@ -6,6 +7,7 @@ import { useMinionTheme } from '@/hooks/use-minion-theme';
 export type RadarSeries = { label: string; color: string; scores: (number | null)[]; values?: string[]; dashed?: boolean };
 
 export function StatRadar({ axes, series, label, showComparisonValues = false }: { axes: readonly { label: string; title?: string }[]; series: RadarSeries[]; label: string; showComparisonValues?: boolean }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   const point = (index: number, value: number) => {
     const angle = -Math.PI / 2 + index * Math.PI * 2 / axes.length;
@@ -28,7 +30,7 @@ export function StatRadar({ axes, series, label, showComparisonValues = false }:
       const visibleSeries = showComparisonValues ? series : series.slice(0, 1);
       // iOS에서도 각 줄이 별도의 가운데 정렬 기준과 절대 baseline을 갖도록 한다.
       return <G key={axis.label}>
-        <SvgText x={x} y={y} textAnchor="middle" fill={theme.ink} fontSize={13} fontFamily={fonts.medium.fontFamily} fontWeight={fonts.medium.fontWeight}>{axis.label}</SvgText>
+        <SvgText x={x} y={y} textAnchor="middle" fill={theme.ink} fontSize={13} fontFamily={fonts.medium.fontFamily} fontWeight={fonts.medium.fontWeight}>{copyText(axis.label)}</SvgText>
         {visibleSeries.map((item, seriesIndex) => <SvgText key={item.label} x={x + (seriesIndex - (visibleSeries.length - 1) / 2) * 30} y={y + 17} textAnchor="middle" fill={item.color} fontSize={13} fontFamily={fonts.medium.fontFamily} fontWeight={fonts.medium.fontWeight}>{item.scores[i] == null ? '-' : String(Math.round(item.scores[i]!))}</SvgText>)}
       </G>;
     })}

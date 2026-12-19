@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
 import { SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -56,6 +57,7 @@ export function PlayerDirectory({
   players: Player[];
   challengersPlayers: Player[];
 }) {
+  const copyText = useCopy();
   const [division, setDivision] = useState<"first" | "challengers">("first");
   const [teamId, setTeamId] = useState("all");
   const [position, setPosition] = useState("all");
@@ -77,12 +79,12 @@ export function PlayerDirectory({
 
   const filters = (
     <div className="space-y-5">
-      <fieldset><legend className="mb-2 text-[13px] font-medium text-[var(--ui-muted)]">포지션</legend><div className="grid grid-cols-3 gap-2 md:grid-cols-2">{["all", ...POSITIONS].map((item) => <button key={item} type="button" onClick={() => setPosition(item)} className={`min-h-10 rounded-xl px-2 text-[13px] font-medium ${position === item ? "bg-[var(--ui-ink)] text-[var(--ui-surface)]" : "bg-[var(--ui-card-bg)] text-[var(--ui-muted)]"}`}>{item === "all" ? "전체" : item}</button>)}</div></fieldset>
+      <fieldset><legend className="mb-2 text-[13px] font-medium text-[var(--ui-muted)]">{copyText("포지션")}</legend><div className="grid grid-cols-3 gap-2 md:grid-cols-2">{["all", ...POSITIONS].map((item) => <button key={item} type="button" onClick={() => setPosition(item)} className={`min-h-10 rounded-xl px-2 text-[13px] font-medium ${position === item ? "bg-[var(--ui-ink)] text-[var(--ui-surface)]" : "bg-[var(--ui-card-bg)] text-[var(--ui-muted)]"}`}>{item === "all" ? copyText("전체") : item}</button>)}</div></fieldset>
       <fieldset>
-        <legend className="mb-2 text-[13px] font-medium text-[var(--ui-muted)]">팀</legend>
+        <legend className="mb-2 text-[13px] font-medium text-[var(--ui-muted)]">{copyText("팀")}</legend>
         <div className="grid gap-1.5">
           <button type="button" onClick={() => setTeamId("all")} className={`flex min-h-11 items-center rounded-xl px-3 text-sm font-medium ${teamId === "all" ? "bg-[var(--ui-ink)] text-[var(--ui-surface)]" : "bg-[var(--ui-card-bg)] text-[var(--ui-muted)]"}`}>
-            전체 팀
+            {copyText("전체 팀")}
           </button>
           {teams.map((team) => (
             <button key={team.id} type="button" onClick={() => setTeamId(team.id)} className={`flex min-h-11 items-center gap-2 rounded-xl px-2.5 text-left text-sm font-medium ${teamId === team.id ? "bg-[var(--ui-ink)] text-[var(--ui-surface)]" : "hover:bg-[var(--ui-card-hover)]"}`}>
@@ -106,7 +108,7 @@ export function PlayerDirectory({
               division === "first" ? "bg-[var(--ui-ink)] text-[var(--ui-surface)]" : "text-[var(--ui-muted)]"
             }`}
           >
-            1군
+            {copyText("1군")}
           </button>
           <button
             type="button"
@@ -115,22 +117,22 @@ export function PlayerDirectory({
               division === "challengers" ? "bg-[var(--ui-ink)] text-[var(--ui-surface)]" : "text-[var(--ui-muted)]"
             }`}
           >
-            2군
+            {copyText("2군")}
           </button>
         </div>
-        <p className="hidden text-sm font-medium text-[var(--ui-muted)] md:block">{visible.length}명</p>
+        <p className="hidden text-sm font-medium text-[var(--ui-muted)] md:block">{visible.length}{copyText("명")}</p>
       </div>
       <div className="md:grid md:grid-cols-[180px_minmax(0,1fr)] md:items-start md:gap-6 lg:grid-cols-[200px_minmax(0,1fr)]">
-      <div className="mb-4 flex items-center justify-between md:hidden"><p className="text-sm font-medium text-[var(--ui-muted)]">{visible.length}명</p><AdaptiveDialog title="선수 필터" trigger={<span className="flex items-center gap-2"><SlidersHorizontal size={18} />필터</span>} triggerClassName="flex min-h-11 items-center rounded-xl border border-[var(--ui-border)] px-3 text-sm font-medium">{filters}</AdaptiveDialog></div>
+      <div className="mb-4 flex items-center justify-between md:hidden"><p className="text-sm font-medium text-[var(--ui-muted)]">{visible.length}{copyText("명")}</p><AdaptiveDialog title={copyText("선수 필터")} trigger={<span className="flex items-center gap-2"><SlidersHorizontal size={18} />{copyText("필터")}</span>} triggerClassName="flex min-h-11 items-center rounded-xl border border-[var(--ui-border)] px-3 text-sm font-medium">{filters}</AdaptiveDialog></div>
       <aside className="sticky top-20 hidden rounded-2xl border border-[var(--ui-border)] bg-[var(--ui-surface)] p-3 md:block">{filters}</aside>
-      <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5" aria-label="선수 목록">
+      <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5" aria-label={copyText("선수 목록")}>
         {sortedVisible.map((player) => (
           <PlayerCard key={player.id} player={player} team={player.teamId ? teamMap.get(player.teamId) : undefined} />
         ))}
         {!visible.length ? (
           <KitschEmptyState
             character="marker"
-            title="이 조합엔 선수가 숨어있어요"
+            title={copyText("이 조합엔 선수가 숨어있어요")}
             body="팀이나 포지션 필터를 살짝 바꿔보세요."
             animated
             className="col-span-full"

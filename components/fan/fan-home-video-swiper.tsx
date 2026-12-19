@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
 import Link from "next/link";
 import { Navigation } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -24,12 +25,13 @@ export function FanHomeVideoSwiper({
   teamSlug: string;
   videos: HomeVideoItem[];
 }) {
+  const copyText = useCopy();
   const { setPrevEl, setNextEl, navigationProps } = useSwiperNav();
 
   if (!videos.length) {
     return (
       <div className="fan-empty-state">
-        등록된 영상이 없습니다.
+        {copyText("등록된 영상이 없습니다.")}
       </div>
     );
   }

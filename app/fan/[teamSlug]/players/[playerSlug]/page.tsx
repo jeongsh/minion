@@ -1,3 +1,4 @@
+import { getServerCopy } from "@/i18n/server";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -11,9 +12,10 @@ export async function generateMetadata({
 }: {
   params: Promise<{ teamSlug: string; playerSlug: string }>;
 }): Promise<Metadata> {
+  const translateMeta = await getServerCopy();
   const { playerSlug } = await params;
   const player = await getPlayerBySlug(playerSlug);
-  if (!player) return { title: "선수를 찾을 수 없습니다" };
+  if (!player) return { title: translateMeta("선수를 찾을 수 없습니다") };
   return {
     title: player.name,
     description: `${player.name} 선수의 최근 폼, 경기 기록, 스탯을 확인하세요.`,

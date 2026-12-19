@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import Star from 'lucide-react-native/icons/star';
 import { useRouter } from 'expo-router';
@@ -22,6 +23,7 @@ export const PlayerFanReviews = forwardRef<PlayerFanReviewsHandle, {
   segment: string;
   initialCursor: string | null;
 }>(function PlayerFanReviews({ averageRating, pogCount, reviews, playerSlug, segment, initialCursor }, ref) {
+  const copyText = useCopy();
   const router = useRouter();
   const { fonts, theme } = useMinionTheme();
   const { height: windowHeight } = useWindowDimensions();
@@ -85,17 +87,17 @@ export const PlayerFanReviews = forwardRef<PlayerFanReviewsHandle, {
   return (
     <View onLayout={checkViewport} testID="player-fan-reviews">
       <View style={styles.headingRow}>
-        <Text style={{ color: theme.ink, ...fonts.display, fontSize: 20, lineHeight: 28 }}>팬 평가</Text>
+        <Text style={{ color: theme.ink, ...fonts.display, fontSize: 20, lineHeight: 28 }}>{copyText("팬 평가")}</Text>
         <Text style={[styles.headingMeta, { color: theme.muted, ...fonts.medium }]}>
-          팬 평점 <Text style={{ color: theme.ink, ...fonts.medium }}>{formatFanRating(averageRating)}</Text>
+          {copyText("팬 평점")} <Text style={{ color: theme.ink, ...fonts.medium }}>{formatFanRating(averageRating)}</Text>
         </Text>
         <Text style={[styles.headingMeta, { color: theme.muted, ...fonts.medium }]}>
-          팬 POG <Text style={{ color: theme.ink, ...fonts.medium }}>{pogCount}</Text>
+          {copyText("팬 POG")} <Text style={{ color: theme.ink, ...fonts.medium }}>{pogCount}</Text>
         </Text>
       </View>
       {items.length === 0 ? (
         <View style={[styles.empty, { backgroundColor: theme.card }]}>
-          <Text style={{ color: theme.muted, ...minionType('body', fonts, 'compact') }}>작성된 선수 리뷰가 아직 없습니다.</Text>
+          <Text style={{ color: theme.muted, ...minionType('body', fonts, 'compact') }}>{copyText("작성된 선수 리뷰가 아직 없습니다.")}</Text>
         </View>
       ) : (
         <View style={styles.list}>
@@ -120,14 +122,14 @@ export const PlayerFanReviews = forwardRef<PlayerFanReviewsHandle, {
           {hasMore ? (
             <View accessibilityLiveRegion="polite" collapsable={false} ref={sentinelRef} style={styles.more}>
               {error ? <>
-                <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 13 }}>리뷰를 불러오지 못했습니다.</Text>
-                <Pressable accessibilityRole="button" style={styles.moreAction} onPress={() => void loadNext()}><Text style={{ color: theme.ink, ...fonts.medium, fontSize: 14 }}>다시 시도</Text></Pressable>
+                <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 13 }}>{copyText("리뷰를 불러오지 못했습니다.")}</Text>
+                <Pressable accessibilityRole="button" style={styles.moreAction} onPress={() => void loadNext()}><Text style={{ color: theme.ink, ...fonts.medium, fontSize: 14 }}>{copyText("다시 시도")}</Text></Pressable>
               </> : loading ? <>
                 <ActivityIndicator color={theme.muted} size="small" />
-                <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 13 }}>불러오는 중</Text>
+                <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 13 }}>{copyText("불러오는 중")}</Text>
               </> : <Pressable accessibilityRole="button" style={styles.moreAction} onPress={() => void loadNext()}>
                 <ChevronDown color={theme.muted} size={16} />
-                <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 14 }}>아래로 스크롤해 더 보기</Text>
+                <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 14 }}>{copyText("아래로 스크롤해 더 보기")}</Text>
               </Pressable>}
             </View>
           ) : null}

@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { Image } from 'expo-image';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Animated, Easing, StyleSheet, Text, View, type StyleProp, type TextStyle } from 'react-native';
@@ -35,6 +36,7 @@ export function KitschEmptyState({
   titleStyle?: StyleProp<TextStyle>;
   bodyStyle?: StyleProp<TextStyle>;
 }) {
+  const copyText = useCopy();
   const { colorScheme, fonts, theme } = useMinionTheme();
   const bob = useRef(new Animated.Value(0)).current;
 
@@ -59,8 +61,8 @@ export function KitschEmptyState({
       <Animated.View style={transform ? { transform } : undefined}>
         <Image contentFit="contain" source={CHARACTER_IMAGES[character]} style={compact ? styles.compactCharacter : styles.character} />
       </Animated.View>
-      <Text style={[compact ? styles.compactTitle : styles.title, { color: theme.ink, ...fonts.display }, titleStyle]}>{title}</Text>
-      {body ? <Text style={[styles.body, { color: theme.muted }, bodyStyle, minionType('body', fonts, 'compact')]}>{body}</Text> : null}
+      <Text style={[compact ? styles.compactTitle : styles.title, { color: theme.ink, ...fonts.display }, titleStyle]}>{copyText(title)}</Text>
+      {body ? <Text style={[styles.body, { color: theme.muted }, bodyStyle, minionType('body', fonts, 'compact')]}>{copyText(body)}</Text> : null}
       {action ? <View style={styles.action}>{action}</View> : null}
     </View>
   );

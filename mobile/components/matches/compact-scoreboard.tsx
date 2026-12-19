@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { StyleSheet, Text, View } from 'react-native';
 
 import { TeamLogo } from '@/components/data/team-logo';
@@ -18,13 +19,14 @@ function hexToRgba(hex: string, alpha: number) {
 }
 
 function TeamCell({ team, name, kills, outcome }: { team: MobileTeamSummary | null; name: string; kills: number | null; outcome: { won: boolean; short: string } }) {
+  const copyText = useCopy();
   const { colorScheme, fonts, theme } = useMinionTheme();
   return (
     <View style={[styles.teamCell, { backgroundColor: theme.card }]}>
       <TeamLogo plain size={32} team={team} themeAware />
       <View style={styles.teamCellInfo}>
         <Text numberOfLines={1} style={[styles.teamCellName, { color: theme.ink, ...fonts.medium }]}>{name}</Text>
-        <Text style={[styles.teamCellOutcome, { color: outcome.won ? theme.accent : tournamentTokens[colorScheme].muted, ...fonts.medium }]}>{outcome.short}</Text>
+        <Text style={[styles.teamCellOutcome, { color: outcome.won ? theme.accent : tournamentTokens[colorScheme].muted, ...fonts.medium }]}>{copyText(outcome.short)}</Text>
       </View>
       <Text style={[styles.teamCellKills, { color: theme.ink, ...fonts.bold }]}>{kills ?? '-'}</Text>
     </View>
@@ -42,6 +44,7 @@ function BanTile({ champion }: { champion: MobileChampionRef | null }) {
 }
 
 function DraftBans({ blue, red }: { blue: MobileSetDraftSide; red: MobileSetDraftSide }) {
+  const copyText = useCopy();
   const { colorScheme, fonts } = useMinionTheme();
   return (
     <View style={[styles.draftWrap, { backgroundColor: hexToRgba(tournamentTokens[colorScheme].surfaceMuted, 0.2) }]}>
@@ -51,7 +54,7 @@ function DraftBans({ blue, red }: { blue: MobileSetDraftSide; red: MobileSetDraf
             <BanTile key={item?.id ?? `blue-${index}`} champion={item} />
           ))}
         </View>
-        <Text style={[styles.draftLabel, { color: tournamentTokens[colorScheme].muted, ...fonts.medium }]}>밴</Text>
+        <Text style={[styles.draftLabel, { color: tournamentTokens[colorScheme].muted, ...fonts.medium }]}>{copyText("밴")}</Text>
         <View style={styles.draftTiles}>
           {red.bans.map((item, index) => (
             <BanTile key={item?.id ?? `red-${index}`} champion={item} />
@@ -119,47 +122,48 @@ function GoldBar({ value, max, align }: { value: number | null; max: number; ali
   );
 }
 
-function durationLabel(seconds: number | null) {
+function durationLabel(seconds: number | null, copyText: ReturnType<typeof useCopy>) {
   if (!seconds) return '-';
-  return `${Math.floor(seconds / 60)}분 ${seconds % 60}초`;
+  return copyText('{0}분 {1}초', [Math.floor(seconds / 60), seconds % 60]);
 }
 
 export function CompactScoreboard({ set }: { set: MobileSetDetail }) {
+  const copyText = useCopy();
   const { colorScheme, fonts, theme } = useMinionTheme();
-  const blueOutcome = { short: set.winnerTeamId ? (set.winnerTeamId === set.blueTeamId ? '승리' : '패배') : '미정', won: set.winnerTeamId === set.blueTeamId };
-  const redOutcome = { short: set.winnerTeamId ? (set.winnerTeamId === set.redTeamId ? '승리' : '패배') : '미정', won: set.winnerTeamId === set.redTeamId };
+  const blueOutcome = { short: set.winnerTeamId ? (set.winnerTeamId === set.blueTeamId ? copyText('승리') : copyText('패배')) : copyText('미정'), won: set.winnerTeamId === set.blueTeamId };
+  const redOutcome = { short: set.winnerTeamId ? (set.winnerTeamId === set.redTeamId ? copyText('승리') : copyText('패배')) : copyText('미정'), won: set.winnerTeamId === set.redTeamId };
   const maxGold = Math.max(set.blueGold ?? 0, set.redGold ?? 0, 1);
 
   return (
     <View style={styles.section}>
       <View style={styles.sectionHeadRow}>
-        <Text style={[styles.sectionHeading, { color: theme.ink, ...fonts.display }]}>스코어보드</Text>
-        <Text style={[styles.sectionMeta, { color: theme.muted, ...fonts.medium }]}>{set.setNumber}세트 · {durationLabel(set.durationSeconds)}</Text>
+        <Text style={[styles.sectionHeading, { color: theme.ink, ...fonts.display }]}>{copyText("스코어보드")}</Text>
+        <Text style={[styles.sectionMeta, { color: theme.muted, ...fonts.medium }]}>{copyText('{0}세트', [set.setNumber])} {durationLabel(set.durationSeconds, copyText)}</Text>
       </View>
 
       <View style={[styles.card, { backgroundColor: tournamentTokens[colorScheme].surface, borderColor: hexToRgba(tournamentTokens[colorScheme].border, 0.6) }]}>
         <View style={styles.teamCellRow}>
-          <TeamCell kills={set.blueKills} name={set.blueTeam?.shortName ?? set.blueTeam?.name ?? '블루'} outcome={blueOutcome} team={set.blueTeam} />
-          <TeamCell kills={set.redKills} name={set.redTeam?.shortName ?? set.redTeam?.name ?? '레드'} outcome={redOutcome} team={set.redTeam} />
+          <TeamCell kills={set.blueKills} name={set.blueTeam?.shortName ?? set.blueTeam?.name ?? copyText('블루')} outcome={blueOutcome} team={set.blueTeam} />
+          <TeamCell kills={set.redKills} name={set.redTeam?.shortName ?? set.redTeam?.name ?? copyText('레드')} outcome={redOutcome} team={set.redTeam} />
         </View>
 
         {set.draft ? <DraftBans blue={set.draft.blue} red={set.draft.red} /> : (
           <View style={styles.noDraft}>
-            <Text style={{ color: tournamentTokens[colorScheme].muted, ...fonts.medium, fontSize: 13 }}>밴픽 데이터 없음</Text>
+            <Text style={{ color: tournamentTokens[colorScheme].muted, ...fonts.medium, fontSize: 13 }}>{copyText("밴픽 데이터 없음")}</Text>
           </View>
         )}
 
         <View style={styles.objSection}>
           <ObjectiveGrid counts={set.blueObjectives} />
           <View style={styles.objCenterLabelWrap}>
-            <Text style={[styles.objCenterLabel, { color: tournamentTokens[colorScheme].muted, ...fonts.medium }]}>목표물</Text>
+            <Text style={[styles.objCenterLabel, { color: tournamentTokens[colorScheme].muted, ...fonts.medium }]}>{copyText("목표물")}</Text>
           </View>
           <ObjectiveGrid counts={set.redObjectives} />
         </View>
 
         <View style={[styles.goldSection, { borderTopColor: hexToRgba(tournamentTokens[colorScheme].border, 0.5) }]}>
           <GoldBar align="blue" max={maxGold} value={set.blueGold} />
-          <Text style={[styles.goldCenterLabel, { color: tournamentTokens[colorScheme].muted, ...fonts.medium }]}>골드</Text>
+          <Text style={[styles.goldCenterLabel, { color: tournamentTokens[colorScheme].muted, ...fonts.medium }]}>{copyText("골드")}</Text>
           <GoldBar align="red" max={maxGold} value={set.redGold} />
         </View>
       </View>

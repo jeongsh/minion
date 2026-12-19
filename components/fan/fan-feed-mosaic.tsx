@@ -1,5 +1,8 @@
 "use client";
 
+import { useLocale } from "next-intl";
+
+import { useCopy } from "@/components/i18n";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -49,6 +52,8 @@ function MediaBg({ src }: { src?: string }) {
 }
 
 function VideoCell({ video, teamSlug, teamColor }: { video: FeedVideoItem; teamSlug: string; teamColor: string }) {
+  const locale = useLocale();
+  const copyText = useCopy();
   return (
     <Link href={`/fan/${teamSlug}/videos/${encodeURIComponent(video.routeId)}`} className={cardShell()}>
       <MediaBg src={video.thumbnailUrl} />
@@ -67,11 +72,11 @@ function VideoCell({ video, teamSlug, teamColor }: { video: FeedVideoItem; teamS
           className="self-start rounded-[3px] px-[7px] py-[3px] text-[13px] font-medium"
           style={{ background: teamColor }}
         >
-          영상
+          {copyText("영상")}
         </span>
         <span className="text-sm font-black leading-snug line-clamp-2">{video.title}</span>
         <span className="text-[13px] font-medium text-white/75">
-          {video.ownerName} · <span suppressHydrationWarning>{relativeTime(video.publishedAt)}</span>
+          {video.ownerName} · <span suppressHydrationWarning>{relativeTime(video.publishedAt, locale)}</span>
         </span>
       </div>
     </Link>
@@ -79,6 +84,7 @@ function VideoCell({ video, teamSlug, teamColor }: { video: FeedVideoItem; teamS
 }
 
 function InstaCell({ item, onOpen }: { item: FeedInstaItem; onOpen: () => void }) {
+  const locale = useLocale();
   return (
     <button type="button" onClick={onOpen} className={cardShell("text-left")}>
       <MediaBg src={proxyUrl(item.imageUrl)} />
@@ -93,7 +99,7 @@ function InstaCell({ item, onOpen }: { item: FeedInstaItem; onOpen: () => void }
           {item.caption || "Instagram"}
         </span>
         <span className="text-[13px] font-medium text-white/75">
-          @{item.ownerName} · <span suppressHydrationWarning>{relativeTime(item.postedAt)}</span>
+          @{item.ownerName} · <span suppressHydrationWarning>{relativeTime(item.postedAt, locale)}</span>
         </span>
       </div>
     </button>
@@ -101,9 +107,10 @@ function InstaCell({ item, onOpen }: { item: FeedInstaItem; onOpen: () => void }
 }
 
 function AdCell() {
+  const copyText = useCopy();
   return (
     <div className="grid aspect-square place-items-center rounded-[14px] border-[1.5px] border-dashed border-[#dcdde1] bg-[#f9fafb]">
-      <span className="font-mono text-[13px] text-[#97979f]">광고영역</span>
+      <span className="font-mono text-[13px] text-[#97979f]">{copyText("광고영역")}</span>
     </div>
   );
 }
@@ -121,6 +128,7 @@ export function FanFeedMosaic({
   teamSlug: string;
   teamColor: string;
 }) {
+  const copyText = useCopy();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   // 영상 + 인스타를 시간순(최신 우선)으로 병합한다.
@@ -147,26 +155,26 @@ export function FanFeedMosaic({
     <div className="flex flex-col gap-[18px] px-10">
       <div className="flex items-baseline gap-[14px] border-b-2 border-[#16151b] pb-[10px]">
         <h2 className="m-0 text-[26px] font-black tracking-[-0.04em]">FEED</h2>
-        <span className="text-[13px] font-semibold text-[#8a8892]">오늘 새로 올라온 것</span>
+        <span className="text-[13px] font-semibold text-[#8a8892]">{copyText("오늘 새로 올라온 것")}</span>
         <div className="ml-auto flex gap-[8px]">
           <Link
             href={`/fan/${teamSlug}/videos`}
             className="rounded-full border border-[#e3e4e8] px-[15px] py-[7px] text-[13px] font-extrabold text-[#4a4954] transition hover:border-[#16151b] hover:text-[#16151b]"
           >
-            영상 →
+            {copyText("영상 →")}
           </Link>
           <Link
             href={`/fan/${teamSlug}/instagram`}
             className="rounded-full border border-[#e3e4e8] px-[15px] py-[7px] text-[13px] font-extrabold text-[#4a4954] transition hover:border-[#16151b] hover:text-[#16151b]"
           >
-            인스타 →
+            {copyText("인스타 →")}
           </Link>
         </div>
       </div>
 
       {content.length === 0 ? (
         <div className="grid place-items-center rounded-[14px] border border-dashed border-[#dddee2] bg-[#f9fafb] py-16 text-sm text-[#97979f]">
-          아직 새 콘텐츠가 없어요.
+          {copyText("아직 새 콘텐츠가 없어요.")}
         </div>
       ) : (
         <div className="grid grid-cols-4 gap-[14px]">

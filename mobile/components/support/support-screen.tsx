@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { useRouter } from 'expo-router';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
@@ -28,6 +29,7 @@ function formatDate(value: string) {
 }
 
 export function SupportScreen() {
+  const copyText = useCopy();
   const router = useRouter();
   const { fonts, theme } = useMinionTheme();
   const [page, setPage] = useState(1);
@@ -38,14 +40,14 @@ export function SupportScreen() {
     <View style={[styles.root, { backgroundColor: theme.pageBackground }]}>
       <MinionScreen refreshControl={refreshControl} contentStyle={styles.content}>
         <View style={styles.headingRow}>
-          <Text style={[styles.pageTitle, { color: theme.ink, ...fonts.display }]}>고객센터</Text>
+          <Text style={[styles.pageTitle, { color: theme.ink, ...fonts.display }]}>{copyText("고객센터")}</Text>
           <Pressable
-            accessibilityLabel="문의하기"
+            accessibilityLabel={copyText("문의하기")}
             onPress={() => router.push('/support/new' as never)}
             style={({ pressed }) => [styles.composeButton, { backgroundColor: theme.accent, opacity: pressed ? 0.9 : 1 }]}
           >
             <MessageSquarePlus color={theme.accentForeground} size={15} strokeWidth={2} />
-            <Text style={{ color: theme.accentForeground, ...fonts.bold, fontSize: 13 }}>문의하기</Text>
+            <Text style={{ color: theme.accentForeground, ...fonts.bold, fontSize: 13 }}>{copyText("문의하기")}</Text>
           </Pressable>
         </View>
 
@@ -60,16 +62,16 @@ export function SupportScreen() {
             ))}
           </View>
         ) : (
-          <Text style={[styles.empty, { color: theme.muted, ...fonts.regular }]}>아직 등록된 문의가 없어요.</Text>
+          <Text style={[styles.empty, { color: theme.muted, ...fonts.regular }]}>{copyText("아직 등록된 문의가 없어요.")}</Text>
         )}
 
         {data && data.totalPages > 1 ? (
           <View style={styles.pagination}>
-            <Pressable accessibilityLabel="이전 페이지" disabled={page <= 1} onPress={() => setPage((value) => Math.max(1, value - 1))} style={styles.pageButton}>
+            <Pressable accessibilityLabel={copyText("이전 페이지")} disabled={page <= 1} onPress={() => setPage((value) => Math.max(1, value - 1))} style={styles.pageButton}>
               <ChevronLeft color={page <= 1 ? theme.border : theme.text} size={18} />
             </Pressable>
             <Text style={{ color: theme.text, ...fonts.bold, fontSize: 13 }}>{data.page} / {data.totalPages}</Text>
-            <Pressable accessibilityLabel="다음 페이지" disabled={page >= data.totalPages} onPress={() => setPage((value) => value + 1)} style={styles.pageButton}>
+            <Pressable accessibilityLabel={copyText("다음 페이지")} disabled={page >= data.totalPages} onPress={() => setPage((value) => value + 1)} style={styles.pageButton}>
               <ChevronRight color={page >= data.totalPages ? theme.border : theme.text} size={18} />
             </Pressable>
           </View>
@@ -80,6 +82,7 @@ export function SupportScreen() {
 }
 
 function BoardRow({ index, inquiry, onPress }: { index: number; inquiry: MobileSupportBoardItem; onPress: () => void }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   const statusTone =
     inquiry.status === 'open'
@@ -90,7 +93,7 @@ function BoardRow({ index, inquiry, onPress }: { index: number; inquiry: MobileS
 
   return (
     <Pressable
-      accessibilityLabel={`${inquiry.subject} 보기`}
+      accessibilityLabel={copyText("{0} 보기", [inquiry.subject])}
       accessibilityRole="link"
       onPress={onPress}
       style={[styles.row, index > 0 ? { borderTopColor: theme.divider, borderTopWidth: 1 } : null]}
@@ -101,7 +104,7 @@ function BoardRow({ index, inquiry, onPress }: { index: number; inquiry: MobileS
       </View>
       <View style={styles.rowMeta}>
         <View style={[styles.statusBadge, { backgroundColor: statusTone.bg }]}>
-          <Text style={{ color: statusTone.text, ...fonts.medium, fontSize: 12 }}>{STATUS_LABEL[inquiry.status]}</Text>
+          <Text style={{ color: statusTone.text, ...fonts.medium, fontSize: 12 }}>{copyText(STATUS_LABEL[inquiry.status])}</Text>
         </View>
         <Text numberOfLines={1} style={[styles.rowAuthor, { color: theme.muted, ...fonts.regular }]}>{inquiry.authorLabel}</Text>
         <Text style={[styles.rowDate, { color: theme.muted, ...fonts.regular }]}>{formatDate(inquiry.createdAt)}</Text>

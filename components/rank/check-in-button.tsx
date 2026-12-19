@@ -1,5 +1,6 @@
 "use client";
 
+import { Copy, useCopy } from "@/components/i18n";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect } from "react";
 
@@ -19,6 +20,7 @@ const CONFETTI_PARTICLES = [
 ];
 
 export function CheckInButton({ alreadyChecked }: { alreadyChecked: boolean }) {
+  const copyText = useCopy();
   const router = useRouter();
   const { showToast } = useToast();
   const [state, formAction, pending] = useActionState(
@@ -68,7 +70,7 @@ export function CheckInButton({ alreadyChecked }: { alreadyChecked: boolean }) {
           }`}
           style={{ backgroundColor: "var(--accent)" }}
         >
-          {done ? "오늘 출석 완료" : pending ? "처리 중..." : "출석체크 (+100 LP)"}
+          {done ? copyText("오늘 출석 완료") : pending ? copyText("처리 중...") : copyText("출석체크 (+100 LP)")}
         </button>
       </div>
       {state.message && state.status !== "success" ? (
@@ -79,7 +81,7 @@ export function CheckInButton({ alreadyChecked }: { alreadyChecked: boolean }) {
             color: state.status === "error" ? "#dc2626" : "var(--muted)",
           }}
         >
-          {state.message}
+          <Copy source={state.message} />
         </p>
       ) : null}
     </form>

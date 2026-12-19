@@ -1,3 +1,5 @@
+import { useCopy } from "@/components/use-copy";
+import { Copy } from "@/components/i18n";
 import Image from "next/image";
 
 import { championImage, championLabel } from "@/lib/champions";
@@ -22,6 +24,7 @@ function orderedBans(draft: SetPickBan[], champions: Champion[]) {
 }
 
 function BanTile({ item }: { item: DraftItem | null }) {
+  const copyText = useCopy();
   const image = championImage(item?.champion);
 
   return (
@@ -29,7 +32,7 @@ function BanTile({ item }: { item: DraftItem | null }) {
       {image ? (
         <Image
           src={image}
-          alt={championLabel(item?.champion)}
+          alt={copyText("champion:" + (championLabel(item?.champion)))}
           fill
           sizes="48px"
           className="object-cover grayscale"
@@ -40,6 +43,7 @@ function BanTile({ item }: { item: DraftItem | null }) {
 }
 
 function CompactBanTile({ item }: { item: DraftItem | null }) {
+  const copyText = useCopy();
   const image = championImage(item?.champion);
 
   return (
@@ -47,7 +51,7 @@ function CompactBanTile({ item }: { item: DraftItem | null }) {
       {image ? (
         <Image
           src={image}
-          alt={championLabel(item?.champion)}
+          alt={copyText("champion:" + (championLabel(item?.champion)))}
           fill
           sizes="(max-width: 480px) 28px, 44px"
           className="object-cover grayscale"
@@ -83,13 +87,14 @@ export function SetDraftView({
   red: DraftSide;
   champions: Champion[];
 }) {
+  const copyText = useCopy();
   const blueBans = orderedBans(blue.bans, champions);
   const redBans = orderedBans(red.bans, champions);
 
   return (
     <>
       <div className="grid gap-2 sm:hidden">
-        <p className="text-center text-[13px] font-medium text-muted">밴</p>
+        <p className="text-center text-[13px] font-medium text-muted"><Copy source={"밴"} /></p>
         <div className="grid min-w-0 gap-1 min-[360px]:flex min-[360px]:items-center min-[360px]:justify-between min-[360px]:gap-2">
           <strong className="min-w-0 truncate text-sm font-semibold">{blue.teamName}</strong>
           <BanTiles items={blueBans} />
@@ -103,16 +108,16 @@ export function SetDraftView({
       <div className="hidden grid-cols-[minmax(0,1fr)_3rem_minmax(0,1fr)] items-center gap-3 sm:grid">
         <div
           className="flex min-w-0 items-center justify-end"
-          aria-label={`${blue.teamName} 밴`}
+          aria-label={copyText("{0} 밴", [blue.teamName])}
         >
           <BanTiles items={blueBans} />
         </div>
         <span className="text-center text-[13px] font-medium text-muted">
-          밴
+          <Copy source={"밴"} />
         </span>
         <div
           className="flex min-w-0 items-center"
-          aria-label={`${red.teamName} 밴`}
+          aria-label={copyText("{0} 밴", [red.teamName])}
         >
           <BanTiles items={redBans} reverse />
         </div>
@@ -130,6 +135,7 @@ export function CompactSetDraftView({
   red: DraftSide;
   champions: Champion[];
 }) {
+  const copyText = useCopy();
   const blueBans = orderedBans(blue.bans, champions);
   const redBans = orderedBans(red.bans, champions);
 
@@ -143,11 +149,11 @@ export function CompactSetDraftView({
   );
 
   return (
-    <section aria-label="밴">
+    <section aria-label={copyText("밴")}>
       <div className="grid grid-cols-[minmax(0,1fr)_2.5rem_minmax(0,1fr)] items-center sm:grid-cols-[minmax(0,1fr)_3rem_minmax(0,1fr)]">
-        <div aria-label={`${blue.teamName} 밴`}>{tiles(blueBans)}</div>
-        <span className="text-center text-xs font-medium text-muted">밴</span>
-        <div aria-label={`${red.teamName} 밴`}>{tiles(redBans)}</div>
+        <div aria-label={copyText("{0} 밴", [blue.teamName])}>{tiles(blueBans)}</div>
+        <span className="text-center text-xs font-medium text-muted"><Copy source={"밴"} /></span>
+        <div aria-label={copyText("{0} 밴", [red.teamName])}>{tiles(redBans)}</div>
       </div>
     </section>
   );

@@ -1,3 +1,8 @@
+import { localizedMetadata } from "@/i18n/server";
+import { Copy } from "@/components/i18n";
+import { createCopy, useCopy } from "@/components/use-copy";
+import { useLocale } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
 import { getFanVideoByRouteId } from "@/lib/data/lck";
 import { Play } from "lucide-react";
 import type { Metadata } from "next";
@@ -21,9 +26,15 @@ import {
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "영상", robots: { index: false } };
+const metadata: Metadata = { title: "영상", robots: { index: false } };
+
+export function generateMetadata() {
+  return localizedMetadata(metadata);
+}
 
 function RelatedVideo({ teamSlug, video }: { teamSlug: string; video: FanVideoItem }) {
+  const locale = useLocale();
+  const copyText = useCopy();
   return (
     <Link
       href={`/fan/${teamSlug}/videos/${encodeURIComponent(video.routeId)}`}
@@ -40,7 +51,7 @@ function RelatedVideo({ teamSlug, video }: { teamSlug: string; video: FanVideoIt
       <div className="min-w-0">
         <h3 className="line-clamp-2 text-[15px] font-semibold leading-5 text-[#0f0f0f] group-hover:text-accent">{video.title}</h3>
         <p className="mt-1 truncate text-[13px] text-[#606060]">{video.ownerName}</p>
-        <p className="mt-0.5 line-clamp-1 text-[13px] text-[#606060]">{fanVideoMetaLabel(video)}</p>
+        <p className="mt-0.5 line-clamp-1 text-[13px] text-[#606060]">{fanVideoMetaLabel(video, locale, copyText)}</p>
       </div>
     </Link>
   );
@@ -52,6 +63,8 @@ export default async function FanVideoDetailPage({
   params: Promise<{ teamSlug: string; videoId: string }>;
 }) {
   const { teamSlug, videoId } = await params;
+  const locale = await getLocale();
+  const copyText = createCopy(await getTranslations());
   const team = (await getTeamByFanSiteHost(teamSlug)) ?? (await getTeamBySlug(teamSlug));
   if (!team) notFound();
 
@@ -129,24 +142,24 @@ export default async function FanVideoDetailPage({
               ) : (
                 <p className="truncate text-base font-semibold text-[#0f0f0f]">{video.ownerName}</p>
               )}
-              <p className="text-[13px] text-[#606060]">{video.ownerType === "team" ? "공식 구단 채널" : "선수 채널"}</p>
+              <p className="text-[13px] text-[#606060]">{video.ownerType === "team" ? <Copy source={"공식 구단 채널"} /> : <Copy source={"선수 채널"} />}</p>
             </div>
           </div>
           <FanVideoActions videoUrl={video.videoUrl} />
         </div>
 
         <section className="mt-4 rounded-xl bg-[var(--ui-surface-muted)] p-4 text-sm text-[var(--ui-ink)]">
-          <p className="font-semibold">{fanVideoMetaLabel(video)}</p>
+          <p className="font-semibold">{fanVideoMetaLabel(video, locale, copyText)}</p>
           <p className="mt-2 leading-6 text-[#3f3f3f]">
-            {video.ownerName} 채널의 {fanVideoDateLabel(video.publishedAt)} 게시 영상입니다. 영상 설명과 댓글은 YouTube 원문에서 확인할 수 있습니다.
+            {copyText("{0} 채널의 {1} 게시 영상입니다. 영상 설명과 댓글은 YouTube 원문에서 확인할 수 있습니다.", [video.ownerName, copyText(fanVideoDateLabel(video.publishedAt, locale))])}
           </p>
         </section>
       </article>
 
       <aside className="flex min-w-0 flex-col min-[1200px]:sticky min-[1200px]:top-32">
         <div className="mb-4 flex shrink-0 items-center justify-between">
-          <h2 className="home-section-title text-[length:var(--ui-title-size)] text-[#0f0f0f]">관련 영상</h2>
-          <Link href={`/fan/${team.fanSiteHost}/videos`} className="text-[13px] font-semibold text-[#606060] hover:text-accent">전체 보기</Link>
+          <h2 className="home-section-title text-[length:var(--ui-title-size)] text-[#0f0f0f]"><Copy source={"관련 영상"} /></h2>
+          <Link href={`/fan/${team.fanSiteHost}/videos`} className="text-[13px] font-semibold text-[#606060] hover:text-accent"><Copy source={"전체 보기"} /></Link>
         </div>
         <div className="grid gap-3 min-[1200px]:max-h-[calc(100vh-12rem)] min-[1200px]:overflow-y-auto min-[1200px]:pr-1">
           {related.map((item) => <RelatedVideo key={item.id} teamSlug={team.fanSiteHost} video={item} />)}

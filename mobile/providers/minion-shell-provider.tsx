@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFonts } from 'expo-font';
 import { Image } from 'expo-image';
@@ -237,37 +238,40 @@ function MatchEventImage({ kind, src }: { kind: MatchEventToast['kind']; src: st
 }
 
 function MatchEventToastView({ event, maxWidth, onClose, onPress }: { event: MatchEventToast; maxWidth: number; onClose: () => void; onPress?: () => void }) {
+  const copyText = useCopy();
   const { colorScheme, fonts, theme } = useMinionShell();
   const open = onPress ? () => { onClose(); onPress(); } : undefined;
   return (
     <Pressable accessibilityLiveRegion="polite" accessibilityRole={onPress ? 'button' : undefined} onPress={open} style={[styles.matchEventToast, { backgroundColor: colorScheme === 'dark' ? theme.surfaceMuted : theme.surface, borderColor: theme.border, maxWidth, minWidth: Math.min(352, maxWidth) }]}>
       <View style={styles.matchEventBadge}>
         {event.badge === 'LIVE' ? <View style={styles.liveDot} /> : null}
-        <Text style={{ color: event.badge === 'LIVE' ? '#e51643' : theme.accent, ...fonts.medium, fontSize: event.badge === 'LIVE' ? 12 : 13, lineHeight: 17 }}>{event.badge}</Text>
+        <Text style={{ color: event.badge === 'LIVE' ? '#e51643' : theme.accent, ...fonts.medium, fontSize: event.badge === 'LIVE' ? 12 : 13, lineHeight: 17 }}>{copyText(event.badge)}</Text>
       </View>
       <View style={styles.matchEventMain}>
-        <Text numberOfLines={1} style={{ color: theme.ink, flexShrink: 1, ...fonts.medium, fontSize: 14, lineHeight: 20, textAlign: 'right' }}>{event.leftLabel ?? ''}</Text>
+        <Text numberOfLines={1} style={{ color: theme.ink, flexShrink: 1, ...fonts.medium, fontSize: 14, lineHeight: 20, textAlign: 'right' }}>{copyText(event.leftLabel ?? '')}</Text>
         {event.leftImageSrc ? <MatchEventImage kind={event.kind} src={event.leftImageSrc} /> : null}
         {event.kind !== 'rating' && event.kind !== 'end' ? <View style={styles.matchEventKind}><MatchEventIcon kind={event.kind} /></View> : null}
         {event.rightImageSrc ? <MatchEventImage kind={event.kind} src={event.rightImageSrc} /> : null}
-        <Text numberOfLines={1} style={{ color: theme.ink, flexShrink: 1, ...fonts.medium, fontSize: 14, lineHeight: 20 }}>{event.rightLabel}</Text>
+        <Text numberOfLines={1} style={{ color: theme.ink, flexShrink: 1, ...fonts.medium, fontSize: 14, lineHeight: 20 }}>{copyText(event.rightLabel)}</Text>
       </View>
-      <Pressable accessibilityLabel="알림 닫기" hitSlop={4} onPress={(pressEvent) => { pressEvent.stopPropagation(); onClose(); }} style={styles.matchEventClose}><X color={theme.muted} size={15} /></Pressable>
+      <Pressable accessibilityLabel={copyText("알림 닫기")} hitSlop={4} onPress={(pressEvent) => { pressEvent.stopPropagation(); onClose(); }} style={styles.matchEventClose}><X color={theme.muted} size={15} /></Pressable>
     </Pressable>
   );
 }
 
 function ToastCopy({ description, title }: { description?: string; title: string }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionShell();
   return (
     <View style={styles.toastCopy}>
-      <Text style={{ color: theme.ink, ...fonts.medium, fontSize: 14, lineHeight: 20 }}>{title}</Text>
-      {description ? <Text style={{ color: theme.muted, ...fonts.regular, fontSize: 13, lineHeight: 20 }}>{description}</Text> : null}
+      <Text style={{ color: theme.ink, ...fonts.medium, fontSize: 14, lineHeight: 20 }}>{copyText(title)}</Text>
+      {description ? <Text style={{ color: theme.muted, ...fonts.regular, fontSize: 13, lineHeight: 20 }}>{copyText(description)}</Text> : null}
     </View>
   );
 }
 
 function ToastItemView({ maxWidth, onClose, toast }: { maxWidth: number; onClose: () => void; toast: ToastItem }) {
+  const copyText = useCopy();
   const { colorScheme, theme } = useMinionShell();
   const Icon = toast.tone === 'success' ? CheckCircle2 : toast.tone === 'error' ? TriangleAlert : Info;
   const color = toast.tone === 'error' ? '#ef4444' : toast.tone === 'success' ? theme.accent : theme.muted;
@@ -282,7 +286,7 @@ function ToastItemView({ maxWidth, onClose, toast }: { maxWidth: number; onClose
         />
       ) : <Icon color={color} size={24} strokeWidth={2.2} />}
       <ToastCopy description={toast.description} title={toast.title} />
-      <Pressable accessibilityLabel="알림 닫기" hitSlop={4} onPress={onClose} style={styles.toastClose}><X color={theme.muted} size={16} /></Pressable>
+      <Pressable accessibilityLabel={copyText("알림 닫기")} hitSlop={4} onPress={onClose} style={styles.toastClose}><X color={theme.muted} size={16} /></Pressable>
     </View>
   );
 }

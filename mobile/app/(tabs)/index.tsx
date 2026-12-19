@@ -1,3 +1,5 @@
+import { useLocale } from 'use-intl';
+import { useCopy } from "@/lib/i18n";
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -29,10 +31,10 @@ import { HOME_CARD_SWIPER, HOME_MATCH_SWIPER, swiperLayout } from '@/lib/swiper-
 
 const CARD_GAP = 12;
 const HOME_TEAM_ORDER = ['t1', 'geng', 'hle', 'dk', 'kt', 'drx', 'ns', 'bro', 'fox', 'soop'];
-function matchDate(value: string) {
+function matchDate(value: string, locale: string) {
   const date = new Date(value);
-  const monthDay = new Intl.DateTimeFormat('ko-KR', { day: 'numeric', month: 'numeric', timeZone: 'Asia/Seoul' }).format(date);
-  const weekday = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', weekday: 'short' }).format(date);
+  const monthDay = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'numeric', timeZone: 'Asia/Seoul' }).format(date);
+  const weekday = new Intl.DateTimeFormat(locale, { timeZone: 'Asia/Seoul', weekday: 'short' }).format(date);
   return `${monthDay} ${weekday}`;
 }
 
@@ -40,11 +42,11 @@ function timeOnly(value: string) {
   return new Intl.DateTimeFormat('ko-KR', { hour: '2-digit', hour12: false, minute: '2-digit', timeZone: 'Asia/Seoul' }).format(new Date(value));
 }
 
-function relativeDate(value: string) {
+function relativeDate(value: string, locale: string) {
   const days = Math.floor((Date.now() - new Date(value).getTime()) / 86_400_000);
   if (days <= 0) return '오늘';
   if (days === 1) return '어제';
-  return new Intl.DateTimeFormat('ko-KR', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(value));
+  return new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(value));
 }
 
 export default function HomeScreen() {
@@ -106,14 +108,16 @@ export default function HomeScreen() {
 }
 
 function MatchCarousel({ cardWidth, gap, matches }: { cardWidth: number; gap: number; matches: MobileMatchSummary[] }) {
+  const copyText = useCopy();
   return (
-    <ScrollView accessibilityLabel="매치 스와이퍼" contentContainerStyle={[styles.horizontalContent, { gap }]} decelerationRate="fast" horizontal showsHorizontalScrollIndicator={false} snapToAlignment="start" snapToInterval={cardWidth + gap}>
+    <ScrollView accessibilityLabel={copyText("매치 스와이퍼")} contentContainerStyle={[styles.horizontalContent, { gap }]} decelerationRate="fast" horizontal showsHorizontalScrollIndicator={false} snapToAlignment="start" snapToInterval={cardWidth + gap}>
       {matches.map((match) => <HomeMatchCard cardWidth={cardWidth} key={match.id} match={match} />)}
     </ScrollView>
   );
 }
 
 function HomeMatchCard({ cardWidth, match }: { cardWidth: number; match: MobileMatchSummary }) {
+  const locale = useLocale();
   const router = useRouter();
   const { colorScheme, fonts, theme } = useMinionTheme();
   const live = match.status === 'live';
@@ -127,7 +131,7 @@ function HomeMatchCard({ cardWidth, match }: { cardWidth: number; match: MobileM
     <Pressable onPress={() => router.navigate(`/matches/${encodeURIComponent(match.id)}` as never)} style={[styles.matchCard, { backgroundColor: theme.card, width: cardWidth }]}>
       <View style={[styles.matchMetaRow, contentOpacity]}>
         <View style={styles.tournamentMeta}>{match.tournamentLogo?.url ? <Image contentFit="contain" source={{ uri: resolveApiAssetUrl(match.tournamentLogo.url) ?? undefined }} tintColor={colorScheme === 'dark' ? '#fff' : '#000'} style={styles.tournamentLogo} /> : null}<Text numberOfLines={1} style={[styles.matchMeta, styles.flex, { color: theme.muted, ...fonts.medium }]}>{tournamentName}</Text></View>
-        <Text style={[styles.matchMeta, styles.matchDate, { color: theme.muted, ...fonts.medium }]}>{matchDate(match.startsAt)}</Text>
+        <Text style={[styles.matchMeta, styles.matchDate, { color: theme.muted, ...fonts.medium }]}>{matchDate(match.startsAt, locale)}</Text>
       </View>
       <View style={[styles.matchTeams, contentOpacity]}>
         <View style={styles.matchSideLeft}><Text numberOfLines={1} style={[styles.matchTeamName, { color: theme.ink, ...fonts.black }]}>{match.teamA?.shortName ?? 'TBD'}</Text><TeamLogo plain size={28} team={match.teamA} themeAware /></View>
@@ -140,18 +144,21 @@ function HomeMatchCard({ cardWidth, match }: { cardWidth: number; match: MobileM
 }
 
 function StoveLeagueBanner() {
+  const copyText = useCopy();
   const router = useRouter();
   const { fonts } = useMinionTheme();
   // 웹 home-dashboard StoveLeagueBanner: 640 미만 본문 14px, 이상은 가운데 정렬·16px·CTA 문구 표시.
   const wide = useWindowDimensions().width >= 640;
   return <Pressable accessibilityRole="link" onPress={() => router.navigate('/transfers' as never)} style={[styles.celebration, { backgroundColor: '#4b22c9' }, wide && { gap: 20, justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 14 }]}>
     <View style={[styles.celebrationAvatar, { backgroundColor: '#fff' }, wide && { borderRadius: 20, height: 40, width: 40 }]}><Image source={require('../../../assets/characters/pen-1.png')} contentFit="contain" style={{ width: wide ? 36 : 32, height: wide ? 36 : 32 }} /></View>
-    <View style={wide ? { flexShrink: 1, minWidth: 0 } : styles.flex}><Text numberOfLines={1} style={[styles.celebrationTop, { color: '#b9ff66', ...fonts.regular }, wide && { fontSize: 14, lineHeight: 20 }]}>2026 LCK 스토브리그</Text><Text numberOfLines={1} style={[styles.celebrationTitle, { color: '#fff', ...fonts.display }, !wide && { fontSize: 14, lineHeight: 20 }]}>이적 확정부터 FA 소식까지, 한눈에!</Text></View>
-    <View style={[styles.celebrationCta, wide && { flexDirection: 'row', gap: 2, paddingHorizontal: 14, width: 'auto' }]}>{wide ? <Text style={{ color: '#4b22c9', ...fonts.medium, fontSize: 13, lineHeight: 20 }}>이적시장 보기</Text> : null}<ChevronRight color="#4b22c9" size={14} strokeWidth={2.5} /></View>
+    <View style={wide ? { flexShrink: 1, minWidth: 0 } : styles.flex}><Text numberOfLines={1} style={[styles.celebrationTop, { color: '#b9ff66', ...fonts.regular }, wide && { fontSize: 14, lineHeight: 20 }]}>{copyText("2026 LCK 스토브리그")}</Text><Text numberOfLines={1} style={[styles.celebrationTitle, { color: '#fff', ...fonts.display }, !wide && { fontSize: 14, lineHeight: 20 }]}>{copyText("이적 확정부터 FA 소식까지, 한눈에!")}</Text></View>
+    <View style={[styles.celebrationCta, wide && { flexDirection: 'row', gap: 2, paddingHorizontal: 14, width: 'auto' }]}>{wide ? <Text style={{ color: '#4b22c9', ...fonts.medium, fontSize: 13, lineHeight: 20 }}>{copyText("이적시장 보기")}</Text> : null}<ChevronRight color="#4b22c9" size={14} strokeWidth={2.5} /></View>
   </Pressable>;
 }
 
 function CommunitySection({ items: allItems }: { items: MobileHomeDto['community'] }) {
+  const locale = useLocale();
+  const copyText = useCopy();
   const items = useVisibleHomePosts(allItems);
   const router = useRouter();
   const { width } = useWindowDimensions();
@@ -160,28 +167,30 @@ function CommunitySection({ items: allItems }: { items: MobileHomeDto['community
   const detailSize = 13;
   const thumbnail = wideMobile ? { height: 57, radius: 8, width: 76 } : { height: 51, radius: 6, width: 68 };
   const title = items.length > 0 && items.every((post) => post.isHot) ? '인기글' : '최신글';
-  if (items.length === 0) return <View><SectionHeader title={title} href="/community" /><KitschEmptyState character="megapon" title="인기글 충전 중" body="화력 좋은 글이 생기면 바로 모아둘게요." compact titleStyle={{ ...fonts.bold, fontSize: 16, lineHeight: 24, marginTop: 0 }} bodyStyle={{ fontSize: 16 }} /></View>;
-  return <View><SectionHeader action={() => router.navigate((title === '인기글' ? '/community?view=hot' : '/community') as never)} title={title} />{items.map((post) => <Pressable key={post.id} onPress={() => router.push(`/community/post/${post.id}` as never)} style={[styles.postRow, { borderBottomColor: theme.divider, borderBottomWidth: post === items.at(-1) ? 0 : 1, gap: wideMobile ? 12 : 10, minHeight: (wideMobile ? 65 : 58) + (post === items.at(-1) ? 0 : 1) }]}><View style={styles.flex}><View style={styles.postTitleRow}><Text style={{ color: theme.accent, ...fonts.medium, fontSize: detailSize }}>{boardLabel(post.boardType)}</Text>{post.isHot ? <Text style={[styles.hotLabel, { backgroundColor: `${theme.accent}1f`, color: theme.accent, ...fonts.medium, fontSize: detailSize, lineHeight: detailSize }]}>인기</Text> : null}<Text numberOfLines={1} style={[styles.postTitle, { color: theme.ink, ...fonts.medium }]}>{post.title}</Text></View><View style={[styles.postMeta, { gap: wideMobile ? 8 : 6 }]}><Text numberOfLines={1} style={[styles.postMetaText, { maxWidth: 112, flexShrink: 1, color: theme.text, ...fonts.medium, fontSize: detailSize }]}>{post.author.nickname ?? post.author.guestIpLabel ?? '작성자 없음'}</Text><Text style={[styles.postMetaText, { color: theme.muted, ...fonts.regular, fontSize: detailSize }]}>{relativeDate(post.createdAt)}</Text><MessageCircle color={theme.muted} size={11} strokeWidth={1.8} /><Text style={[styles.postMetaText, { color: theme.muted, fontSize: detailSize }]}>{post.commentCount}</Text><ThumbsUp color={theme.muted} size={11} strokeWidth={1.8} /><Text style={[styles.postMetaText, { color: theme.muted, fontSize: detailSize }]}>{post.likeCount}</Text></View></View>{post.thumbnail ? <MediaImage height={thumbnail.height} radius={thumbnail.radius} url={post.thumbnail.url} width={thumbnail.width} /> : null}</Pressable>)}</View>;
+  if (items.length === 0) return <View><SectionHeader title={title} href="/community" /><KitschEmptyState character="megapon" title={copyText("인기글 충전 중")} body="화력 좋은 글이 생기면 바로 모아둘게요." compact titleStyle={{ ...fonts.bold, fontSize: 16, lineHeight: 24, marginTop: 0 }} bodyStyle={{ fontSize: 16 }} /></View>;
+  return <View><SectionHeader action={() => router.navigate((title === '인기글' ? '/community?view=hot' : '/community') as never)} title={title} />{items.map((post) => <Pressable key={post.id} onPress={() => router.push(`/community/post/${post.id}` as never)} style={[styles.postRow, { borderBottomColor: theme.divider, borderBottomWidth: post === items.at(-1) ? 0 : 1, gap: wideMobile ? 12 : 10, minHeight: (wideMobile ? 65 : 58) + (post === items.at(-1) ? 0 : 1) }]}><View style={styles.flex}><View style={styles.postTitleRow}><Text style={{ color: theme.accent, ...fonts.medium, fontSize: detailSize }}>{copyText(boardLabel(post.boardType))}</Text>{post.isHot ? <Text style={[styles.hotLabel, { backgroundColor: `${theme.accent}1f`, color: theme.accent, ...fonts.medium, fontSize: detailSize, lineHeight: detailSize }]}>{copyText("인기")}</Text> : null}<Text numberOfLines={1} style={[styles.postTitle, { color: theme.ink, ...fonts.medium }]}>{post.title}</Text></View><View style={[styles.postMeta, { gap: wideMobile ? 8 : 6 }]}><Text numberOfLines={1} style={[styles.postMetaText, { maxWidth: 112, flexShrink: 1, color: theme.text, ...fonts.medium, fontSize: detailSize }]}>{post.author.nickname ?? post.author.guestIpLabel ?? copyText("작성자 없음")}</Text><Text style={[styles.postMetaText, { color: theme.muted, ...fonts.regular, fontSize: detailSize }]}>{copyText(relativeDate(post.createdAt, locale))}</Text><MessageCircle color={theme.muted} size={11} strokeWidth={1.8} /><Text style={[styles.postMetaText, { color: theme.muted, fontSize: detailSize }]}>{post.commentCount}</Text><ThumbsUp color={theme.muted} size={11} strokeWidth={1.8} /><Text style={[styles.postMetaText, { color: theme.muted, fontSize: detailSize }]}>{post.likeCount}</Text></View></View>{post.thumbnail ? <MediaImage height={thumbnail.height} radius={thumbnail.radius} url={post.thumbnail.url} width={thumbnail.width} /> : null}</Pressable>)}</View>;
 }
 
 function PomSection({ cardWidth, gap, items }: { cardWidth: number; gap: number; items: MobileHomeDto['pom'] }) {
+  const copyText = useCopy();
   const router = useRouter();
   const { fonts, theme } = useMinionTheme();
-  return <View><SectionHeader action={() => router.navigate('/players')} title="최근 POM" /><ScrollView contentContainerStyle={[styles.horizontalContent, { gap }]} decelerationRate="fast" horizontal showsHorizontalScrollIndicator={false} snapToInterval={cardWidth + gap}>{items.map((entry) => <Pressable key={entry.matchId} onPress={() => router.navigate(`/matches/${entry.matchId}` as never)} style={[styles.pomCard, { backgroundColor: entry.teamPrimaryColor ? `${entry.teamPrimaryColor}1f` : theme.surfaceMuted, width: cardWidth }]}><Text numberOfLines={1} style={[styles.pomTournament, { ...fonts.medium }]}>{entry.tournamentName}</Text><Image contentFit="cover" contentPosition="top" source={{ uri: resolveApiAssetUrl(entry.playerImage?.url) ?? undefined }} style={styles.pomImage} /><LinearGradient colors={['transparent', 'rgba(0,0,0,0.45)', 'rgba(0,0,0,0.85)']} locations={[0, 0.5, 1]} pointerEvents="none" style={styles.pomGradient} /><View style={styles.pomCopy}><View style={styles.pomNameRow}><Text numberOfLines={1} style={[styles.pomName, { ...fonts.bold }]}>{entry.playerName}</Text><Text style={[styles.pomPosition, { ...fonts.medium }]}>{entry.position}</Text></View><View style={styles.pomTeamRow}><RemoteImage radius={0} size={18} url={entry.teamLogo?.url} /><Text style={[styles.pomTeam, { ...fonts.medium }]}>{entry.teamShortName}</Text>{entry.scoreLabel ? <Text style={[styles.pomScore, { ...fonts.medium }]}>{entry.scoreLabel}</Text> : null}<Text numberOfLines={1} style={[styles.pomOpponent, { ...fonts.medium }]}>{entry.opponentShortName}</Text></View></View></Pressable>)}</ScrollView></View>;
+  return <View><SectionHeader action={() => router.navigate('/players')} title={copyText("최근 POM")} /><ScrollView contentContainerStyle={[styles.horizontalContent, { gap }]} decelerationRate="fast" horizontal showsHorizontalScrollIndicator={false} snapToInterval={cardWidth + gap}>{items.map((entry) => <Pressable key={entry.matchId} onPress={() => router.navigate(`/matches/${entry.matchId}` as never)} style={[styles.pomCard, { backgroundColor: entry.teamPrimaryColor ? `${entry.teamPrimaryColor}1f` : theme.surfaceMuted, width: cardWidth }]}><Text numberOfLines={1} style={[styles.pomTournament, { ...fonts.medium }]}>{entry.tournamentName}</Text><Image contentFit="cover" contentPosition="top" source={{ uri: resolveApiAssetUrl(entry.playerImage?.url) ?? undefined }} style={styles.pomImage} /><LinearGradient colors={['transparent', 'rgba(0,0,0,0.45)', 'rgba(0,0,0,0.85)']} locations={[0, 0.5, 1]} pointerEvents="none" style={styles.pomGradient} /><View style={styles.pomCopy}><View style={styles.pomNameRow}><Text numberOfLines={1} style={[styles.pomName, { ...fonts.bold }]}>{entry.playerName}</Text><Text style={[styles.pomPosition, { ...fonts.medium }]}>{entry.position}</Text></View><View style={styles.pomTeamRow}><RemoteImage radius={0} size={18} url={entry.teamLogo?.url} /><Text style={[styles.pomTeam, { ...fonts.medium }]}>{entry.teamShortName}</Text>{entry.scoreLabel ? <Text style={[styles.pomScore, { ...fonts.medium }]}>{entry.scoreLabel}</Text> : null}<Text numberOfLines={1} style={[styles.pomOpponent, { ...fonts.medium }]}>{entry.opponentShortName}</Text></View></View></Pressable>)}</ScrollView></View>;
 }
 
 function TeamChannels({ teams }: { teams: MobileHomeDto['teams'] }) {
+  const copyText = useCopy();
   const router = useRouter();
   return (
     <View>
-      <SectionHeader action={() => router.navigate('/teams')} title="팀 채널" />
+      <SectionHeader action={() => router.navigate('/teams')} title={copyText("팀 채널")} />
       <View style={styles.teamGrid}>
         {[0, 5].map((start) => (
           <View key={start} style={styles.teamRow}>
             {HOME_TEAM_ORDER.slice(start, start + 5).map((key) => {
               const team = teams.find((entry) => entry.fanSiteHost === key || entry.slug === key);
               return team ? (
-                <Pressable accessibilityLabel={`${team.shortName} 팬페이지`} key={team.id} onPress={() => router.navigate(`/fan/${team.fanSiteHost || team.slug}` as never)} style={styles.teamButton}>
+                <Pressable accessibilityLabel={copyText("{0} 팬페이지", [team.shortName])} key={team.id} onPress={() => router.navigate(`/fan/${team.fanSiteHost || team.slug}` as never)} style={styles.teamButton}>
                   <TeamLogo size={44} team={team} themeAware />
                 </Pressable>
               ) : <View key={key} style={styles.teamButton} />;

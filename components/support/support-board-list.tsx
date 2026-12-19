@@ -1,3 +1,5 @@
+import { useCopy } from "@/components/use-copy";
+import { Copy } from "@/components/i18n";
 import { Lock, MessageSquarePlus } from "lucide-react";
 import Link from "next/link";
 
@@ -28,21 +30,22 @@ function formatDate(value: string) {
 }
 
 export function SupportBoardList({ board }: { board: SupportBoardPage }) {
+  const copyText = useCopy();
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
-        <h2 className="text-[17px] font-black tracking-tight text-[var(--ui-ink)]">문의 게시판</h2>
+        <h2 className="text-[17px] font-black tracking-tight text-[var(--ui-ink)]"><Copy source={"문의 게시판"} /></h2>
         <Link
           href="/support/new"
           className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[var(--ui-control-radius)] bg-[var(--ui-ink)] px-3.5 text-[13px] font-semibold text-[var(--ui-surface)] transition-opacity hover:opacity-85"
         >
-          <MessageSquarePlus size={15} strokeWidth={2} />문의하기
+          <MessageSquarePlus size={15} strokeWidth={2} /><Copy source={"문의하기"} />
         </Link>
       </div>
 
       {board.items.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-[var(--ui-border)] py-14 text-center text-[13px] text-[var(--ui-muted)]">
-          아직 등록된 문의가 없어요.
+          <Copy source={"아직 등록된 문의가 없어요."} />
         </p>
       ) : (
         <ul className="overflow-hidden rounded-[var(--ui-card-radius)] border border-[var(--ui-border)] bg-[var(--ui-surface)]">
@@ -51,11 +54,11 @@ export function SupportBoardList({ board }: { board: SupportBoardPage }) {
               <Link
                 href={`/support/${item.id}`}
                 className="absolute inset-0 z-0 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--tp)]"
-                aria-label={`${item.subject} 보기`}
+                aria-label={copyText("{0} 보기", [item.subject])}
               />
               <div className="pointer-events-none relative z-[1] flex min-h-[58px] items-center gap-3 px-3 py-2.5 sm:px-4">
                 <span className={`shrink-0 rounded-full px-2 py-0.5 text-[12px] font-medium ${STATUS_CLASS[item.status]}`}>
-                  {STATUS_LABEL[item.status]}
+                  {copyText(STATUS_LABEL[item.status])}
                 </span>
                 <div className="flex min-w-0 flex-1 items-center gap-1.5">
                   {item.isPrivate ? <Lock size={13} strokeWidth={1.8} className="shrink-0 text-[var(--ui-muted)]" /> : null}

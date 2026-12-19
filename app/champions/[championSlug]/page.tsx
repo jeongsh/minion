@@ -1,3 +1,4 @@
+import { getServerCopy } from "@/i18n/server";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -68,10 +69,11 @@ async function loadItemCatalogs(versions: string[]) {
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ championSlug: string }> }): Promise<Metadata> {
+  const translateMeta = await getServerCopy();
   const { championSlug } = await params;
   const champion = await getChampionBySlug(championSlug);
-  if (!champion) return { title: "챔피언을 찾을 수 없습니다 | MINION" };
-  const title = `${champion.name} 통계 | MINION`;
+  if (!champion) return { title: translateMeta("챔피언을 찾을 수 없습니다 | MINION") };
+  const title = translateMeta("{0} 통계 | MINION", [translateMeta("champion:" + champion.name)]);
   const description = `${champion.name}의 픽·밴, 포지션별 승률, 상대 전적, 바텀 조합과 선수 빌드를 확인하세요.`;
   const image = championImage(champion);
   return {

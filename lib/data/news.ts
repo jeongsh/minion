@@ -167,8 +167,8 @@ export const newsArticles: NewsArticle[] = [
   },
 ];
 
-export function formatNewsDate(value: string, includeYear = false) {
-  return new Intl.DateTimeFormat("ko-KR", {
+export function formatNewsDate(value: string, includeYear = false, locale = "ko-KR") {
+  return new Intl.DateTimeFormat(locale, {
     ...(includeYear ? { year: "numeric" as const } : {}),
     month: "long",
     day: "numeric",

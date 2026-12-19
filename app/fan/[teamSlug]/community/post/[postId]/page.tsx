@@ -1,3 +1,5 @@
+import { getServerCopy } from "@/i18n/server";
+import { Copy } from "@/components/i18n";
 import { after } from "next/server";
 import { getCurrentIpKey } from "@/lib/community/guest-identity";
 import { hasAdPostContent } from "@/lib/ads-policy";
@@ -28,18 +30,19 @@ export async function generateMetadata({
 }: {
   params: Promise<{ teamSlug: string; postId: string }>;
 }): Promise<Metadata> {
+  const translateMeta = await getServerCopy();
   const { teamSlug, postId } = await params;
   const [team, post] = await Promise.all([
     getTeamByFanSiteHost(teamSlug).then((found) => found ?? getTeamBySlug(teamSlug)),
     getPostById(postId),
   ]);
-  if (!team || !post || post.siteScope !== "team" || post.teamId !== team.id) return { title: "게시글", robots: { index: false } };
-  if (post.blindedAt || post.deletedAt) return { title: "게시글", robots: { index: false } };
+  if (!team || !post || post.siteScope !== "team" || post.teamId !== team.id) return { title: translateMeta("게시글"), robots: { index: false } };
+  if (post.blindedAt || post.deletedAt) return { title: translateMeta("게시글"), robots: { index: false } };
   const indexable = Boolean(post.hotAt) || post.likeCount + post.commentCount >= 3;
   const fanSlug = team.fanSiteHost || teamSlug;
   const description = (post.excerpt || `${team.name} 팬톡 게시글`).replace(/\s+/g, " ").trim().slice(0, 150);
   return {
-    title: `${post.title} - 팬톡`,
+    title: `${post.title} - ${translateMeta("팬톡")}`,
     description,
     alternates: { canonical: `/fan/${fanSlug}/community/post/${post.id}` },
     robots: indexable ? undefined : { index: false, follow: true },
@@ -77,7 +80,7 @@ export default async function FanPostDetailPage({
 
   return (
     <main className="community-neutral fan-page-container flex flex-col gap-0 py-0 md:gap-5 md:py-9">
-      <h1 className="sr-only">게시글</h1>
+      <h1 className="sr-only"><Copy source={"게시글"} /></h1>
       <CommunityContentLayout adsEnabled={!post.blindedAt && !post.deletedAt && hasAdPostContent(post.content)} currentPostId={post.id}>
         <PostView
           post={post}

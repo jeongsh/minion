@@ -1,3 +1,5 @@
+import { useLocale } from 'use-intl';
+import { useCopy } from "@/lib/i18n";
 import { Image } from 'expo-image';
 import Eye from 'lucide-react-native/icons/eye';
 import EyeOff from 'lucide-react-native/icons/eye-off';
@@ -38,6 +40,8 @@ export function ScheduleFilterSheet({
   teams: MobileTeamSummary[];
   years: number[];
 }) {
+  const locale = useLocale();
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   const { enabled: spoilerFreeEnabled, toggle: toggleSpoilerFree } = useSpoilerFree();
   const { width: windowWidth } = useWindowDimensions();
@@ -53,12 +57,12 @@ export function ScheduleFilterSheet({
   }
 
   return (
-    <BottomSheet onClose={onClose} open={open} title="일정 필터">
+    <BottomSheet onClose={onClose} open={open} title={copyText("일정 필터")}>
       <View style={styles.yearMonthRow}>
         <FilterSelect
           variant="web"
           disabled={!open}
-          label="연도"
+          label={copyText("연도")}
           onChange={(value) => onApply({ ...filter, year: Number(value) })}
           options={years.map((year) => ({ label: String(year), value: String(year) }))}
           value={String(filter.year)}
@@ -66,18 +70,18 @@ export function ScheduleFilterSheet({
         <FilterSelect
           variant="web"
           disabled={!open}
-          label="월"
+          label={copyText("월")}
           onChange={(value) => onApply({ ...filter, month: Number(value) })}
-          options={MONTHS.map((month) => ({ label: `${month}월`, value: String(month) }))}
+          options={MONTHS.map((month) => ({ label: new Date(2020, month - 1).toLocaleDateString(locale, { month: 'long' }), value: String(month) }))}
           value={String(filter.month)}
         />
       </View>
 
-      <FilterGroup title="대회">
+      <FilterGroup title={copyText("대회")}>
         <View style={styles.grid}>
           {SCHEDULE_SEGMENTS.map((segment) =>
             segment.key === 'all' ? (
-              <PlainFilterChip active={filter.segment === 'all'} key={segment.key} label="전체" onPress={() => choose({ segment: 'all' })} width={segmentGrid.itemWidth} />
+              <PlainFilterChip active={filter.segment === 'all'} key={segment.key} label={copyText("전체")} onPress={() => choose({ segment: 'all' })} width={segmentGrid.itemWidth} />
             ) : (
               <IconFilterChip
                 active={filter.segment === segment.key}
@@ -93,9 +97,9 @@ export function ScheduleFilterSheet({
         </View>
       </FilterGroup>
 
-      <FilterGroup title="팀">
+      <FilterGroup title={copyText("팀")}>
         <View style={styles.grid}>
-          <PlainFilterChip active={filter.teamId === 'all'} label="전체" onPress={() => choose({ teamId: 'all' })} width={teamGrid.itemWidth} />
+          <PlainFilterChip active={filter.teamId === 'all'} label={copyText("전체")} onPress={() => choose({ teamId: 'all' })} width={teamGrid.itemWidth} />
           {teamOptions.map((team) => (
             <TeamFilterChip active={filter.teamId === team.id} key={team.id} onPress={() => choose({ teamId: team.id })} team={team} width={teamGrid.itemWidth} />
           ))}
@@ -103,9 +107,9 @@ export function ScheduleFilterSheet({
       </FilterGroup>
 
       <View style={[styles.spoilerRow, { backgroundColor: theme.card, borderColor: theme.border }]}>
-        <Text style={[styles.spoilerLabel, { color: theme.ink, ...fonts.medium }]}>경기 결과 스포방지</Text>
+        <Text style={[styles.spoilerLabel, { color: theme.ink, ...fonts.medium }]}>{copyText("경기 결과 스포방지")}</Text>
         <Pressable
-          accessibilityLabel={`스포방지 ${spoilerFreeEnabled ? '끄기' : '켜기'}`}
+          accessibilityLabel={copyText("스포방지 {0}", [copyText(spoilerFreeEnabled ? '끄기' : '켜기')])}
           accessibilityState={{ selected: spoilerFreeEnabled }}
           onPress={toggleSpoilerFree}
           style={[
@@ -114,7 +118,7 @@ export function ScheduleFilterSheet({
           ]}>
           {spoilerFreeEnabled ? <EyeOff color={theme.text} size={16} strokeWidth={1.8} /> : <Eye color={theme.text} size={16} strokeWidth={1.8} />}
           <Text style={[styles.spoilerToggleText, { color: theme.text, ...fonts.medium }]}>
-            스포방지 {spoilerFreeEnabled ? 'ON' : 'OFF'}
+            {copyText("스포방지")} {spoilerFreeEnabled ? 'ON' : 'OFF'}
           </Text>
         </Pressable>
       </View>
@@ -126,23 +130,25 @@ export function ScheduleFilterSheet({
           onClose();
         }}
         style={[styles.resetButton, { backgroundColor: theme.ink }]}>
-        <Text style={[styles.resetButtonText, { color: theme.surface, ...fonts.medium }]}>필터 초기화</Text>
+        <Text style={[styles.resetButtonText, { color: theme.surface, ...fonts.medium }]}>{copyText("필터 초기화")}</Text>
       </Pressable>
     </BottomSheet>
   );
 }
 
 function FilterGroup({ children, title }: { children: ReactNode; title: string }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   return (
     <View style={styles.filterGroup}>
-      <Text style={[styles.filterGroupTitle, { color: theme.muted, ...fonts.medium }]}>{title}</Text>
+      <Text style={[styles.filterGroupTitle, { color: theme.muted, ...fonts.medium }]}>{copyText(title)}</Text>
       {children}
     </View>
   );
 }
 
 function PlainFilterChip({ active, label, onPress, width }: { active: boolean; label: string; onPress: () => void; width: number }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   return (
     <Pressable
@@ -152,17 +158,18 @@ function PlainFilterChip({ active, label, onPress, width }: { active: boolean; l
         { width },
         active ? { backgroundColor: theme.ink, borderColor: theme.ink } : { backgroundColor: theme.card, borderColor: theme.border },
       ]}>
-      <Text style={[styles.plainChipText, { color: active ? theme.surface : theme.ink, ...fonts.medium }]}>{label}</Text>
+      <Text style={[styles.plainChipText, { color: active ? theme.surface : theme.ink, ...fonts.medium }]}>{copyText(label)}</Text>
     </Pressable>
   );
 }
 
 function IconFilterChip({ active, aspect, label, logo, onPress, width }: { active: boolean; aspect: number; label: string; logo?: number | string; onPress: () => void; width: number }) {
+  const copyText = useCopy();
   const { theme } = useMinionTheme();
   const iconWidth = Math.min(34, 20 * aspect);
   return (
     <Pressable
-      accessibilityLabel={`${label} 선택`}
+      accessibilityLabel={copyText("{0} 선택", [copyText(label)])}
       onPress={onPress}
       style={[styles.iconChip, { width }, active ? { backgroundColor: theme.ink, borderColor: theme.ink } : { backgroundColor: theme.card, borderColor: theme.border }]}>
       {logo ? <Image contentFit="contain" source={logo} style={{ height: 20, width: iconWidth }} tintColor={active ? theme.surface : theme.muted} /> : null}
@@ -171,11 +178,12 @@ function IconFilterChip({ active, aspect, label, logo, onPress, width }: { activ
 }
 
 function TeamFilterChip({ active, onPress, team, width }: { active: boolean; onPress: () => void; team: MobileTeamSummary; width: number }) {
+  const copyText = useCopy();
   const { theme } = useMinionTheme();
 
   return (
     <Pressable
-      accessibilityLabel={team.shortName || team.name}
+      accessibilityLabel={team.shortName || copyText(team.name)}
       onPress={onPress}
       style={[styles.iconChip, { width }, active ? { backgroundColor: theme.ink, borderColor: theme.ink } : { backgroundColor: theme.card, borderColor: theme.border }]}>
       {active && team.logoDark?.url ? (

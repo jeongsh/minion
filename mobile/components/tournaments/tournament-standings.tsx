@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef } from 'react';
@@ -18,8 +19,9 @@ function useTokens() {
 }
 
 export function TournamentStandingsGroups({ groups }: { groups: MobileStandingsGroup[] }) {
+  const copyText = useCopy();
   if (groups.length === 0) {
-    return <TournamentEmptyNotice message="아직 등록된 순위가 없습니다." />;
+    return <TournamentEmptyNotice message={copyText("아직 등록된 순위가 없습니다.")} />;
   }
   if (groups.length === 1 && groups[0].title === '') {
     return <RegularStandingsList rows={groups[0].rows} />;
@@ -39,29 +41,32 @@ function DataText({ children, medium = false, italic = false }: { children: Reac
 }
 
 function TeamIdentity({ team, size = 28 }: { team: MobileStandingRow['team']; size?: number }) {
+  const copyText = useCopy();
   const router = useRouter();
   const { fonts, theme } = useMinionTheme();
   return <Pressable onPress={() => router.navigate(`/teams?team=${encodeURIComponent(team.fanSiteHost || team.slug)}` as never)} style={{ alignItems: 'center', flexDirection: 'row', gap: 8 }}>
     {team.logo?.url ? <TeamLogo plain size={size} team={team} themeAware /> : null}
-    <Text numberOfLines={1} style={{ color: theme.text, fontSize: 14, lineHeight: 20, ...fonts.medium }}>{team.name}</Text>
+    <Text numberOfLines={1} style={{ color: theme.text, fontSize: 14, lineHeight: 20, ...fonts.medium }}>{copyText(team.name)}</Text>
   </Pressable>;
 }
 
 function GroupStandingsCard({ group }: { group: MobileStandingsGroup }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   return <View style={styles.groupBlock}>
-    <View style={styles.groupTitleRow}><View style={[styles.groupTitleBar, { backgroundColor: theme.accent }]} /><Text style={[styles.groupTitleText, { color: theme.ink, ...fonts.display }]}>{group.title}</Text></View>
-    {group.rows.length === 0 ? <DataListEmptyState message="표시할 데이터가 없습니다." /> : <TournamentDataTable rows={group.rows} columns={[
+    <View style={styles.groupTitleRow}><View style={[styles.groupTitleBar, { backgroundColor: theme.accent }]} /><Text style={[styles.groupTitleText, { color: theme.ink, ...fonts.display }]}>{copyText(group.title)}</Text></View>
+    {group.rows.length === 0 ? <DataListEmptyState message={copyText("표시할 데이터가 없습니다.")} /> : <TournamentDataTable rows={group.rows} columns={[
       { key: 'rank', label: '순위', width: 56, render: row => <DataText medium italic>{row.rank}</DataText> },
       { key: 'team', label: '팀', width: 112, flex: true, render: row => <TeamIdentity team={row.team} /> },
       { key: 'diff', label: '득실차', width: 65.25, align: 'center', render: row => <DataText>{row.setDiff >= 0 ? '+' : ''}{row.setDiff}</DataText> },
-      { key: 'record', label: '전적', width: 74.59375, align: 'center', render: row => <DataText>{row.matchWins}승 {row.matchLosses}패</DataText> },
+      { key: 'record', label: '전적', width: 74.59375, align: 'center', render: row => <DataText>{row.matchWins}{copyText("승")} {row.matchLosses}{copyText("패")}</DataText> },
     ]} />}
   </View>;
 }
 
 function RegularStandingsList({ rows }: { rows: MobileStandingRow[] }) {
-  if (rows.length === 0) return <DataListEmptyState message="아직 등록된 경기가 없습니다." />;
+  const copyText = useCopy();
+  if (rows.length === 0) return <DataListEmptyState message={copyText("아직 등록된 경기가 없습니다.")} />;
   return <TournamentDataTable rows={rows} columns={[
     { key: 'team', label: '팀 순위', width: 288, flex: true, render: row => <View style={{ alignItems: 'center', flexDirection: 'row', gap: 10 }}><View style={{ alignItems: 'center', width: 24 }}><DataText medium italic>{row.rank}</DataText></View><TeamIdentity team={row.team} size={24} /></View> },
     { key: 'wins', label: '승', width: 44, align: 'center', render: row => <DataText medium>{row.matchWins}</DataText> },
@@ -72,9 +77,10 @@ function RegularStandingsList({ rows }: { rows: MobileStandingRow[] }) {
 }
 
 export function TournamentPomList({ rows }: { rows: MobilePomRow[] }) {
+  const copyText = useCopy();
   const router = useRouter();
   const { fonts, theme } = useMinionTheme();
-  if (rows.length === 0) return <DataListEmptyState message="아직 선정된 POM이 없습니다." />;
+  if (rows.length === 0) return <DataListEmptyState message={copyText("아직 선정된 POM이 없습니다.")} />;
   return <TournamentDataTable rows={rows} onPressRow={row => router.navigate(`/players/${encodeURIComponent(row.player.slug)}` as never)} columns={[
     { key: 'player', label: '선수', width: 288, flex: true, render: row => <View style={{ alignItems: 'center', flexDirection: 'row', gap: 8 }}>
       <View style={{ alignItems: 'center', width: 24 }}><DataText medium italic>{row.rank}</DataText></View>
@@ -85,6 +91,7 @@ export function TournamentPomList({ rows }: { rows: MobilePomRow[] }) {
   ]} />;
 }
 function DataListEmptyState({ message }: { message: string }) {
+  const copyText = useCopy();
   const { colorScheme, fonts, theme } = useMinionTheme();
   const bob = useRef(new Animated.Value(0)).current;
 
@@ -107,18 +114,19 @@ function DataListEmptyState({ message }: { message: string }) {
       <Animated.View style={{ transform: [{ translateY }, { rotate }] }}>
         <Image contentFit="contain" source={CHARACTER_IMAGE} style={styles.dataEmptyCharacter} />
       </Animated.View>
-      <Text style={[styles.dataEmptyTitle, { color: theme.ink, ...fonts.display }]}>아직 숫자가 안 잡혔어요</Text>
-      <Text style={[styles.dataEmptyBody, { color: theme.muted, ...fonts.regular }]}>{message}</Text>
+      <Text style={[styles.dataEmptyTitle, { color: theme.ink, ...fonts.display }]}>{copyText("아직 숫자가 안 잡혔어요")}</Text>
+      <Text style={[styles.dataEmptyBody, { color: theme.muted, ...fonts.regular }]}>{copyText(message)}</Text>
     </View>
   );
 }
 
 export function TournamentEmptyNotice({ message }: { message: string }) {
+  const copyText = useCopy();
   const tokens = useTokens();
   const { fonts } = useMinionTheme();
   return (
     <View style={[styles.notice, { backgroundColor: tokens.surface, borderColor: tokens.border }]}>
-      <Text style={{ color: tokens.muted, ...fonts.regular, fontSize: 14, lineHeight: 21, textAlign: 'center' }}>{message}</Text>
+      <Text style={{ color: tokens.muted, ...fonts.regular, fontSize: 14, lineHeight: 21, textAlign: 'center' }}>{copyText(message)}</Text>
     </View>
   );
 }

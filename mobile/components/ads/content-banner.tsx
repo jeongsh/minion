@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { useIsFocused } from '@react-navigation/native';
 import { usePathname } from 'expo-router';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
@@ -144,8 +145,9 @@ function BannerSession({ active, ads, placement, contentUrl, width, slotHeight, 
 }
 
 function BannerPlaceholder({ height }: { height: number }) {
+  const copyText = useCopy();
   const { theme } = useMinionTheme();
-  return <View accessibilityLabel="광고 불러오는 중" pointerEvents="none" style={[styles.placeholder, { backgroundColor: theme.surfaceMuted, height }]}>
+  return <View accessibilityLabel={copyText("광고 불러오는 중")} pointerEvents="none" style={[styles.placeholder, { backgroundColor: theme.surfaceMuted, height }]}>
     <ActivityIndicator color={theme.muted} size="small" />
   </View>;
 }

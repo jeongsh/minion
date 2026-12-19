@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
@@ -55,6 +56,7 @@ function NotificationPreview({ description = "", createdAt }: { description?: st
 }
 
 export function CommunityNotificationRail() {
+  const copyText = useCopy();
   const { notifications, onRead, onRemove, onClear } = useNotifications();
   const [page, setPage] = useState(0);
   const activity = notifications.filter(item => item.activityKind === "post_comment" || item.activityKind === "comment_reply");
@@ -66,8 +68,8 @@ export function CommunityNotificationRail() {
   return (
     <section className="overflow-hidden rounded-[var(--ui-card-radius)] border border-[var(--ui-border)] bg-[var(--ui-surface)]" aria-labelledby="community-notifications-title">
       <div className="flex h-10 items-center justify-between border-b border-[var(--ui-border)] pl-4 pr-2">
-        <h2 id="community-notifications-title" className="home-section-title text-[16px] text-[var(--ui-ink)]">내 알림</h2>
-        <button type="button" className={controlClass} disabled={activity.length === 0} onClick={onClear}>모두 삭제</button>
+        <h2 id="community-notifications-title" className="home-section-title text-[16px] text-[var(--ui-ink)]">{copyText("내 알림")}</h2>
+        <button type="button" className={controlClass} disabled={activity.length === 0} onClick={onClear}>{copyText("모두 삭제")}</button>
       </div>
         {activity.length > 0 ? <>
           <ul className="divide-y divide-[var(--ui-border)] px-4">
@@ -77,14 +79,14 @@ export function CommunityNotificationRail() {
                   <NotificationPreview description={item.description} createdAt={item.createdAt} />
                 </span>
               </Link>
-              <button type="button" className="grid h-10 w-10 shrink-0 place-items-center text-[var(--ui-muted)]" aria-label={`${item.title} 알림 삭제`} onClick={() => onRemove(item.id)}><X size={16} /></button>
+              <button type="button" className="grid h-10 w-10 shrink-0 place-items-center text-[var(--ui-muted)]" aria-label={copyText("{0} 알림 삭제", [copyText(item.title)])} onClick={() => onRemove(item.id)}><X size={16} /></button>
             </li>)}
           </ul>
-        </> : <p className="px-4 py-3 text-[12px] leading-4 text-[var(--ui-muted)]">받은 알림이 없습니다.</p>}
-        <nav aria-label="알림 페이지 이동" className="flex items-center justify-between border-t border-[var(--ui-border)] px-2 text-[13px] text-[var(--ui-muted)]">
-          <button type="button" className={`flex items-center gap-1 ${controlClass}`} disabled={currentPage === 0} aria-label="이전 알림" onClick={() => setPage(currentPage - 1)}><ChevronLeft size={16} />이전</button>
+        </> : <p className="px-4 py-3 text-[12px] leading-4 text-[var(--ui-muted)]">{copyText("받은 알림이 없습니다.")}</p>}
+        <nav aria-label={copyText("알림 페이지 이동")} className="flex items-center justify-between border-t border-[var(--ui-border)] px-2 text-[13px] text-[var(--ui-muted)]">
+          <button type="button" className={`flex items-center gap-1 ${controlClass}`} disabled={currentPage === 0} aria-label={copyText("이전 알림")} onClick={() => setPage(currentPage - 1)}><ChevronLeft size={16} />{copyText("이전")}</button>
           <span className="tabular-nums">{currentPage + 1} / {lastPage + 1}</span>
-          <button type="button" className={`flex items-center gap-1 ${controlClass}`} disabled={currentPage === lastPage} aria-label="다음 알림" onClick={() => setPage(currentPage + 1)}>다음<ChevronRight size={16} /></button>
+          <button type="button" className={`flex items-center gap-1 ${controlClass}`} disabled={currentPage === lastPage} aria-label={copyText("다음 알림")} onClick={() => setPage(currentPage + 1)}>{copyText("다음")}<ChevronRight size={16} /></button>
         </nav>
     </section>
   );

@@ -1,3 +1,4 @@
+import { Copy } from "@/components/i18n";
 import type { ReactNode } from "react";
 
 export function formatPercent(value: number | null | undefined, digits = 0) {
@@ -23,7 +24,7 @@ export function SampleBadge({ games }: { games: number }) {
   return (
     <span className="inline-flex items-center gap-1.5 text-[13px] font-normal text-amber-700 dark:text-amber-300">
       <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />
-      {games <= 2 ? "표본 매우 적음" : "표본 적음"}
+      {games <= 2 ? <Copy source={"표본 매우 적음"} /> : <Copy source={"표본 적음"} />}
     </span>
   );
 }
@@ -45,7 +46,7 @@ export function SectionCard({
     <section className={className}>
       <div className="mb-3 flex items-end justify-between gap-4">
         <div className="min-w-0">
-          <h2 className="font-paperozi text-[20px] leading-7 text-[var(--ui-ink)]">{title}</h2>
+          <h2 className="font-paperozi text-[20px] leading-7 text-[var(--ui-ink)]"><Copy source={title} /></h2>
           {caption ? <div className="mt-1 text-[13px] font-normal leading-5 text-[var(--ui-muted)]">{caption}</div> : null}
         </div>
         {action}
@@ -79,8 +80,8 @@ export function EmptyPanel({ title, body }: { title: string; body: string }) {
   return (
     <div className="grid min-h-48 place-items-center px-5 py-10 text-center">
       <div>
-        <p className="text-[18px] font-bold text-[var(--ui-ink)]">{title}</p>
-        <p className="mt-2 max-w-lg text-[16px] font-normal leading-7 text-[var(--ui-muted)]">{body}</p>
+        <p className="text-[18px] font-bold text-[var(--ui-ink)]"><Copy source={title} /></p>
+        <p className="mt-2 max-w-lg text-[16px] font-normal leading-7 text-[var(--ui-muted)]"><Copy source={body} /></p>
       </div>
     </div>
   );

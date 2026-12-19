@@ -1,5 +1,8 @@
 "use client";
 
+import { useLocale } from "next-intl";
+
+import { Copy, useCopy } from "@/components/i18n";
 import { EyeOff } from "lucide-react";
 import Link from "next/link";
 
@@ -13,8 +16,8 @@ import { dateKeyKST, formatTimeKST, KST_TIMEZONE, matchHref } from "@/lib/view-d
 
 const DAY_SECTION_PREFIX = "schedule-day";
 
-function dateHeading(value: string) {
-  return new Intl.DateTimeFormat("ko-KR", {
+function dateHeading(value: string, locale: string) {
+  return new Intl.DateTimeFormat(locale, {
     timeZone: KST_TIMEZONE,
     month: "long",
     day: "numeric",
@@ -35,10 +38,12 @@ export function ScheduleList({
   stages: Stage[];
   emptyMessage: string;
 }) {
+  const copyText = useCopy();
+  const locale = useLocale();
   const { enabled: spoilerFreeEnabled, isRevealed, reveal } = useSpoilerFree();
 
   const groups = matches.reduce<Record<string, Match[]>>((result, match) => {
-    const key = dateHeading(match.matchDate);
+    const key = dateHeading(match.matchDate, locale);
     return { ...result, [key]: [...(result[key] ?? []), match] };
   }, {});
 
@@ -46,7 +51,7 @@ export function ScheduleList({
     return (
       <KitschEmptyState
         character="marker"
-        title="이 조건엔 경기가 없어요"
+        title={copyText("이 조건엔 경기가 없어요")}
         body={emptyMessage || "날짜나 대회를 살짝 바꿔볼까요?"}
         animated
       />
@@ -71,7 +76,7 @@ export function ScheduleList({
         <section key={date} id={`${DAY_SECTION_PREFIX}-${dateKey}`} className="scroll-mt-48 md:scroll-mt-40">
           <h2 className="mb-3 flex items-center gap-2 text-lg font-black text-[var(--ui-ink)]">
             {date}
-            {isToday && <span className="rounded-full bg-[var(--accent)] px-2 py-0.5 text-[13px] font-medium text-[var(--accent-foreground)]">오늘</span>}
+            {isToday && <span className="rounded-full bg-[var(--accent)] px-2 py-0.5 text-[13px] font-medium text-[var(--accent-foreground)]">{copyText("오늘")}</span>}
           </h2>
           <div className={`overflow-hidden rounded-2xl border bg-[var(--ui-surface)] ${isToday ? "border-2 border-[var(--accent)]" : "border-[var(--ui-border)]"}`}>
             {dayMatches.map((match) => {
@@ -106,7 +111,7 @@ export function ScheduleList({
                 >
                   <Link
                     href={matchHref(match)}
-                    aria-label={`${teamALabel} 대 ${teamBLabel} 경기 상세 보기`}
+                    aria-label={copyText("{0} 대 {1} 경기 상세 보기", [teamALabel, teamBLabel])}
                     onClick={() => {
                       if (spoiled) reveal(match.id);
                     }}
@@ -121,7 +126,7 @@ export function ScheduleList({
                       </span>
                     ) : (
                       <span className="w-fit rounded-full bg-[var(--ui-card-hover)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--ui-muted)] md:px-2 md:py-1 md:text-[13px]">
-                        {matchStatusLabel(match.status)}
+                        <Copy source={matchStatusLabel(match.status)} />
                       </span>
                     )}
                   </div>
@@ -135,8 +140,8 @@ export function ScheduleList({
                         type="button"
                         onClick={() => reveal(match.id)}
                         className="pointer-events-auto flex shrink-0 items-center justify-center text-[var(--ui-muted)]"
-                        title="탭하여 결과 보기"
-                        aria-label="결과가 가려져 있습니다. 탭하여 보기"
+                        title={copyText("탭하여 결과 보기")}
+                        aria-label={copyText("결과가 가려져 있습니다. 탭하여 보기")}
                       >
                         <EyeOff size={18} strokeWidth={1.8} />
                       </button>
@@ -149,8 +154,8 @@ export function ScheduleList({
                     </div>
                   </div>
                   <div className="pointer-events-none relative z-[1] hidden items-center justify-between gap-2 md:flex md:flex-col md:items-end md:justify-center md:gap-0.5">
-                    <p className="truncate text-sm font-bold text-[var(--ui-text)]">{tournamentTypeLabel(tournament)}</p>
-                    <p className="truncate text-[13px] font-medium text-[var(--ui-muted)]">{stageName(stages, match.stageId, tournament)}</p>
+                    <p className="truncate text-sm font-bold text-[var(--ui-text)]"><Copy source={tournamentTypeLabel(tournament)} /></p>
+                    <p className="truncate text-[13px] font-medium text-[var(--ui-muted)]"><Copy source={stageName(stages, match.stageId, tournament)} /></p>
                   </div>
                 </div>
               );

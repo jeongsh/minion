@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
 import { ControlledDialog, dialogBodyClassName, DialogSheetHeader } from "@/components/responsive/adaptive-dialog";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
@@ -26,6 +27,7 @@ export function RunePicker({
   size?: "sm" | "md" | "lg";
   className?: string;
 }) {
+  const copyText = useCopy();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const dialogId = useId();
@@ -58,7 +60,7 @@ export function RunePicker({
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={open ? dialogId : undefined}
-        aria-label={value ? `${slotLabel ?? "특성"} ${selectedName}` : `${slotLabel ?? "특성"} 선택`}
+        aria-label={value ? `${slotLabel ?? "특성"} ${selectedName}` : copyText("{0} 선택", [copyText(slotLabel ?? "특성")])}
         onClick={() => setOpen(true)}
         className={`relative shrink-0 overflow-hidden rounded-md border border-border bg-background transition hover:border-accent hover:ring-2 hover:ring-accent/30 ${sizeClass} ${className}`}
       >
@@ -97,13 +99,13 @@ export function RunePicker({
                     onClick={() => selectRune(null)}
                     className="shrink-0 rounded-md border border-border px-3 py-2 text-sm font-semibold text-muted hover:bg-background"
                   >
-                    선택 해제
+                    {copyText("선택 해제")}
                   </button>
                 </div>
               </div>
               <div>
                 {filtered.length === 0 ? (
-                  <p className="py-8 text-center text-sm text-muted">검색 결과가 없습니다.</p>
+                  <p className="py-8 text-center text-sm text-muted">{copyText("검색 결과가 없습니다.")}</p>
                 ) : (
                   <ul className="grid gap-1">
                     {filtered.map((rune) => (

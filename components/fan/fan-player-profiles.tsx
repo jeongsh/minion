@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -37,6 +38,7 @@ function byRosterPriority(a: Player, b: Player) {
 }
 
 function PlayerProfileCard({ player, teamSlug }: { player: Player; teamSlug: string }) {
+  const copyText = useCopy();
   return (
     <Link
       href={`/fan/${teamSlug}/players/${player.slug}`}
@@ -57,13 +59,14 @@ function PlayerProfileCard({ player, teamSlug }: { player: Player; teamSlug: str
       </div>
       <div className="px-3.5 py-3.5">
         <p className="truncate text-base font-black text-[var(--ui-ink)]">{player.name}</p>
-        <p className="mt-0.5 truncate text-[13px] text-[var(--ui-muted)]">{player.realName || "프로필 준비 중"}</p>
+        <p className="mt-0.5 truncate text-[13px] text-[var(--ui-muted)]">{player.realName || copyText("프로필 준비 중")}</p>
       </div>
     </Link>
   );
 }
 
 export function FanPlayerProfiles({ players, teamSlug }: { players: Player[]; teamSlug: string }) {
+  const copyText = useCopy();
   const orderedPlayers = [...players].sort(byRosterPriority);
   const hasMultiplePlayers = orderedPlayers.length > 1;
   const [isSwiperReady, setIsSwiperReady] = useState(false);
@@ -94,12 +97,12 @@ export function FanPlayerProfiles({ players, teamSlug }: { players: Player[]; te
   return (
     <section id="players" className="fan-card p-5 md:p-6">
       <div className="flex items-center justify-between gap-4">
-        <h2 className="text-xl font-bold tracking-[-0.01em]">선수</h2>
+        <h2 className="text-xl font-bold tracking-[-0.01em]">{copyText("선수")}</h2>
         <Link
           href={`/fan/${teamSlug}/players`}
           className="rounded-full border border-[var(--ui-border)] px-4 py-2 text-sm font-bold text-[var(--ui-muted)] transition hover:border-[var(--team-primary)] hover:text-[var(--ui-ink)]"
         >
-          전체 보기
+          {copyText("전체 보기")}
         </Link>
       </div>
 
@@ -110,7 +113,7 @@ export function FanPlayerProfiles({ players, teamSlug }: { players: Player[]; te
               <button
                 className="fan-player-swiper-prev grid h-10 w-10 place-items-center rounded-full border border-[var(--ui-border)] text-[var(--ui-muted)] transition hover:border-[var(--team-primary)] hover:text-[var(--ui-ink)] disabled:cursor-wait disabled:opacity-50"
                 type="button"
-                aria-label="이전 선수"
+                aria-label={copyText("이전 선수")}
                 disabled={!isSwiperReady}
               >
                 <ChevronLeft size={18} strokeWidth={2.75} />
@@ -118,7 +121,7 @@ export function FanPlayerProfiles({ players, teamSlug }: { players: Player[]; te
               <button
                 className="fan-player-swiper-next grid h-10 w-10 place-items-center rounded-full border border-[var(--ui-border)] text-[var(--ui-muted)] transition hover:border-[var(--team-primary)] hover:text-[var(--ui-ink)] disabled:cursor-wait disabled:opacity-50"
                 type="button"
-                aria-label="다음 선수"
+                aria-label={copyText("다음 선수")}
                 disabled={!isSwiperReady}
               >
                 <ChevronRight size={18} strokeWidth={2.75} />

@@ -1,3 +1,6 @@
+import { localizedMetadata } from "@/i18n/server";
+import { MatchDateTime } from "@/components/domain/match-time";
+import { Copy } from "@/components/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -16,14 +19,18 @@ import {
 import { formatFanRating } from "@/lib/fan-rating-display";
 import { isSetRatingSnapshotReady } from "@/lib/set-status";
 import type { Champion, Player, PlayerPosition, Team } from "@/lib/types";
-import { formatDateTime, setHref } from "@/lib/view-data";
+import { setHref } from "@/lib/view-data";
 
 import { SnapshotActions } from "./snapshot-actions";
 
 export const dynamic = "force-dynamic";
 
 // 세트 팬 평가를 이미지로 공유하기 위한 파생 화면. 경기 페이지와 내용이 겹치므로 색인 제외.
-export const metadata: Metadata = { title: "세트 평가 스냅샷", robots: { index: false } };
+const metadata: Metadata = { title: "세트 평가 스냅샷", robots: { index: false } };
+
+export function generateMetadata() {
+  return localizedMetadata(metadata);
+}
 
 const POSITION_ORDER = new Map<string, number>(
   ["TOP", "JGL", "MID", "BOT", "SUP"].map((position, index) => [position, index]),
@@ -53,7 +60,7 @@ function TeamLogo({ team, large = false }: { team?: Team; large?: boolean }) {
     );
   }
 
-  return <span className={`${size} grid place-items-center rounded-full border border-white/25 text-[13px] font-medium text-white/60`}>팀</span>;
+  return <span className={`${size} grid place-items-center rounded-full border border-white/25 text-[13px] font-medium text-white/60`}><Copy source={"팀"} /></span>;
 }
 
 function SnapshotTeamBlock({ team, winner }: { team?: Team; winner: boolean }) {
@@ -62,7 +69,7 @@ function SnapshotTeamBlock({ team, winner }: { team?: Team; winner: boolean }) {
       <div className={winner ? "" : "grayscale"}>
         <TeamLogo team={team} large />
       </div>
-      <strong className={`text-base font-black ${winner ? "text-white" : "text-white/60"}`}>{team?.shortName ?? "미정"}</strong>
+      <strong className={`text-base font-black ${winner ? "text-white" : "text-white/60"}`}>{team?.shortName ?? <Copy source={"미정"} />}</strong>
     </div>
   );
 }
@@ -179,9 +186,9 @@ export default async function SetRatingSnapshotPage({ params }: { params: Promis
     return (
       <main className={shellClass}>
         <section className="rounded-2xl border border-dashed border-[var(--ui-border)] bg-[var(--ui-surface)] p-8 text-center">
-          <p className="text-base font-bold">아직 공유 이미지를 준비하고 있어요.</p>
-          <p className="mt-2 text-sm text-[var(--ui-muted)]">경기 종료 20분 후부터 팬 평점 이미지를 만들 수 있습니다.</p>
-          <Link href={setHref(match, set)} className="mt-5 inline-flex rounded-lg bg-[var(--ui-ink)] px-4 py-2.5 text-sm font-bold text-[var(--ui-surface)]">세트 상세로 돌아가기</Link>
+          <p className="text-base font-bold"><Copy source={"아직 공유 이미지를 준비하고 있어요."} /></p>
+          <p className="mt-2 text-sm text-[var(--ui-muted)]"><Copy source={"경기 종료 20분 후부터 팬 평점 이미지를 만들 수 있습니다."} /></p>
+          <Link href={setHref(match, set)} className="mt-5 inline-flex rounded-lg bg-[var(--ui-ink)] px-4 py-2.5 text-sm font-bold text-[var(--ui-surface)]"><Copy source={"세트 상세로 돌아가기"} /></Link>
         </section>
       </main>
     );
@@ -209,14 +216,14 @@ export default async function SetRatingSnapshotPage({ params }: { params: Promis
 
         <div className="flex h-full flex-col px-5 pb-5 pt-5">
           <header className="flex items-start justify-between gap-4">
-            <p className="text-[13px] font-medium text-white/55">{formatDateTime(match.matchDate)}</p>
+            <p className="text-[13px] font-medium text-white/55"><MatchDateTime value={match.matchDate} /></p>
             <p className="max-w-[220px] text-right text-[13px] font-medium leading-5 text-white/60">{tournamentName ?? match.name}</p>
           </header>
 
           <section className="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-4 text-center">
             <SnapshotTeamBlock team={teamA} winner={blueIsWinner} />
             <div>
-              <p className="text-[13px] font-medium text-white/45">{set.setNumber}세트 · 킬 스코어</p>
+              <p className="text-[13px] font-medium text-white/45">{set.setNumber}<Copy source={"세트 · 킬 스코어"} /></p>
               <p className="mt-0.5 text-[28px] font-black tabular-nums">
                 <ScoreValue value={set.blueKills} winner={blueIsWinner} />
                 <span className="mx-2 text-white/25">:</span>
@@ -228,9 +235,9 @@ export default async function SetRatingSnapshotPage({ params }: { params: Promis
 
           <section className="mt-4 shrink-0 overflow-hidden">
             <div className="grid grid-cols-[1fr_auto_1fr] items-center px-2 py-3 text-[13px] font-medium text-white/45">
-              <span>{teamA?.name ?? "블루 팀"}</span>
-              <span>선수별 평균</span>
-              <span className="text-right">{teamB?.name ?? "레드 팀"}</span>
+              <span>{teamA?.name ?? <Copy source={"블루 팀"} />}</span>
+              <span><Copy source={"선수별 평균"} /></span>
+              <span className="text-right">{teamB?.name ?? <Copy source={"레드 팀"} />}</span>
             </div>
             {Array.from({ length: Math.max(blueLines.length, redLines.length, 5) }, (_, index) => (
               <PlayerRatingRow

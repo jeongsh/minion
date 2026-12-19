@@ -1,5 +1,6 @@
 "use client";
 
+import { Copy, useCopy } from "@/components/i18n";
 import { readLiveMatch } from "@/lib/matches/live-client";
 
 import { useEffect, useState } from "react";
@@ -123,6 +124,7 @@ function ObjectiveIcon({ src, filled }: { src: string; filled?: boolean }) {
 }
 
 function ObjectiveRow({ event, teamOf }: { event: LiveMatchEvent; teamOf: (teamId: string | null) => Team | undefined }) {
+  const copyText = useCopy();
   if (event.type === "kill") {
     return (
       <div
@@ -137,7 +139,7 @@ function ObjectiveRow({ event, teamOf }: { event: LiveMatchEvent; teamOf: (teamI
   }
 
   if (event.type === "end") {
-    return <span className="min-w-0 truncate text-[13px] font-medium">경기 종료</span>;
+    return <span className="min-w-0 truncate text-[13px] font-medium">{copyText("경기 종료")}</span>;
   }
 
   const team = teamOf(event.teamId);
@@ -174,13 +176,14 @@ function ObjectiveRow({ event, teamOf }: { event: LiveMatchEvent; teamOf: (teamI
       <Sword aria-hidden="true" className="mx-auto h-[18px] w-[18px] text-[var(--ui-muted)]" strokeWidth={2} />
       <span className="flex min-w-0 items-center gap-1">
         <ObjectiveIcon src={icon} filled={event.type === "tower" || event.type === "inhibitor"} />
-        <span className="min-w-0 truncate text-[13px] font-medium">{label}</span>
+        <span className="min-w-0 truncate text-[13px] font-medium"><Copy source={label} /></span>
       </span>
     </div>
   );
 }
 
 export function LiveMatchFeed({ matchId, teamA, teamB }: { matchId: string; teamA?: Team; teamB?: Team }) {
+  const copyText = useCopy();
   const [status, setStatus] = useState<LiveMatchResponse["status"] | "loading">("loading");
   const [events, setEvents] = useState<LiveMatchEvent[]>([]);
   const [series, setSeries] = useState<LiveSeriesScore | null>(null);
@@ -247,7 +250,7 @@ export function LiveMatchFeed({ matchId, teamA, teamB }: { matchId: string; team
   const seriesStarted = Boolean(series && series.teamAWins + series.teamBWins > 0);
 
   return (
-    <section aria-label="라이브 경기 피드">
+    <section aria-label={copyText("라이브 경기 피드")}>
       <div className="mb-3 flex min-h-8 items-center justify-between px-1">
         {status === "live" ? (
           <span className="flex items-center gap-2 text-xs font-medium text-[var(--ui-ink)]">
@@ -256,10 +259,10 @@ export function LiveMatchFeed({ matchId, teamA, teamB }: { matchId: string; team
           </span>
         ) : (
           <span className="text-[13px] font-medium text-[var(--ui-muted)]">
-            {status === "loading" ? "불러오는 중..." :
+            {status === "loading" ? copyText("불러오는 중...") :
               status === "not_started" ? (seriesStarted ? "다음 세트 준비 중" : "경기 시작 전입니다") :
-              status === "ended" ? "게임이 진행 중이지 않습니다" :
-              "실시간 데이터를 가져올 수 없습니다"}
+              status === "ended" ? copyText("게임이 진행 중이지 않습니다") :
+              copyText("실시간 데이터를 가져올 수 없습니다")}
           </span>
         )}
         <div className="flex items-center gap-2">
@@ -270,8 +273,8 @@ export function LiveMatchFeed({ matchId, teamA, teamB }: { matchId: string; team
             type="button"
             onClick={handleManualRefresh}
             disabled={isRefreshing}
-            aria-label="새로고침"
-            title="새로고침"
+            aria-label={copyText("새로고침")}
+            title={copyText("새로고침")}
             className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-[var(--ui-muted)] transition-colors hover:bg-[var(--ui-card-hover)] hover:text-[var(--ui-ink)] disabled:opacity-50"
           >
             <RefreshCw aria-hidden="true" className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`} strokeWidth={2} />
@@ -281,7 +284,7 @@ export function LiveMatchFeed({ matchId, teamA, teamB }: { matchId: string; team
 
       {events.length === 0 ? (
         <p className="bg-[var(--ui-card-bg)] px-4 py-10 text-center text-[13px] text-[var(--ui-muted)]">
-          {status === "live" ? "곧 새 소식이 올라옵니다..." : "아직 표시할 이벤트가 없습니다."}
+          {status === "live" ? copyText("곧 새 소식이 올라옵니다...") : copyText("아직 표시할 이벤트가 없습니다.")}
         </p>
       ) : (
         <ol className="relative ml-1 flex flex-col gap-1 pl-5 before:absolute before:bottom-7 before:left-[5px] before:top-7 before:w-px before:bg-[var(--accent)]">

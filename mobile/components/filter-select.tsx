@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import Check from 'lucide-react-native/icons/check';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import { useState } from 'react';
@@ -33,6 +34,7 @@ export function FilterSelect({
   variant?: 'default' | 'web';
   matchTab?: boolean;
 }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   const [open, setOpen] = useState(false);
   const { height } = useWindowDimensions();
@@ -41,20 +43,20 @@ export function FilterSelect({
 
   return (
     <View style={[styles.select, open && styles.selectOpen]}>
-      {!compact ? <Text style={[styles.selectLabel, web && { fontSize: 14, lineHeight: 20 }, { color: theme.muted, ...fonts.medium }]}>{label}</Text> : null}
+      {!compact ? <Text style={[styles.selectLabel, web && { fontSize: 14, lineHeight: 20 }, { color: theme.muted, ...fonts.medium }]}>{copyText(label)}</Text> : null}
       <Pressable
-        accessibilityLabel={accessibilityLabel ?? `${label} 선택`}
+        accessibilityLabel={copyText(accessibilityLabel ?? label)}
         accessibilityRole="button"
         accessibilityState={{ disabled, expanded: open }}
         disabled={disabled}
         onPress={() => setOpen((current) => !current)}
         style={[styles.selectTrigger, compact && styles.compactTrigger, { backgroundColor: compact || web ? theme.surface : theme.card, borderColor: theme.border }, web && { borderRadius: 8 }, matchTab && { backgroundColor: theme.card, borderColor: theme.card, paddingHorizontal: 12 }]}>
-        <Text numberOfLines={1} style={[styles.selectValue, web && { lineHeight: 20 }, { color: theme.ink, ...fonts.medium }]}>{selectedLabel}</Text>
+        <Text numberOfLines={1} style={[styles.selectValue, web && { lineHeight: 20 }, { color: theme.ink, ...fonts.medium }]}>{copyText(selectedLabel)}</Text>
         <ChevronDown color={theme.muted} size={web ? 20 : 16} strokeWidth={web ? 2.5 : 2} style={open ? styles.chevronOpen : null} />
       </Pressable>
       {open ? (
         <ScrollView
-          accessibilityLabel={`${label} 선택 목록`}
+          accessibilityLabel={copyText(label)}
           contentContainerStyle={styles.selectListContent}
           nestedScrollEnabled
           style={[styles.selectList, { backgroundColor: theme.surface, borderColor: theme.border }, web && { marginTop: 8, minWidth: 176, maxHeight: Math.min(height * 0.7, 448) }, matchTab && { minWidth: 0 }, inlineOptions && styles.inlineOptions, alignOptions === 'end' && styles.endAlignedOptions]}>
@@ -70,7 +72,7 @@ export function FilterSelect({
                   if (option.value !== value) onChange(option.value);
                 }}
                 style={[styles.selectOption, selected && { backgroundColor: web ? theme.surfaceMuted : theme.ink }, web && { paddingVertical: 10 }, matchTab && { paddingHorizontal: 4 }]}>
-                <Text style={[styles.selectOptionText, web && { fontSize: 14, lineHeight: 20 }, { color: selected && !web ? theme.surface : theme.ink, ...fonts.medium }]}>{option.label}</Text>
+                <Text style={[styles.selectOptionText, web && { fontSize: 14, lineHeight: 20 }, { color: selected && !web ? theme.surface : theme.ink, ...fonts.medium }]}>{copyText(option.label)}</Text>
                 {selected ? <Check color={web ? theme.ink : theme.surface} size={web ? 16 : 15} strokeWidth={web ? 3 : 2} /> : null}
               </Pressable>
             );

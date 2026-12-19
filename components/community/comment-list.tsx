@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
 import { ChevronDown, ChevronUp, Trash2, UserRound } from "lucide-react";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -25,6 +26,7 @@ import { selectBestComments } from "@/lib/community/best-comments";
 const EMPTY_DELETED_COMMENT_IDS: string[] = [];
 
 export function CommentList({ comments: initialComments, deletedCommentIds = EMPTY_DELETED_COMMENT_IDS, commentReactions, scope, teamSlug, viewerId, currentGuestKey, miniconPacks = [], managedAiCommentIds = [] }: { comments: CommunityCommentItem[]; deletedCommentIds?: string[]; commentReactions: Record<string, ReactionState>; scope: BoardScope; teamSlug?: string; viewerId?: string | null; currentGuestKey?: string | null; miniconPacks?: MiniconPack[]; managedAiCommentIds?: string[] }) {
+  const copyText = useCopy();
   const commentState = useCommentState();
   const comments = commentState?.comments ?? initialComments;
   const router = useRouter();
@@ -137,7 +139,7 @@ export function CommentList({ comments: initialComments, deletedCommentIds = EMP
   };
 
   const removeComment = (comment: CommunityCommentItem) => {
-    if (!window.confirm("이 댓글을 삭제할까요?")) return;
+    if (!window.confirm(copyText("이 댓글을 삭제할까요?"))) return;
     commentState?.patch({ ...comment, content: "", deletedAt: new Date().toISOString() });
     startTransition(async () => {
       try {
@@ -199,12 +201,12 @@ export function CommentList({ comments: initialComments, deletedCommentIds = EMP
   // 삭제된 댓글: 답글 유지를 위한 자리표시만 남긴다(본문은 서버에서 이미 비워짐).
   const deletedItem = (comment: CommunityCommentItem) => (
     <div key={comment.id} id={`comment-${comment.id}`} tabIndex={-1} className="scroll-mt-24 py-3.5">
-      <p className="text-sm text-[var(--ui-muted)]">삭제된 댓글입니다.</p>
+      <p className="text-sm text-[var(--ui-muted)]">{copyText("삭제된 댓글입니다.")}</p>
     </div>
   );
 
   const commentAvatar = (comment: CommunityCommentItem, reply: boolean) => comment.authorId ? (
-    <RankAvatar tier={comment.authorTier} src={comment.authorImageUrl} alt={comment.authorName ?? "알 수 없음"} fallback={(comment.authorName ?? "?").charAt(0)} size={reply ? "reply" : "detail"} />
+    <RankAvatar tier={comment.authorTier} src={comment.authorImageUrl} alt={comment.authorName ?? copyText("알 수 없음")} fallback={(comment.authorName ?? "?").charAt(0)} size={reply ? "reply" : "detail"} />
   ) : (
     <span className={`grid shrink-0 place-items-center rounded-full bg-[var(--ui-surface-muted)] text-[var(--ui-muted)] ${reply ? "h-6 w-6" : "h-9 w-9"}`} aria-hidden="true"><UserRound size={reply ? 14 : 20} strokeWidth={1.7} /></span>
   );
@@ -243,11 +245,11 @@ export function CommentList({ comments: initialComments, deletedCommentIds = EMP
             className="block h-[100px] w-[100px] shrink-0 object-cover"
           />
         ))}
-        <figcaption className="sr-only">{comment.minicons.map((minicon) => minicon.name).join(", ")} 미니콘</figcaption>
+        <figcaption className="sr-only">{comment.minicons.map((minicon) => minicon.name).join(", ")} {copyText("미니콘")}</figcaption>
       </figure>
     ) : (
       <div className="mt-2 grid h-[100px] w-[100px] place-items-center rounded-[18px] border border-[var(--ui-border)] bg-[var(--ui-surface-muted)] px-3 text-center text-[13px] font-normal leading-5 text-[var(--ui-muted)]">
-        사용할 수 없는 미니콘
+        {copyText("사용할 수 없는 미니콘")}
       </div>
     )
   ) : (
@@ -265,7 +267,7 @@ export function CommentList({ comments: initialComments, deletedCommentIds = EMP
           <span className="shrink-0 text-[13px] leading-[18px] text-[var(--ui-muted)]"><RelativeDate value={comment.createdAt} /></span>
           <span hidden={comment.id.startsWith("pending:")} className="absolute -top-1.5 right-0">
             {ownsComment(comment) ? (
-              <button type="button" disabled={pending} onClick={() => removeComment(comment)} aria-label={pending ? "댓글 삭제 중" : "댓글 삭제"} className="grid h-8 w-8 place-items-center rounded-full text-red-500 transition-colors hover:bg-red-50 disabled:opacity-50 dark:hover:bg-red-950/30"><Trash2 size={17} strokeWidth={1.8} /></button>
+              <button type="button" disabled={pending} onClick={() => removeComment(comment)} aria-label={pending ? copyText("댓글 삭제 중") : copyText("댓글 삭제")} className="grid h-8 w-8 place-items-center rounded-full text-red-500 transition-colors hover:bg-red-50 disabled:opacity-50 dark:hover:bg-red-950/30"><Trash2 size={17} strokeWidth={1.8} /></button>
             ) : (
               <ReportButton target="comment" commentId={comment.id} postId={comment.postId} scope={scope} teamSlug={teamSlug} />
             )}
@@ -273,11 +275,11 @@ export function CommentList({ comments: initialComments, deletedCommentIds = EMP
         </div>
         {editingId === comment.id ? (
           <div className="mt-1.5 rounded-[var(--ui-control-radius)] border border-[var(--ui-border)] bg-[var(--ui-surface)] p-3">
-            <textarea value={editingContent} onChange={(event) => setEditingContent(event.target.value)} rows={4} maxLength={editLimit(comment)} className="block w-full resize-none bg-transparent text-base leading-7 text-[var(--ui-text)] outline-none" aria-label="댓글 수정" />
+            <textarea value={editingContent} onChange={(event) => setEditingContent(event.target.value)} rows={4} maxLength={editLimit(comment)} className="block w-full resize-none bg-transparent text-base leading-7 text-[var(--ui-text)] outline-none" aria-label={copyText("댓글 수정")} />
             <div className="mt-2 flex items-center justify-end gap-2">
-              <span className="mr-auto text-[13px] tabular-nums text-[var(--ui-muted)]">{editingContent.length.toLocaleString("ko-KR")}/{editLimit(comment).toLocaleString("ko-KR")}자</span>
-              <button type="button" disabled={pending} onClick={() => setEditingId(null)} className="h-8 rounded-[var(--ui-control-radius)] px-3 text-[13px] font-medium text-[var(--ui-muted)] hover:bg-[var(--ui-surface-muted)]">취소</button>
-              <button type="button" disabled={pending || !editingContent.trim() || editingContent.length > editLimit(comment)} onClick={() => saveEdit(comment)} className="h-8 rounded-[var(--ui-control-radius)] bg-[var(--ui-ink)] px-3 text-[13px] font-medium text-[var(--ui-surface)] disabled:opacity-50">{pending ? "저장 중" : "저장"}</button>
+              <span className="mr-auto text-[13px] tabular-nums text-[var(--ui-muted)]">{editingContent.length.toLocaleString("ko-KR")}/{editLimit(comment).toLocaleString("ko-KR")}{copyText("자")}</span>
+              <button type="button" disabled={pending} onClick={() => setEditingId(null)} className="h-8 rounded-[var(--ui-control-radius)] px-3 text-[13px] font-medium text-[var(--ui-muted)] hover:bg-[var(--ui-surface-muted)]">{copyText("취소")}</button>
+              <button type="button" disabled={pending || !editingContent.trim() || editingContent.length > editLimit(comment)} onClick={() => saveEdit(comment)} className="h-8 rounded-[var(--ui-control-radius)] bg-[var(--ui-ink)] px-3 text-[13px] font-medium text-[var(--ui-surface)] disabled:opacity-50">{pending ? copyText("저장 중") : copyText("저장")}</button>
             </div>
           </div>
         ) : comment.blindedAt ? (
@@ -289,9 +291,9 @@ export function CommentList({ comments: initialComments, deletedCommentIds = EMP
         )}
         <div className={`-ml-2 mt-1 flex h-8 items-center gap-2 ${comment.id.startsWith("pending:") ? "pointer-events-none opacity-50" : ""}`} inert={comment.id.startsWith("pending:")}>
           <ReactionButtons target="comment" targetId={comment.id} postId={comment.postId} scope={scope} teamSlug={teamSlug} initialState={commentReactions[comment.id] ?? null} initialHonorCount={comment.likeCount} initialDislikeCount={comment.dislikeCount} size="sm" />
-          {depth < MAX_COMMENT_REPLY_DEPTH ? <button type="button" aria-expanded={replyTo === comment.id} onClick={() => setReplyTo((current) => current === comment.id ? null : comment.id)} className="h-8 rounded-[var(--ui-control-radius)] px-2 text-[13px] font-medium text-[var(--ui-text)] hover:bg-[var(--ui-surface-muted)]">답글</button> : null}
+          {depth < MAX_COMMENT_REPLY_DEPTH ? <button type="button" aria-expanded={replyTo === comment.id} onClick={() => setReplyTo((current) => current === comment.id ? null : comment.id)} className="h-8 rounded-[var(--ui-control-radius)] px-2 text-[13px] font-medium text-[var(--ui-text)] hover:bg-[var(--ui-surface-muted)]">{copyText("답글")}</button> : null}
           {comment.contentKind === "text" && ownsComment(comment) ? (
-            <button type="button" disabled={pending} onClick={() => beginEdit(comment)} className="h-8 rounded-[var(--ui-control-radius)] px-2 text-[13px] font-medium text-[var(--ui-muted)] hover:bg-[var(--ui-surface-muted)] hover:text-[var(--ui-ink)] disabled:opacity-50">수정</button>
+            <button type="button" disabled={pending} onClick={() => beginEdit(comment)} className="h-8 rounded-[var(--ui-control-radius)] px-2 text-[13px] font-medium text-[var(--ui-muted)] hover:bg-[var(--ui-surface-muted)] hover:text-[var(--ui-ink)] disabled:opacity-50">{copyText("수정")}</button>
           ) : null}
         </div>
         {replyTo === comment.id ? <div className="mt-2"><CommentForm postId={comment.postId} parentId={comment.id} scope={scope} teamSlug={teamSlug} isGuest={!viewerId} miniconPacks={miniconPacks} onSubmitted={() => setReplyTo(current => current === comment.id ? null : current)} /></div> : null}
@@ -325,7 +327,7 @@ export function CommentList({ comments: initialComments, deletedCommentIds = EMP
             <div className="relative h-[52px]">
               <span className={`absolute top-0 h-[30px] w-[18px] rounded-bl-[16px] border-b border-l border-[var(--ui-border)] ${stemOffset}`} aria-hidden="true" />
               <button type="button" onClick={() => toggleReplies(comment.id)} aria-expanded={expanded} className={`absolute top-3 inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-medium text-[var(--ui-text)] hover:bg-[var(--ui-surface-muted)] ${depth === 0 ? "left-9" : "left-[30px]"}`}>
-                {expanded ? <>답글 숨기기 <ChevronUp size={18} strokeWidth={2} /></> : <>답글 {replies.length}개 <ChevronDown size={18} strokeWidth={2} /></>}
+                {expanded ? <>{copyText("답글 숨기기")} <ChevronUp size={18} strokeWidth={2} /></> : <>{copyText("답글 {0}개", [replies.length])} <ChevronDown size={18} strokeWidth={2} /></>}
               </button>
             </div>
           </>

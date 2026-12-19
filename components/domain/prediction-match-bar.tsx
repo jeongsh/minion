@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
 import type { CSSProperties } from "react";
 
 import { TeamLogo } from "@/components/ui/team-logo";
@@ -30,6 +31,7 @@ function TeamChoice({
   onClick: () => void;
   right?: boolean;
 }) {
+  const copyText = useCopy();
   const color = teamColor(team);
   const blackSelection = selected && isBlackPredictionColor(color);
 
@@ -54,7 +56,7 @@ function TeamChoice({
           </span>
           <span className="hidden shrink-0 text-[13px] font-medium text-[var(--ui-muted)] sm:inline">
             {odds === null ? "1.00" : odds.toFixed(2)}
-            <span className="text-[12px]">{"\u00a0배"}</span>
+            <span className="text-[12px]">{copyText(" 배")}</span>
           </span>
         </span>
       </span>

@@ -1,4 +1,5 @@
 "use client";
+import { useCopy } from "@/components/i18n";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 
 
@@ -56,18 +57,20 @@ function championImageUrl(champion: ChampionLike | undefined) {
 }
 
 function ChampionCell({ row }: { row: ChampionUsageRow }) {
+  const copyText = useCopy();
   if (!row.champion) return <span className="text-[var(--ui-muted)]">-</span>;
 
   return (
     <Link href={`/champions/${row.champion.slug}`} className="flex min-w-0 items-center gap-2 transition hover:opacity-75">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={championImageUrl(row.champion)} alt="" className="h-7 w-7 shrink-0 rounded-md object-cover sm:h-8 sm:w-8 lg:h-9 lg:w-9" />
-      <span className="truncate font-medium text-[var(--ui-ink)]">{championLabel(row.champion)}</span>
+      <span className="truncate font-medium text-[var(--ui-ink)]">{copyText("champion:" + (championLabel(row.champion)))}</span>
     </Link>
   );
 }
 
 export function ChampionUsageTable({ rows, initialRows = 5 }: { rows: ChampionUsageRow[]; initialRows?: number }) {
+  const copyText = useCopy();
   const [visibleCount, setVisibleCount] = useState(initialRows);
   const visibleRows = rows.slice(0, visibleCount);
   const remainingCount = Math.max(rows.length - visibleCount, 0);
@@ -75,7 +78,7 @@ export function ChampionUsageTable({ rows, initialRows = 5 }: { rows: ChampionUs
   if (rows.length === 0) {
     return (
       <div className="rounded-xl border border-[var(--ui-border)] py-8 text-center text-sm text-[var(--ui-muted)] sm:rounded-2xl">
-        표시할 데이터가 없습니다.
+        {copyText("표시할 데이터가 없습니다.")}
       </div>
     );
   }
@@ -85,17 +88,17 @@ export function ChampionUsageTable({ rows, initialRows = 5 }: { rows: ChampionUs
       <Table className="min-w-[44rem]">
         <TableHeader>
           <TableRow>
-            <TableHead scope="col" >챔피언</TableHead>
-            <TableHead scope="col" className="text-center">세트</TableHead>
-            <TableHead scope="col" className="text-center">승률</TableHead>
+            <TableHead scope="col" >{copyText("챔피언")}</TableHead>
+            <TableHead scope="col" className="text-center">{copyText("세트")}</TableHead>
+            <TableHead scope="col" className="text-center">{copyText("승률")}</TableHead>
             <TableHead scope="col" className="text-center">KDA</TableHead>
-            <TableHead scope="col" className="text-center">대미지</TableHead>
+            <TableHead scope="col" className="text-center">{copyText("대미지")}</TableHead>
             <TableHead scope="col" className="text-center">DPM</TableHead>
             <TableHead scope="col" className="text-center">CSM</TableHead>
-            <TableHead scope="col" className="hidden text-center sm:table-cell">팬평점</TableHead>
+            <TableHead scope="col" className="hidden text-center sm:table-cell">{copyText("팬평점")}</TableHead>
             <TableHead scope="col" className="text-center">
               <span className="sm:hidden">POG</span>
-              <span className="hidden sm:inline">팬 POG</span>
+              <span className="hidden sm:inline">{copyText("팬 POG")}</span>
             </TableHead>
           </TableRow>
         </TableHeader>
@@ -124,7 +127,7 @@ export function ChampionUsageTable({ rows, initialRows = 5 }: { rows: ChampionUs
           onClick={() => setVisibleCount(rows.length)}
           className="mt-3 flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-[var(--ui-card-bg)] text-sm font-medium text-[var(--ui-ink)] transition-colors hover:bg-[var(--ui-card-hover)]"
         >
-          전체보기
+          {copyText("전체보기")}
           <ChevronDown aria-hidden="true" className="h-4 w-4" />
         </button>
       ) : null}

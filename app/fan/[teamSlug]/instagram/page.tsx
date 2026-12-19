@@ -1,3 +1,5 @@
+import { localizedMetadata } from "@/i18n/server";
+import { Copy } from "@/components/i18n";
 import { getMediaPage, getMediaTabs } from "@/lib/fan/media-feed";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -15,7 +17,11 @@ import {
 export const dynamic = "force-dynamic";
 
 // 외부 인스타그램 임베드 피드라 색인 대상에서 제외한다.
-export const metadata: Metadata = { title: "인스타그램", robots: { index: false } };
+const metadata: Metadata = { title: "인스타그램", robots: { index: false } };
+
+export function generateMetadata() {
+  return localizedMetadata(metadata);
+}
 
 export default async function FanInstagramPage({
   params,
@@ -37,7 +43,7 @@ export default async function FanInstagramPage({
 
   return (
     <FanPageShell>
-      <h1 className="sr-only">인스타그램</h1>
+      <h1 className="sr-only"><Copy source={"인스타그램"} /></h1>
       <FanMediaSwitch teamSlug={team.fanSiteHost || teamSlug} active="instagram" />
       <PagedFanInstagramFeed
         key={team.id}

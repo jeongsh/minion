@@ -1,9 +1,13 @@
+import { localizedMetadata } from "@/i18n/server";
+import { createCopy } from "@/components/use-copy";
+import { getTranslations } from "next-intl/server";
+import { Copy } from "@/components/i18n";
 import { Eye, FileText, MessageCircle, MessageSquareText, ThumbsUp } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { formatRelativeOrDate } from "@/components/community/format";
+import { RelativeDate } from "@/components/community/relative-date";
 import { KitschEmptyState } from "@/components/ui/kitsch-empty-state";
 import { Pagination } from "@/components/ui/pagination";
 import { PageHeader } from "@/components/ui/page-header";
@@ -25,7 +29,11 @@ import { getTeamById } from "@/lib/data/lck";
 type ActivityTab = "posts" | "comments";
 
 // 커뮤니티 사용자 활동 페이지. 얇은 목록형이라 색인 제외.
-export const metadata: Metadata = { title: "사용자 활동", robots: { index: false } };
+const metadata: Metadata = { title: "사용자 활동", robots: { index: false } };
+
+export function generateMetadata() {
+  return localizedMetadata(metadata);
+}
 
 export default async function CommunityUserPage({
   params,
@@ -34,6 +42,7 @@ export default async function CommunityUserPage({
   params: Promise<{ userId: string }>;
   searchParams: Promise<{ tab?: string; page?: string }>;
 }) {
+  const copyText = createCopy(await getTranslations());
   const [{ userId }, query, viewer] = await Promise.all([params, searchParams, getCurrentUser()]);
   const tab: ActivityTab = query.tab === "comments" ? "comments" : "posts";
   const requestedPage = Math.min(10_000, Math.max(1, Number.parseInt(query.page ?? "1", 10) || 1));
@@ -79,19 +88,19 @@ export default async function CommunityUserPage({
       <div className="layout-wide py-6 sm:py-8">
         <div className="content-reading mx-auto flex flex-col gap-5">
           <PageHeader
-            title="사용자 활동"
+            title={copyText("사용자 활동")}
             breadcrumbs={[{ label: "커뮤니티", href: "/community" }, { label: profile.nickname }]}
           />
 
           <section className="mobile-full-bleed overflow-hidden rounded-[var(--ui-card-radius)] border border-[var(--ui-border)] bg-[var(--ui-surface)]">
-            <nav className="grid h-10 grid-cols-2 gap-1 bg-[var(--ui-surface-muted)] p-1.5" aria-label="사용자 활동">
+            <nav className="grid h-10 grid-cols-2 gap-1 bg-[var(--ui-surface-muted)] p-1.5" aria-label={copyText("사용자 활동")}>
               <TabLink href={`/community/user/${userId}?tab=posts`} active={tab === "posts"} icon={<FileText size={16} />} label="작성글" count={postsPage.totalCount} />
               <TabLink href={`/community/user/${userId}?tab=comments`} active={tab === "comments"} icon={<MessageSquareText size={16} />} label="작성 댓글" count={commentsPage.totalCount} />
             </nav>
 
             <div className="flex items-center justify-between border-b border-[var(--ui-border)] px-4 py-3.5 sm:px-5">
-              <h2 className="font-paperozi text-[17px] text-[var(--ui-ink)]">{tab === "posts" ? "작성글" : "작성 댓글"}</h2>
-              <span className="text-[13px] font-semibold text-[var(--ui-muted)]">최신순</span>
+              <h2 className="font-paperozi text-[17px] text-[var(--ui-ink)]">{tab === "posts" ? <Copy source={"작성글"} /> : <Copy source={"작성 댓글"} />}</h2>
+              <span className="text-[13px] font-semibold text-[var(--ui-muted)]"><Copy source={"최신순"} /></span>
             </div>
 
             {tab === "posts" ? (
@@ -101,13 +110,13 @@ export default async function CommunityUserPage({
                     <li key={post.id}>
                       <Link href={postHref(post.id, post.siteScope, post.teamId)} className="block px-4 py-4 transition-colors hover:bg-[var(--ui-surface-muted)] sm:px-5">
                         <div className="flex min-w-0 items-center gap-2">
-                          <span className="shrink-0 text-[12px] font-medium text-[var(--tp)]">{boardLabel(post.siteScope, post.boardType)}</span>
+                          <span className="shrink-0 text-[12px] font-medium text-[var(--tp)]"><Copy source={boardLabel(post.siteScope, post.boardType)} /></span>
                           <h3 className={`truncate text-[15px] font-bold ${post.blindedAt ? "text-[var(--ui-muted)]" : "text-[var(--ui-ink)]"}`}>
                             {post.blindedAt ? blindLabel(post.blindedSource, "post") : post.title}
                           </h3>
                         </div>
                         <p className="mt-2 flex flex-wrap items-center gap-3 text-[12px] font-medium text-[var(--ui-muted)]">
-                          <span>{formatRelativeOrDate(post.createdAt)}</span>
+                          <span><RelativeDate value={post.createdAt} /></span>
                           <span className="inline-flex items-center gap-1"><Eye size={13} />{post.viewCount}</span>
                           <span className="inline-flex items-center gap-1"><MessageCircle size={13} />{post.commentCount}</span>
                           <span className="inline-flex items-center gap-1"><ThumbsUp size={13} />{post.likeCount}</span>
@@ -116,7 +125,7 @@ export default async function CommunityUserPage({
                     </li>
                   ))}
                 </ul>
-              ) : <EmptyActivity title="공개된 작성글이 없습니다" />
+              ) : <EmptyActivity title={copyText("공개된 작성글이 없습니다")} />
             ) : comments.length > 0 ? (
               <ul className="divide-y divide-[var(--ui-border)]">
                 {comments.map((comment) => (
@@ -126,12 +135,12 @@ export default async function CommunityUserPage({
                       <p className={`mt-1.5 line-clamp-2 whitespace-pre-wrap text-[15px] leading-6 ${comment.blindedAt ? "text-[var(--ui-muted)]" : "text-[var(--ui-text)]"}`}>
                         {comment.blindedAt ? blindLabel(comment.blindedSource, "comment") : comment.content}
                       </p>
-                      <p className="mt-2 text-[12px] font-medium text-[var(--ui-muted)]">{formatRelativeOrDate(comment.createdAt)}</p>
+                      <p className="mt-2 text-[12px] font-medium text-[var(--ui-muted)]"><RelativeDate value={comment.createdAt} /></p>
                     </Link>
                   </li>
                 ))}
               </ul>
-            ) : <EmptyActivity title="공개된 작성 댓글이 없습니다" />}
+            ) : <EmptyActivity title={copyText("공개된 작성 댓글이 없습니다")} />}
 
             {activePage.totalPages > 1 ? (
               <Pagination
@@ -151,7 +160,7 @@ export default async function CommunityUserPage({
 function TabLink({ href, active, icon, label, count }: { href: string; active: boolean; icon: React.ReactNode; label: string; count: number }) {
   return (
     <Link href={href} aria-current={active ? "page" : undefined} className={`flex h-full items-center justify-center gap-2 rounded-lg px-3 text-sm font-medium transition ${active ? "bg-[var(--ui-surface)] text-[var(--ui-ink)] shadow-[0_1px_0_rgb(24_25_28_/_0.06)]" : "text-[var(--ui-muted)] hover:text-[var(--ui-text)]"}`}>
-      {icon}<span>{label}</span><span className="text-[13px] tabular-nums opacity-70">{count}</span>
+      {icon}<span><Copy source={label} /></span><span className="text-[13px] tabular-nums opacity-70">{count}</span>
     </Link>
   );
 }

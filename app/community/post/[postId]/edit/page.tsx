@@ -1,3 +1,4 @@
+import { localizedMetadata } from "@/i18n/server";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
@@ -10,7 +11,11 @@ import { getPostById } from "@/lib/data/community";
 import { getUserMiniconPacks } from "@/lib/data/minicons";
 import { canManageStudioContent } from "@/lib/community/ai-studio-management";
 
-export const metadata: Metadata = { title: "글 수정", robots: { index: false } };
+const metadata: Metadata = { title: "글 수정", robots: { index: false } };
+
+export function generateMetadata() {
+  return localizedMetadata(metadata);
+}
 
 export default async function EditCommunityPostPage({ params }: { params: Promise<{ postId: string }> }) {
   const { postId } = await params;

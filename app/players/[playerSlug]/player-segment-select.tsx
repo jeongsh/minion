@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { FilterDropdown, type FilterOption } from "@/components/match-filter-dropdown";
 
@@ -14,6 +15,7 @@ export function PlayerSegmentSelect({
   activeSegment: string;
   tournaments: FilterOption[];
 }) {
+  const copyText = useCopy();
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -27,16 +29,16 @@ export function PlayerSegmentSelect({
   }
 
   return (
-    <div className="grid w-full min-w-0 grid-cols-2 gap-1.5 md:w-auto md:grid-cols-[8rem_11rem]" role="group" aria-label="선수 통계 범위">
+    <div className="grid w-full min-w-0 grid-cols-2 gap-1.5 md:w-auto md:grid-cols-[8rem_11rem]" role="group" aria-label={copyText("선수 통계 범위")}>
       <FilterDropdown
-        ariaLabel="시즌 선택"
-        options={seasons.map(season => ({ value: String(season), label: `${season} 시즌` }))}
+        ariaLabel={copyText("시즌 선택")}
+        options={seasons.map(season => ({ value: String(season), label: copyText("{0} 시즌", [season]) }))}
         selected={String(activeSeason)}
         onSelect={value => { if (value !== String(activeSeason)) select(value, "all"); }}
         triggerClassName="w-full"
       />
       <FilterDropdown
-        ariaLabel="대회 선택"
+        ariaLabel={copyText("대회 선택")}
         options={tournaments}
         selected={activeSegment}
         onSelect={value => { if (value !== activeSegment) select(String(activeSeason), value); }}

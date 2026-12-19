@@ -1,5 +1,6 @@
 "use client";
 
+import { Copy, useCopy } from "@/components/i18n";
 import { useActionState, useMemo, useState } from "react";
 import { Camera } from "lucide-react";
 
@@ -17,6 +18,7 @@ export function ProfileForm({
   initialProfileImageUrl?: string | null;
   tier: Tier;
 }) {
+  const copyText = useCopy();
   const [state, formAction, pending] = useActionState(
     updateNicknameAction,
     INITIAL_PROFILE_STATE,
@@ -31,14 +33,14 @@ export function ProfileForm({
   return (
     <form action={formAction} className="flex flex-col gap-3 sm:gap-5">
       <div className="flex items-center gap-3 sm:gap-4">
-        <span className="hidden sm:inline"><RankAvatar tier={tier} src={previewUrl} alt="프로필 이미지 미리보기" fallback={initials || "MY"} size="lg" /></span>
+        <span className="hidden sm:inline"><RankAvatar tier={tier} src={previewUrl} alt={copyText("프로필 이미지 미리보기")} fallback={initials || "MY"} size="lg" /></span>
         <div className="min-w-0 flex-1">
           <label
             htmlFor="profileImage"
             className="inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-lg border border-[var(--ui-border)] bg-[var(--ui-surface)] px-3 text-[13px] font-medium transition hover:bg-[var(--ui-surface-muted)] sm:min-h-11 sm:gap-2 sm:px-4 sm:text-sm"
           >
             <Camera size={14} />
-            프로필 이미지 변경
+            {copyText("프로필 이미지 변경")}
           </label>
           <input
             id="profileImage"
@@ -53,14 +55,14 @@ export function ProfileForm({
             }}
           />
           <p className="mt-1 text-[13px] font-medium leading-[18px] text-[var(--ui-muted)] sm:mt-2 sm:font-normal sm:leading-5">
-            PNG, JPG, WEBP, GIF, AVIF 최대 5MB
+            {copyText("PNG, JPG, WEBP, GIF, AVIF 최대 5MB")}
           </p>
         </div>
       </div>
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor="nickname" className="text-[13px] font-medium leading-[18px] sm:text-sm">
-          닉네임
+          {copyText("닉네임")}
         </label>
         <input
           id="nickname"
@@ -74,7 +76,7 @@ export function ProfileForm({
           style={{ borderColor: "var(--border)" }}
         />
         <p className="text-[13px]" style={{ color: "var(--muted)" }}>
-          2~16자, 다른 사용자와 중복될 수 없습니다.
+          {copyText("2~16자, 다른 사용자와 중복될 수 없습니다.")}
         </p>
       </div>
 
@@ -84,12 +86,12 @@ export function ProfileForm({
           className="text-sm"
           style={{ color: state.status === "error" ? "#dc2626" : "#16a34a" }}
         >
-          {state.message}
+          <Copy source={state.message} />
         </p>
       ) : null}
 
       <button type="submit" disabled={pending} className="h-9 w-full rounded-lg bg-[var(--accent)] px-5 text-[13px] font-medium text-[var(--accent-foreground)] transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:h-11 sm:w-auto sm:self-start sm:text-sm">
-        {pending ? "저장 중..." : "프로필 저장"}
+        {pending ? copyText("저장 중...") : copyText("프로필 저장")}
       </button>
     </form>
   );

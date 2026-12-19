@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -14,18 +15,19 @@ export type TournamentFilterGroup = {
 };
 
 export function TournamentFilterSheet({ groups, onClose, open }: { groups: TournamentFilterGroup[]; onClose: () => void; open: boolean }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
-  return <BottomSheet title="대회 필터" open={open} onClose={onClose}>
+  return <BottomSheet title={copyText("대회 필터")} open={open} onClose={onClose}>
     <View style={styles.groups}>{groups.map(group => <View key={group.label}>
-      <Text style={[styles.label, { color: theme.muted, ...fonts.medium }]}>{group.label}</Text>
+      <Text style={[styles.label, { color: theme.muted, ...fonts.medium }]}>{copyText(group.label)}</Text>
       <View style={styles.options}>{group.options.map(option => {
         const active = option.value === group.selected;
         const ink = active ? theme.surface : theme.ink;
         const logo = option.logo ? TOURNAMENT_LOGO_ASSETS[option.logo] ?? resolveApiAssetUrl(option.logo) : undefined;
         return <Pressable accessibilityRole="radio" accessibilityState={{ checked: active }} key={option.value} onPress={() => { group.onSelect(option.value); onClose(); }} style={[styles.option, { backgroundColor: active ? theme.ink : theme.card }]}>
           {logo ? <View style={styles.logoBox}><Image source={logo} contentFit="contain" tintColor={ink} style={{ height: 20, width: Math.min(32, 20 * (option.logoAspect ?? 1.4)) }} /></View> : null}
-          <Text style={[styles.optionText, { color: ink, ...fonts.medium }]}>{option.label}</Text>
-          {option.isOngoing ? <View accessibilityLabel="진행 중" style={styles.dot} /> : null}
+          <Text style={[styles.optionText, { color: ink, ...fonts.medium }]}>{copyText(option.label)}</Text>
+          {option.isOngoing ? <View accessibilityLabel={copyText("진행 중")} style={styles.dot} /> : null}
         </Pressable>;
       })}</View>
     </View>)}</View>

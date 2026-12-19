@@ -1,3 +1,5 @@
+import { useCopy } from "@/components/use-copy";
+import { Copy } from "@/components/i18n";
 import Link from "next/link";
 
 type MiniconTab = "catalog" | "mine" | "apply";
@@ -9,9 +11,10 @@ const tabs: Array<{ id: MiniconTab; href: string; label: string }> = [
 ];
 
 export function MiniconTabs({ active }: { active: MiniconTab }) {
+  const copyText = useCopy();
   return (
     <nav
-      aria-label="미니콘 메뉴"
+      aria-label={copyText("미니콘 메뉴")}
       className="mt-3 grid h-10 grid-cols-3 gap-0.5 rounded-[10px] bg-[var(--ui-card-bg)] p-[3px]"
     >
       {tabs.map((tab) => {
@@ -24,11 +27,11 @@ export function MiniconTabs({ active }: { active: MiniconTab }) {
 
         return selected ? (
           <span key={tab.id} aria-current="page" className={className}>
-            {tab.label}
+            <Copy source={tab.label} />
           </span>
         ) : (
           <Link key={tab.id} href={tab.href} className={className}>
-            {tab.label}
+            <Copy source={tab.label} />
           </Link>
         );
       })}

@@ -1,9 +1,14 @@
+import { localizedMetadata } from "@/i18n/server";
 import { redirect } from "next/navigation";
 
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { safeOnboardingNext } from "@/lib/auth/onboarding";
 
-export const metadata = { title: "최애팀 선택 · MINION", robots: { index: false, follow: false } };
+const metadata = { title: "최애팀 선택 · MINION", robots: { index: false, follow: false } };
+
+export function generateMetadata() {
+  return localizedMetadata(metadata);
+}
 
 export default async function FavoriteTeamOnboardingPage({
   searchParams,

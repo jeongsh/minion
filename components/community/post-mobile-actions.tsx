@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
 import { MoreVertical } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
@@ -26,6 +27,7 @@ export function PostMobileActions({
   canManage: boolean;
   guest?: boolean;
 }) {
+  const copyText = useCopy();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -49,7 +51,7 @@ export function PostMobileActions({
 
   return (
     <div ref={rootRef} className="fixed right-1 top-0 z-[60] md:hidden">
-      <button type="button" onClick={() => setOpen((value) => !value)} className="grid h-12 w-11 place-items-center rounded-lg text-[var(--ui-ink)] outline-none focus-visible:bg-[var(--ui-surface-muted)]" aria-label="게시글 관리 메뉴" aria-haspopup="menu" aria-expanded={open}>
+      <button type="button" onClick={() => setOpen((value) => !value)} className="grid h-12 w-11 place-items-center rounded-lg text-[var(--ui-ink)] outline-none focus-visible:bg-[var(--ui-surface-muted)]" aria-label={copyText("게시글 관리 메뉴")} aria-haspopup="menu" aria-expanded={open}>
         <MoreVertical size={21} strokeWidth={2} />
       </button>
       {open ? (

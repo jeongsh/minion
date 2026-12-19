@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
 import { Check } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
@@ -17,6 +18,7 @@ export function MiniconSettingsForm({
   initialSelectedPackIds: string[];
   initialSelectionSaved: boolean;
 }) {
+  const copyText = useCopy();
   const router = useRouter();
   const { showToast } = useToast();
   const [selectedPackIds, setSelectedPackIds] = useState(initialSelectedPackIds);
@@ -63,7 +65,7 @@ export function MiniconSettingsForm({
   if (packs.length === 0) {
     return (
       <section className="rounded-lg bg-[var(--ui-surface-muted)] px-5 py-10 text-center">
-        <p className="text-[16px] font-normal text-[var(--ui-muted)]">사용할 수 있는 미니콘이 없습니다.</p>
+        <p className="text-[16px] font-normal text-[var(--ui-muted)]">{copyText("사용할 수 있는 미니콘이 없습니다.")}</p>
       </section>
     );
   }
@@ -72,7 +74,7 @@ export function MiniconSettingsForm({
     <div>
       <div className="mb-3 flex items-center justify-between gap-3 py-1">
         <p className="text-[13px] font-medium text-[var(--ui-muted)]" aria-live="polite">
-          선택 {selectedPackIds.length} / 전체 {packs.length}
+          {copyText("선택")} {selectedPackIds.length} {copyText("/ 전체")} {packs.length}
         </p>
         <button
           type="button"
@@ -80,7 +82,7 @@ export function MiniconSettingsForm({
           onClick={save}
           className="min-h-10 shrink-0 rounded-lg bg-[var(--ui-ink)] px-4 text-[14px] font-medium text-[var(--ui-surface)] disabled:cursor-not-allowed disabled:opacity-45"
         >
-          {pending ? "저장 중" : hasChanges ? "설정 저장" : "저장됨"}
+          {pending ? copyText("저장 중") : hasChanges ? copyText("설정 저장") : copyText("저장됨")}
         </button>
       </div>
 
@@ -101,7 +103,7 @@ export function MiniconSettingsForm({
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={pack.coverUrl}
-                  alt={`${pack.name} 대표 미니콘`}
+                  alt={copyText("{0} 대표 미니콘", [pack.name])}
                   className="h-full w-full object-cover"
                 />
                 <span className={`absolute right-1.5 top-1.5 grid h-7 w-7 place-items-center rounded-full ${selected ? "bg-[var(--accent)] text-[var(--accent-foreground)]" : "bg-black/30 text-transparent"}`} aria-hidden="true">
@@ -110,7 +112,7 @@ export function MiniconSettingsForm({
               </div>
               <div className="px-0.5 pt-1.5">
                 <h2 className="truncate text-[15px] font-bold text-[var(--ui-ink)]">{pack.name}</h2>
-                <p className="mt-0.5 text-[13px] font-normal text-[var(--ui-muted)]">미니콘 {pack.items.length}개</p>
+                <p className="mt-0.5 text-[13px] font-normal text-[var(--ui-muted)]">{copyText("미니콘")} {pack.items.length}{copyText("개")}</p>
               </div>
             </button>
           );

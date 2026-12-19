@@ -1,3 +1,5 @@
+import { useLocale } from 'use-intl';
+import { useCopy } from "@/lib/i18n";
 import { useMemo, useState } from 'react';
 import { useIsFocused } from '@react-navigation/native';
 import { StyleSheet, Text, View } from 'react-native';
@@ -19,6 +21,8 @@ import { dateKeyKST } from '@/lib/schedule-dates';
 import { useAuth } from '@/providers/auth-provider';
 
 export default function PredictionsScreen() {
+  const locale = useLocale();
+  const copyText = useCopy();
   const router = useRouter();
   const isFocused = useIsFocused();
   const { loading: authLoading, refreshViewer, session, viewer } = useAuth();
@@ -53,7 +57,7 @@ export default function PredictionsScreen() {
 
   function onChooseTeam(matchId: string, teamId: string) {
     if (authLoading) {
-      showToast('로그인 상태를 확인하고 있습니다.');
+      showToast(copyText('로그인 상태를 확인하고 있습니다.'));
       return;
     }
     if (!session) {
@@ -81,11 +85,11 @@ export default function PredictionsScreen() {
       });
       setBalanceOverride(result.balance);
       setDialog(null);
-      showToast({ title: `${dialog.teamName} 승리 예측 확정`, description: '티켓 발권 완료. LP는 경기 결과에 따라 정산돼요.' }, 'success', 'prediction');
+      showToast({ title: copyText("{0} 승리 예측 확정", [dialog.teamName]), description: '티켓 발권 완료. LP는 경기 결과에 따라 정산돼요.' }, 'success', 'prediction');
       void invalidateApiCache('/api/mobile/v1/predictions');
       await refreshViewer();
     } catch (caught) {
-      const message = caught instanceof Error ? caught.message : '예측을 등록하지 못했습니다.';
+      const message = caught instanceof Error ? caught.message : copyText('예측을 등록하지 못했습니다.');
       setMutationError(message);
       showToast(message, 'error');
     } finally {
@@ -102,11 +106,11 @@ export default function PredictionsScreen() {
       const result = await mutateMobileApi<MobilePredictionMutationDto>('/api/mobile/v1/predictions', 'DELETE', { matchId: dialog.matchId });
       setBalanceOverride(result.balance);
       setDialog(null);
-      showToast({ title: '예측 취소 완료', description: `${refundedStake.toLocaleString('ko-KR')} LP가 반환됐어요.` }, 'success', 'prediction');
+      showToast({ title: '예측 취소 완료', description: copyText("{0} LP가 반환됐어요.", [refundedStake.toLocaleString('ko-KR')]) }, 'success', 'prediction');
       void invalidateApiCache('/api/mobile/v1/predictions');
       await refreshViewer();
     } catch (caught) {
-      const message = caught instanceof Error ? caught.message : '예측을 취소하지 못했습니다.';
+      const message = caught instanceof Error ? caught.message : copyText('예측을 취소하지 못했습니다.');
       setMutationError(message);
       showToast(message, 'error');
     } finally {
@@ -150,10 +154,10 @@ export default function PredictionsScreen() {
           {groupedEntries.map(([date, dayMatches]) => (
             <View key={date}>
               <View style={styles.headingRow}>
-                <Text style={[styles.heading, { color: theme.ink, ...fonts.black }]}>{predictionDateLabel(dayMatches[0].startsAt)}</Text>
+                <Text style={[styles.heading, { color: theme.ink, ...fonts.black }]}>{predictionDateLabel(dayMatches[0].startsAt, locale)}</Text>
                 {date === todayKey ? (
                   <View style={[styles.todayBadge, { backgroundColor: theme.accent }]}>
-                    <Text style={[styles.todayBadgeText, { color: theme.accentForeground, ...fonts.medium }]}>오늘</Text>
+                    <Text style={[styles.todayBadgeText, { color: theme.accentForeground, ...fonts.medium }]}>{copyText("오늘")}</Text>
                   </View>
                 ) : null}
               </View>

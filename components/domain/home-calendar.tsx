@@ -1,10 +1,14 @@
 "use client";
 
+import { calendarEventTitle } from "@/components/domain/calendar-event-title";
+import { useLocale } from "next-intl";
+
+import { useCopy } from "@/components/i18n";
 import Link from "next/link";
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Clock3, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { DayPicker, type DayButtonProps } from "react-day-picker";
-import { ko } from "react-day-picker/locale";
+import { enUS, ko, zhCN } from "react-day-picker/locale";
 import "react-day-picker/style.css";
 
 import type { CalendarEvent, CalendarEventType } from "@/lib/calendar/events";
@@ -65,6 +69,7 @@ function CalendarDetailList({
   events: CalendarEvent[];
   fill?: boolean;
 }) {
+  const copyText = useCopy();
   return (
     <div className={`flex flex-col gap-1.5 ${fill ? "min-h-0 flex-1 overflow-y-auto" : ""}`}>
       {matches.map((match) => (
@@ -128,7 +133,7 @@ function CalendarDetailList({
               )}
             </span>
             <span className="min-w-0 flex-1 truncate text-[13px] font-black text-[var(--ui-ink)]">
-              {event.title}
+              {calendarEventTitle(event, copyText)}
             </span>
             <span className="shrink-0 text-[13px] font-medium" style={{ color: meta.color }}>
               {ddayLabel(event.dday)}
@@ -172,6 +177,8 @@ export function HomeCalendar({
   detailMode?: "popover" | "inline" | "external";
   onSelectedDateKeyChange?: (dateKey: string | null) => void;
 }) {
+  const copyText = useCopy();
+  const locale = useLocale();
   const calendar = useCalendarMonth({ homeMatches: initialMatches, events: initialEvents }, teamId, scope);
   const matches = calendar.data.homeMatches ?? initialMatches;
   const events = calendar.data.events;
@@ -356,7 +363,7 @@ export function HomeCalendar({
             const key = `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2,"0")}`;
             if (await calendar.load(key)) { setVisibleMonth(month); closeDetail(); }
           }}
-        locale={ko}
+        locale={locale === "zh" ? zhCN : locale === "en" ? enUS : ko}
         showOutsideDays
         fixedWeeks
         components={{
@@ -413,12 +420,12 @@ export function HomeCalendar({
         >
           <div className="mb-2 flex items-center justify-between gap-2 px-1 py-0.5">
             <p className="text-sm font-black text-[var(--ui-ink)]">
-              {selected.getMonth() + 1}월 {selected.getDate()}일
+              {selected.toLocaleDateString(locale, { month: "long", day: "numeric" })}
             </p>
             <button
               type="button"
               onClick={closeDetail}
-              aria-label="날짜 상세 닫기"
+              aria-label={copyText("날짜 상세 닫기")}
               className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-[var(--ui-muted)] hover:bg-[var(--ui-card-hover)] hover:text-[var(--ui-ink)]"
             >
               <X size={14} strokeWidth={2.5} />
@@ -437,12 +444,12 @@ export function HomeCalendar({
               className="flex items-center gap-1 text-sm font-black text-[var(--ui-ink)]"
             >
               <ChevronLeft size={16} strokeWidth={2.5} />
-              {selected.getMonth() + 1}월 {selected.getDate()}일
+              {selected.toLocaleDateString(locale, { month: "long", day: "numeric" })}
             </button>
             <button
               type="button"
               onClick={closeDetail}
-              aria-label="날짜 상세 닫기"
+              aria-label={copyText("날짜 상세 닫기")}
               className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-[var(--ui-muted)] hover:bg-[var(--ui-card-hover)] hover:text-[var(--ui-ink)]"
             >
               <X size={14} strokeWidth={2.5} />
@@ -456,7 +463,7 @@ export function HomeCalendar({
         {LEGEND.map((t) => (
           <span key={t} className="flex items-center gap-1.5 text-[13px] font-medium text-[var(--ui-muted)]">
             <span className="h-2 w-2 rounded-full" style={{ background: DOT_META[t].color }} />
-            {DOT_META[t].label}
+            {copyText(DOT_META[t].label)}
           </span>
         ))}
       </div>

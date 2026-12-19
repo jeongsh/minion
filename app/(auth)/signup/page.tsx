@@ -1,12 +1,17 @@
+import { localizedMetadata } from "@/i18n/server";
 import { redirect } from "next/navigation";
 
 import { SignupForm } from "@/components/auth/signup-form";
 import { AuthPageShell } from "@/components/auth/auth-page-shell";
 import { getCurrentUser } from "@/lib/auth/current-user";
 
-export const metadata = {
+const metadata = {
   title: "회원가입 · MINION",
 };
+
+export function generateMetadata() {
+  return localizedMetadata(metadata);
+}
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 

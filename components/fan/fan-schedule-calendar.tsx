@@ -1,5 +1,9 @@
 "use client";
 
+import { calendarEventTitle } from "@/components/domain/calendar-event-title";
+import { useLocale } from "next-intl";
+
+import { useCopy } from "@/components/i18n";
 import Link from "next/link";
 import { ControlledDialog, dialogBodyClassName, DialogSheetHeader } from "@/components/responsive/adaptive-dialog";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -127,6 +131,7 @@ function EventIcon({ event, large = false, mini = false }: { event: CalendarEven
 }
 
 function MobileCalendarPreview({ item, outside }: { item: CalendarItem; outside: boolean }) {
+  const copyText = useCopy();
   return (
     <span className="flex min-w-0 w-full items-center gap-0.5">
       {item.kind === "match" ? (
@@ -141,13 +146,14 @@ function MobileCalendarPreview({ item, outside }: { item: CalendarItem; outside:
         />
       )}
       <span className={`min-w-0 flex-1 truncate text-left text-[12px] font-normal leading-4 text-[var(--ui-muted)] ${outside ? "opacity-45" : ""}`}>
-        {itemTitle(item)}
+        {item.kind === "match" ? itemTitle(item) : calendarEventTitle(item.event, copyText)}
       </span>
     </span>
   );
 }
 
 function DesktopCalendarItem({ item, outside }: { item: CalendarItem; outside: boolean }) {
+  const copyText = useCopy();
   const content = (
     <>
       {item.kind === "match" ? (
@@ -156,7 +162,7 @@ function DesktopCalendarItem({ item, outside }: { item: CalendarItem; outside: b
         <EventIcon event={item.event} />
       )}
       <span className={`min-w-0 flex-1 truncate text-[13px] font-medium text-[var(--ui-ink)] ${outside ? "opacity-45" : ""}`}>
-        {itemTitle(item)}
+        {item.kind === "match" ? itemTitle(item) : calendarEventTitle(item.event, copyText)}
       </span>
       <span className={`shrink-0 text-[12px] font-normal tabular-nums text-[var(--ui-muted)] ${outside ? "opacity-45" : ""}`}>
         {itemTime(item) === "99:99" ? "" : itemTime(item)}
@@ -167,7 +173,7 @@ function DesktopCalendarItem({ item, outside }: { item: CalendarItem; outside: b
 
   if (item.kind === "match") {
     return (
-      <Link href={item.match.href} className={className} aria-label={`${itemTitle(item)}, ${item.match.time} 경기 상세`}>
+      <Link href={item.match.href} className={className} aria-label={copyText("{0}, {1} 경기 상세", [itemTitle(item), item.match.time])}>
         {content}
       </Link>
     );
@@ -180,7 +186,7 @@ function DesktopCalendarItem({ item, outside }: { item: CalendarItem; outside: b
         target="_blank"
         rel="noopener noreferrer nofollow"
         className={className}
-        aria-label={`${item.event.title} 출처 열기`}
+        aria-label={copyText("{0} 출처 열기", [calendarEventTitle(item.event, copyText)])}
       >
         {content}
       </a>
@@ -199,11 +205,13 @@ function MobileCalendarPopup({
   items: CalendarItem[];
   onClose: () => void;
 }) {
+  const copyText = useCopy();
+  const locale = useLocale();
   const selectedDate = dateFromKey(dateKeyValue);
-  const title = `${selectedDate.getMonth() + 1}월 ${selectedDate.getDate()}일`;
+  const title = selectedDate.toLocaleDateString(locale, { month: "long", day: "numeric" });
 
   return (
-    <ControlledDialog open onClose={onClose} ariaLabel={title + ' 일정'} panelClassName="sm:max-w-[420px]" backdropClassName="lg:hidden">
+    <ControlledDialog open onClose={onClose} ariaLabel={copyText("{0} 일정", [title])} panelClassName="sm:max-w-[420px]" backdropClassName="lg:hidden">
       <DialogSheetHeader onClose={onClose} title={title} />
       <div className={dialogBodyClassName}>
         <div className="flex flex-col gap-1.5">
@@ -231,10 +239,10 @@ function MobileCalendarPopup({
               <span className="flex items-center gap-2.5 rounded-xl bg-[var(--ui-card-bg)] px-3 py-2">
                 <EventIcon event={item.event} large />
                 <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-[var(--ui-ink)]">
-                  {item.event.title}
+                  {calendarEventTitle(item.event, copyText)}
                 </span>
                 <span className="shrink-0 text-[13px] font-medium" style={{ color: meta.color }}>
-                  {item.event.eventTime ?? "종일"}
+                  {item.event.eventTime ?? copyText("종일")}
                 </span>
               </span>
             );
@@ -271,6 +279,7 @@ export function FanScheduleCalendar({
   events: CalendarEvent[];
   action?: ReactNode;
 }) {
+  const copyText = useCopy();
   const calendar = useCalendarMonth({ fanMatches: initialMatches, events: initialEvents }, teamId);
   const matches = calendar.data.fanMatches ?? initialMatches;
   const events = calendar.data.events;
@@ -282,9 +291,11 @@ export function FanScheduleCalendar({
       day: "2-digit",
     }).format(new Date());
   }, []);
+  const locale = useLocale();
   const [visibleMonth, setVisibleMonth] = useState(() => monthFromKey(initialMonthKey));
   const [selectedMobileDateKey, setSelectedMobileDateKey] = useState<string | null>(null);
   const weeks = useMemo(() => calendarWeeks(visibleMonth), [visibleMonth]);
+  const weekdays = locale === "ko" ? WEEKDAYS : weeks[0].map((day) => day.toLocaleDateString(locale, { weekday: "short" }));
 
   const matchesByDate = useMemo(() => {
     const map = new Map<string, FanScheduleMatch[]>();
@@ -341,7 +352,7 @@ export function FanScheduleCalendar({
     void changeMonth(new Date(today.getFullYear(), today.getMonth(), 1));
   }
 
-  const monthLabel = `${visibleMonth.getFullYear()}년 ${visibleMonth.getMonth() + 1}월`;
+  const monthLabel = visibleMonth.toLocaleDateString(locale, { year: "numeric", month: "long" });
   const selectedMobileItems = selectedMobileDateKey ? itemsForDate(selectedMobileDateKey) : [];
   const hasAdContent = weeks.some((week) => week.some((day) => itemsForDate(dateKey(day)).length > 0));
 
@@ -352,7 +363,7 @@ export function FanScheduleCalendar({
           <button
             type="button"
             onClick={() => moveMonth(-1)}
-            aria-label="이전 달로 이동"
+            aria-label={copyText("이전 달로 이동")}
             className="grid h-9 w-9 place-items-center text-[var(--ui-muted)] hover:text-[var(--ui-ink)]"
           >
             <ChevronLeft size={20} aria-hidden="true" />
@@ -361,7 +372,7 @@ export function FanScheduleCalendar({
           <button
             type="button"
             onClick={() => moveMonth(1)}
-            aria-label="다음 달로 이동"
+            aria-label={copyText("다음 달로 이동")}
             className="grid h-9 w-9 place-items-center text-[var(--ui-muted)] hover:text-[var(--ui-ink)]"
           >
             <ChevronRight size={20} aria-hidden="true" />
@@ -371,15 +382,15 @@ export function FanScheduleCalendar({
             onClick={showToday}
             className="ml-1 h-9 px-2 text-[14px] font-medium text-[var(--ui-muted)] hover:text-[var(--ui-ink)]"
           >
-            오늘
+            {copyText("오늘")}
           </button>
         </div>
         {action}
       </div>
 
-      <div role="grid" aria-label={`${monthLabel} 일정`} className="hidden border-b border-[var(--ui-border)] lg:block">
+      <div role="grid" aria-label={copyText("{0} 일정", [monthLabel])} className="hidden border-b border-[var(--ui-border)] lg:block">
         <div className="grid grid-cols-7 border-b border-[var(--ui-border)] bg-[var(--ui-surface-muted)]/45" role="row">
-          {WEEKDAYS.map((weekday, index) => (
+          {weekdays.map((weekday, index) => (
             <div
               key={weekday}
               role="columnheader"
@@ -446,9 +457,9 @@ export function FanScheduleCalendar({
         </div>
       </div>
 
-      <div role="grid" aria-label={`${monthLabel} 모바일 일정`} className="border-b border-[var(--ui-border)] lg:hidden">
+      <div role="grid" aria-label={copyText("{0} 모바일 일정", [monthLabel])} className="border-b border-[var(--ui-border)] lg:hidden">
         <div className="grid grid-cols-7 border-b border-[var(--ui-border)] bg-[var(--ui-surface-muted)]/45" role="row">
-          {WEEKDAYS.map((weekday, index) => (
+          {weekdays.map((weekday, index) => (
             <div
               key={weekday}
               role="columnheader"
@@ -484,7 +495,7 @@ export function FanScheduleCalendar({
                     <button
                       type="button"
                       onClick={() => setSelectedMobileDateKey(items.length > 0 ? key : null)}
-                      aria-label={`${key}, 일정 ${items.length}건 보기`}
+                      aria-label={copyText("{0}, 일정 {1}건 보기", [key, items.length])}
                       aria-pressed={selectedMobileDateKey === key}
                       className={`flex w-full flex-col items-center gap-0.5 py-1 transition-colors ${
                         selectedMobileDateKey === key ? "bg-[var(--ui-surface-muted)]" : ""
@@ -517,11 +528,11 @@ export function FanScheduleCalendar({
         </div>
       </div>
 
-      <div className="mt-1 flex flex-wrap items-center justify-end gap-x-2 gap-y-1 px-1 lg:hidden" aria-label="일정 색상 안내">
+      <div className="mt-1 flex flex-wrap items-center justify-end gap-x-2 gap-y-1 px-1 lg:hidden" aria-label={copyText("일정 색상 안내")}>
         {(Object.entries(ITEM_META) as [CalendarItemType, (typeof ITEM_META)[CalendarItemType]][]).map(([type, meta]) => (
           <span key={type} className="flex items-center gap-1 text-[13px] font-normal text-[var(--ui-muted)]">
             <span className="h-1.5 w-1.5 rounded-full" style={{ background: meta.color }} aria-hidden="true" />
-            {{ match: "경기", birthday: "생일", debut: "데뷔", championship: "우승", custom: "기념일" }[type]}
+            {copyText({ match: "경기", birthday: "생일", debut: "데뷔", championship: "우승", custom: "기념일" }[type])}
           </span>
         ))}
       </div>

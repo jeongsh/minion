@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
 import { usePathname } from "next/navigation";
 import { NeutralLoadingSkeleton } from "@/components/navigation/route-loading-skeleton";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -45,8 +46,9 @@ function AccountSection({ profile = false }: { profile?: boolean }) {
 }
 
 export function AccountLoadingSkeleton() {
+  const copyText = useCopy();
   return (
-    <main className="layout-wide me-page max-w-6xl pb-6 pt-3 sm:py-8" aria-label="내 계정 불러오는 중" aria-busy="true" data-route-loading="true">
+    <main className="layout-wide me-page max-w-6xl pb-6 pt-3 sm:py-8" aria-label={copyText("내 계정 불러오는 중")} aria-busy="true" data-route-loading="true">
       <AccountSummary mobile />
       <Skeleton className="mt-2.5 h-11 w-full rounded-xl lg:hidden" />
       <div className="mt-2.5 grid grid-cols-4 gap-1.5 rounded-xl border border-[var(--ui-border)] bg-[var(--ui-surface)] p-2 lg:hidden">

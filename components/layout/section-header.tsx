@@ -1,3 +1,4 @@
+import { Copy } from "@/components/i18n";
 export function SectionHeader({
   eyebrow,
   title,
@@ -13,7 +14,7 @@ export function SectionHeader({
         <p className="text-sm font-semibold text-accent">{visibleEyebrow}</p>
       ) : null}
       <h1 className="home-section-title mt-2 text-[length:var(--ui-title-size)] tracking-normal md:text-[length:var(--type-page)]">
-        {title}
+        <Copy source={title} />
       </h1>
     </div>
   );

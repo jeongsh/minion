@@ -1,5 +1,7 @@
 "use client";
+import { LanguagePicker } from "@/components/layout/language-picker";
 
+import { Copy, useCopy } from "@/components/i18n";
 import { MobileNavigation, MobileLocalNavigation, hasMobileLocalNavigation } from "@/components/layout/mobile-navigation";
 import { DesktopNavigation } from "@/components/layout/desktop-navigation";
 
@@ -45,6 +47,7 @@ export type AppShellUser = {
 
 
 function LiveMatchCard({ match, onOpen, onClose }: { match: LiveMatchActivity; onOpen: () => void; onClose: () => void }) {
+  const copyText = useCopy();
   return (
     <aside className="dismissible-activity-card match-activity-card relative flex min-h-[52px] w-full items-stretch rounded-xl border border-[var(--accent)] bg-[var(--ui-surface)] shadow-[0_8px_24px_rgba(15,23,42,0.14)] dark:bg-[var(--ui-surface-muted)]">
       <Link
@@ -52,7 +55,7 @@ function LiveMatchCard({ match, onOpen, onClose }: { match: LiveMatchActivity; o
         href={match.href}
         onClick={onOpen}
         className="flex min-w-0 flex-1 items-center gap-2 rounded-l-xl px-4 py-2.5 transition-colors hover:bg-[var(--ui-card-hover)]"
-        aria-label={`${match.teamA.shortName} 대 ${match.teamB.shortName} 라이브 경기 바로 보기`}
+        aria-label={copyText("{0} 대 {1} 라이브 경기 바로 보기", [match.teamA.shortName, match.teamB.shortName])}
       >
         <span className="flex shrink-0 items-center gap-1 text-[12px] font-medium text-[#e51643]">
           <span className="h-1.5 w-1.5 animate-pulse rounded-full !bg-[#ff3158]" />
@@ -72,7 +75,7 @@ function LiveMatchCard({ match, onOpen, onClose }: { match: LiveMatchActivity; o
           <span className="truncate">{match.teamB.shortName}</span>
         </span>
       </Link>
-      <button type="button" onClick={onClose} className="activity-card-close grid w-10 shrink-0 place-items-center text-[var(--ui-muted)] transition-colors hover:text-[var(--ui-ink)]" aria-label="라이브 알림 닫기">
+      <button type="button" onClick={onClose} className="activity-card-close grid w-10 shrink-0 place-items-center text-[var(--ui-muted)] transition-colors hover:text-[var(--ui-ink)]" aria-label={copyText("라이브 알림 닫기")}>
         <X size={16} />
       </button>
     </aside>
@@ -148,6 +151,7 @@ export function AppShell({
   notificationPreferences: NotificationPreferences;
   notificationTopic: string | null;
 }) {
+  const copyText = useCopy();
   const pathname = usePathname();
   const router = useRouter();
   const [teamSwitcherOpen, setTeamSwitcherOpen] = useState(false);
@@ -272,7 +276,7 @@ export function AppShell({
                 : undefined
             }
             className="grid h-11 w-11 place-items-center rounded-xl hover:bg-[var(--ui-card-hover)]"
-            aria-label="이전 화면"
+            aria-label={copyText("이전 화면")}
           >
             <ChevronLeft size={22} />
           </Link>
@@ -283,7 +287,7 @@ export function AppShell({
                 : "text-[16px] md:text-[24px] lg:text-[length:var(--type-page)]"
             }`}
           >
-            {focus.title}
+            <Copy source={focus.title} />
           </p>
           <span aria-hidden="true" />
         </header>
@@ -301,17 +305,17 @@ export function AppShell({
                 }
               }}
               className="absolute left-0 grid h-11 w-11 place-items-center rounded-xl hover:bg-[var(--ui-card-hover)]"
-              aria-label={mobileBack.close ? "게시글 닫기" : "이전 화면"}
+              aria-label={mobileBack.close ? copyText("게시글 닫기") : copyText("이전 화면")}
             >
               {mobileBack.close ? <X size={22} strokeWidth={1.8} /> : <ChevronLeft size={22} />}
             </Link>
-            <p className="font-paperozi max-w-[70vw] truncate text-center text-[16px] font-bold text-[var(--ui-ink)]">{mobileBack.title}</p>
+            <p className="font-paperozi max-w-[70vw] truncate text-center text-[16px] font-bold text-[var(--ui-ink)]"><Copy source={mobileBack.title} /></p>
           </div>
         ) : null}
         <div className={mobileBack ? "hidden md:contents" : "contents"}>
         {fanRoute ? (
           <div className="relative flex min-w-0 flex-1 items-center md:hidden">
-            <button type="button" onClick={() => setTeamSwitcherOpen((value) => !value)} className="flex min-h-11 min-w-0 items-center gap-2 rounded-xl px-1.5 text-[16px] font-bold text-[var(--ui-ink)]" aria-expanded={teamSwitcherOpen} aria-haspopup="menu" aria-label="팀 전환">
+            <button type="button" onClick={() => setTeamSwitcherOpen((value) => !value)} className="flex min-h-11 min-w-0 items-center gap-2 rounded-xl px-1.5 text-[16px] font-bold text-[var(--ui-ink)]" aria-expanded={teamSwitcherOpen} aria-haspopup="menu" aria-label={copyText("팀 전환")}>
               {currentFanTeam ? <TeamLogo team={currentFanTeam} size="h-7 w-7" themeAware /> : null}
               <span className="truncate">{currentFanTeam?.shortName ?? fanKey?.toUpperCase()}</span><ChevronDown size={16} className={`shrink-0 transition ${teamSwitcherOpen ? "rotate-180" : ""}`} />
             </button>
@@ -331,7 +335,8 @@ export function AppShell({
         >
           <HeaderSearch className="pointer-events-auto w-[480px]" />
         </div>
-        <button type="button" data-notification-trigger="" onClick={() => setNotificationPanelOpen((open) => !open)} aria-expanded={notificationPanelOpen} className="relative ml-auto grid h-11 w-11 shrink-0 place-items-center rounded-xl text-[#62666d] transition hover:bg-[var(--ui-card-hover)] dark:text-[#a7acb5]" aria-label={`알림${unreadNotificationCount > 0 ? `, 읽지 않은 알림 ${unreadNotificationCount}개` : ""}`} aria-haspopup="dialog">
+        <LanguagePicker />
+        <button type="button" data-notification-trigger="" onClick={() => setNotificationPanelOpen((open) => !open)} aria-expanded={notificationPanelOpen} className="relative grid h-11 w-11 shrink-0 place-items-center rounded-xl text-[#62666d] transition hover:bg-[var(--ui-card-hover)] dark:text-[#a7acb5]" aria-label={unreadNotificationCount > 0 ? copyText("알림, 읽지 않은 알림 {count}개").replace("{count}", String(unreadNotificationCount)) : copyText("알림")} aria-haspopup="dialog">
           <Bell size={20} />
           {unreadNotificationCount > 0 ? <span className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[var(--accent)] px-0.5 text-[12px] font-medium leading-none text-white" aria-hidden>{unreadNotificationCount > 9 ? "9+" : unreadNotificationCount}</span> : null}
         </button>
@@ -341,14 +346,14 @@ export function AppShell({
             prefetch={false}
             href="/?onboarding=debug&next=%2Fme"
             className="ml-1 flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-dashed border-[var(--accent)] px-2.5 text-[13px] font-medium text-[var(--accent)] transition hover:bg-[color-mix(in_srgb,var(--accent)_10%,transparent)]"
-            aria-label="온보딩 테스트 열기"
-            title="온보딩 테스트 열기"
+            aria-label={copyText("온보딩 테스트 열기")}
+            title={copyText("온보딩 테스트 열기")}
           >
             <Bug size={16} />
-            <span className="hidden sm:inline">온보딩 테스트</span>
+            <span className="hidden sm:inline">{copyText("온보딩 테스트")}</span>
           </Link>
         ) : null}
-        <button type="button" onClick={toggleDarkMode} className="mr-2 hidden h-11 w-11 shrink-0 place-items-center md:grid rounded-xl text-[#62666d] transition hover:bg-[var(--ui-card-hover)] sm:mr-2 dark:bg-[rgba(0,0,0,0)] dark:text-[#a7acb5]" aria-label="색상 모드 전환" title="색상 모드 전환">
+        <button type="button" onClick={toggleDarkMode} className="mr-2 hidden h-11 w-11 shrink-0 place-items-center md:grid rounded-xl text-[#62666d] transition hover:bg-[var(--ui-card-hover)] sm:mr-2 dark:bg-[rgba(0,0,0,0)] dark:text-[#a7acb5]" aria-label={copyText("색상 모드 전환")} title={copyText("색상 모드 전환")}>
           <Moon size={20} className="dark:hidden" />
           <Sun size={20} className="hidden dark:block" />
         </button>
@@ -360,7 +365,7 @@ export function AppShell({
               pendingSupportInquiryCount > 0 ? "border-red-500" : "border-[#d9dce1] dark:border-[var(--ui-border)]"
             }`}
           >
-            어드민
+            {copyText("어드민")}
             {pendingSupportInquiryCount > 0 ? (
               <span className="absolute -right-1.5 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-red-500 px-1 text-[12px] font-medium leading-none text-white">
                 {pendingSupportInquiryCount > 9 ? "9+" : pendingSupportInquiryCount}
@@ -380,7 +385,7 @@ export function AppShell({
             </Link>
           </div>
         ) : (
-          <Link prefetch={false} href="/login" className="flex min-h-11 items-center rounded-xl bg-[#141517] px-3 py-2 text-[13px] font-bold text-white sm:px-4 sm:text-sm">로그인</Link>
+          <Link prefetch={false} href="/login" className="flex min-h-11 items-center rounded-xl bg-[#141517] px-3 py-2 text-[13px] font-bold text-white sm:px-4 sm:text-sm">{copyText("로그인")}</Link>
         )}
         </div>
       </header>

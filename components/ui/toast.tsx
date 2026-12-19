@@ -1,5 +1,6 @@
 "use client";
 
+import { Copy, useCopy } from "@/components/i18n";
 import { createContext, useCallback, useContext, useMemo, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
@@ -50,6 +51,7 @@ function MatchEventIcon({ kind }: { kind: MatchEventPresentation["kind"] }) {
 }
 
 function MatchEventToast({ item, onClose }: { item: ToastItem; onClose: () => void }) {
+  const copyText = useCopy();
   const event = item.matchEvent!;
   const eventImage = (src: string) => event.kind === "tower" || event.kind === "inhibitor" ? (
     <span
@@ -74,14 +76,14 @@ function MatchEventToast({ item, onClose }: { item: ToastItem; onClose: () => vo
     <>
       <span className="flex shrink-0 items-center gap-1.5">
         {event.badge === "LIVE" ? <span className="h-2 w-2 shrink-0 animate-pulse rounded-full !bg-[#ff3158]" aria-hidden /> : null}
-        <span className={`shrink-0 text-[12px] ${event.badge === "LIVE" ? "text-[#e51643]" : "text-[var(--accent)]"}`}>{event.badge}</span>
+        <span className={`shrink-0 text-[12px] ${event.badge === "LIVE" ? "text-[#e51643]" : "text-[var(--accent)]"}`}><Copy source={event.badge} /></span>
       </span>
       <span className="flex min-w-0 items-center gap-2 whitespace-nowrap text-[14px] font-medium text-[var(--ui-ink)]">
-        <span className="truncate text-right">{event.leftLabel ?? ""}</span>
+        <span className="truncate text-right">{copyText(event.leftLabel ?? "")}</span>
         {event.leftImageSrc ? eventImage(event.leftImageSrc) : null}
         {event.kind !== "rating" && event.kind !== "end" ? <span className="grid h-5 w-5 shrink-0 place-items-center text-[var(--ui-muted)]"><MatchEventIcon kind={event.kind} /></span> : null}
         {event.rightImageSrc ? eventImage(event.rightImageSrc) : null}
-        <span className="truncate">{event.rightLabel}</span>
+        <span className="truncate"><Copy source={event.rightLabel} /></span>
       </span>
     </>
   );
@@ -89,12 +91,13 @@ function MatchEventToast({ item, onClose }: { item: ToastItem; onClose: () => vo
   return (
     <div className="app-toast pointer-events-auto flex w-fit min-w-[min(22rem,98vw)] max-w-[98vw] items-center justify-between gap-2 overflow-hidden rounded-xl border border-[var(--ui-border)] bg-[var(--ui-surface)] py-2 pl-3 pr-1.5 shadow-lg shadow-black/10 dark:bg-[var(--ui-surface-muted)]" role="status">
       {item.actionHref ? <Link href={item.actionHref} onClick={onClose} className="contents">{content}</Link> : <span className="contents">{content}</span>}
-      <button type="button" onClick={onClose} className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[var(--ui-muted)] hover:bg-[var(--ui-card-hover)] hover:text-[var(--ui-ink)]" aria-label="알림 닫기"><X size={15} /></button>
+      <button type="button" onClick={onClose} className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[var(--ui-muted)] hover:bg-[var(--ui-card-hover)] hover:text-[var(--ui-ink)]" aria-label={copyText("알림 닫기")}><X size={15} /></button>
     </div>
   );
 }
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
+  const copyText = useCopy();
   const [items, setItems] = useState<ToastItem[]>([]);
   const mounted = useSyncExternalStore(subscribeToHydration, getClientSnapshot, getServerSnapshot);
 
@@ -133,15 +136,15 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                       <img src={item.iconSrc} alt="" className="h-10 w-10 shrink-0 object-contain" />
                     ) : <Icon className="h-6 w-6 shrink-0 text-[var(--app-toast-accent)]" strokeWidth={2.2} />}
                     <div className="min-w-0 flex-1">
-                      <p className="break-words font-medium text-[14px] leading-5 text-[var(--ui-ink)]">{item.title}</p>
-                      {item.description ? <p className="break-words text-[13px] font-normal leading-5 text-[var(--ui-muted)]">{item.description}</p> : null}
+                      <p className="break-words font-medium text-[14px] leading-5 text-[var(--ui-ink)]"><Copy source={item.title} /></p>
+                      {item.description ? <p className="break-words text-[13px] font-normal leading-5 text-[var(--ui-muted)]"><Copy source={item.description} /></p> : null}
                       {item.actionHref && item.actionLabel ? (
                         <Link href={item.actionHref} onClick={() => removeToast(item.id)} className="mt-1.5 inline-flex min-h-8 items-center text-[13px] font-medium text-[var(--accent)]">
-                          {item.actionLabel}
+                          <Copy source={item.actionLabel} />
                         </Link>
                       ) : null}
                     </div>
-                    <button type="button" onClick={() => removeToast(item.id)} className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[var(--ui-muted)] hover:bg-[var(--ui-surface-muted)] hover:text-[var(--ui-ink)]" aria-label="알림 닫기">
+                    <button type="button" onClick={() => removeToast(item.id)} className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[var(--ui-muted)] hover:bg-[var(--ui-surface-muted)] hover:text-[var(--ui-ink)]" aria-label={copyText("알림 닫기")}>
                       <X size={16} />
                     </button>
                   </div>

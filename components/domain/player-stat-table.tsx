@@ -1,4 +1,5 @@
 "use client";
+import { Copy, useCopy } from "@/components/i18n";
 import { TableValue } from "@/components/ui/table";
 
 import { useId, useState, type ReactNode } from "react";
@@ -66,6 +67,7 @@ export function PlayerStatTable({
   enableMobileStats?: boolean;
   heading?: ReactNode;
 }) {
+  const copyText = useCopy();
   const [mobileView, setMobileView] = useState<"basic" | "stats">("basic");
   const tableId = useId();
   const stats = enableMobileStats && mobileView === "stats";
@@ -90,7 +92,7 @@ export function PlayerStatTable({
                   { key: "stats", label: "통계" },
                 ]}
                 activeKey={mobileView}
-                ariaLabel="선수 스탯 보기"
+                ariaLabel={copyText("선수 스탯 보기")}
                 controlsId={tableId}
                 onSelect={setMobileView}
               />
@@ -118,7 +120,7 @@ export function PlayerStatTable({
                         themeAware
                       />
                     ) : null}
-                    {group.label}
+                    <Copy source={group.label} />
                     {group.won ? (
                       <span className="text-xs font-medium text-accent">
                         WIN

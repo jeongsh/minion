@@ -1,3 +1,6 @@
+import { useLocale } from 'use-intl';
+import { calendarMonth, calendarWeekdays } from '@/lib/schedule-dates';
+import { useCopy } from "@/lib/i18n";
 import { Image } from 'expo-image';
 import * as Linking from 'expo-linking';
 import { useRouter } from 'expo-router';
@@ -25,7 +28,7 @@ const ITEM_META: Record<CalendarItemType, { color: string; emoji: string; label:
   championship: { color: '#f5c518', emoji: '🏆', label: '우승' },
   custom: { color: '#f97316', emoji: '📅', label: '기념일' },
 };
-const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+
 
 function colorWithAlpha(color: string, alpha: number) {
   if (!/^#[0-9a-f]{6}$/i.test(color)) return color;
@@ -102,6 +105,8 @@ function CalendarPreview({ item, outside, teamId }: { item: CalendarItem; outsid
 }
 
 export function FanSchedule({ data }: { data: MobileTeamDetailDto }) {
+  const locale = useLocale();
+  const copyText = useCopy();
   const todayKey = useMemo(() => new Intl.DateTimeFormat('en-CA', { day: '2-digit', month: '2-digit', timeZone: 'Asia/Seoul', year: 'numeric' }).format(new Date()), []);
   const calendar = useTeamCalendar(data.team.fanSiteHost, { matches: data.matches, events: data.calendarEvents });
   const [visibleMonth, setVisibleMonth] = useState(() => monthFromKey(todayKey));
@@ -149,16 +154,16 @@ export function FanSchedule({ data }: { data: MobileTeamDetailDto }) {
     <View style={styles.page}>
       <View style={styles.toolbar}>
         <View style={styles.monthControls}>
-          <Pressable accessibilityLabel="이전 달로 이동" onPress={() => moveMonth(-1)} style={styles.toolbarIcon}><ChevronLeft color={theme.muted} size={20} /></Pressable>
-          <Text style={[styles.monthLabel, { color: theme.ink, ...fonts.medium }]}>{visibleMonth.getFullYear()}년 {visibleMonth.getMonth() + 1}월</Text>
-          <Pressable accessibilityLabel="다음 달로 이동" onPress={() => moveMonth(1)} style={styles.toolbarIcon}><ChevronRight color={theme.muted} size={20} /></Pressable>
-          <Pressable onPress={() => void changeMonth(monthFromKey(todayKey))} style={styles.todayButton}><Text style={[styles.todayText, { color: theme.muted, ...fonts.medium }]}>오늘</Text></Pressable>
+          <Pressable accessibilityLabel={copyText("이전 달로 이동")} onPress={() => moveMonth(-1)} style={styles.toolbarIcon}><ChevronLeft color={theme.muted} size={20} /></Pressable>
+          <Text style={[styles.monthLabel, { color: theme.ink, ...fonts.medium }]}>{calendarMonth(locale, visibleMonth.getFullYear(), visibleMonth.getMonth() + 1)}</Text>
+          <Pressable accessibilityLabel={copyText("다음 달로 이동")} onPress={() => moveMonth(1)} style={styles.toolbarIcon}><ChevronRight color={theme.muted} size={20} /></Pressable>
+          <Pressable onPress={() => void changeMonth(monthFromKey(todayKey))} style={styles.todayButton}><Text style={[styles.todayText, { color: theme.muted, ...fonts.medium }]}>{copyText("오늘")}</Text></Pressable>
         </View>
-        <Pressable accessibilityLabel={`${data.team.shortName} 일정 제보하기`} onPress={() => setSubmissionOpen(true)} style={styles.submitTrigger}><CalendarPlus color={theme.muted} size={14} /><Text style={[styles.submitTriggerText, { color: theme.muted, ...fonts.medium }]}>일정 제보</Text></Pressable>
+        <Pressable accessibilityLabel={copyText('{0} 일정 제보하기', [data.team.shortName])} onPress={() => setSubmissionOpen(true)} style={styles.submitTrigger}><CalendarPlus color={theme.muted} size={14} /><Text style={[styles.submitTriggerText, { color: theme.muted, ...fonts.medium }]}>{copyText("일정 제보")}</Text></Pressable>
       </View>
-      <View accessibilityLabel={`${visibleMonth.getFullYear()}년 ${visibleMonth.getMonth() + 1}월 일정`} style={[styles.calendar, { borderBottomColor: theme.border }]}>
+      <View accessibilityLabel={calendarMonth(locale, visibleMonth.getFullYear(), visibleMonth.getMonth() + 1) + ' ' + copyText('일정')} style={[styles.calendar, { borderBottomColor: theme.border }]}>
         <View style={[styles.weekHeader, { borderBottomColor: theme.border }]}>
-          {WEEKDAYS.map((weekday, index) => <Text key={weekday} style={[styles.weekday, { color: index === 0 ? '#ef4444cc' : index === 6 ? '#3b82f6cc' : theme.muted, ...fonts.medium }]}>{weekday}</Text>)}
+          {calendarWeekdays(locale).map((weekday, index) => <Text key={weekday} style={[styles.weekday, { color: index === 0 ? '#ef4444cc' : index === 6 ? '#3b82f6cc' : theme.muted, ...fonts.medium }]}>{weekday}</Text>)}
         </View>
         {Array.from({ length: 6 }, (_, weekIndex) => (
           <View key={weekIndex} style={[styles.week, { borderBottomColor: theme.border }]}>
@@ -168,7 +173,7 @@ export function FanSchedule({ data }: { data: MobileTeamDetailDto }) {
               const outside = day.getMonth() !== visibleMonth.getMonth();
               const isToday = key === todayKey;
               return (
-                <Pressable accessibilityLabel={`${key}, 일정 ${items.length}건 보기`} disabled={items.length === 0} key={key} onPress={() => setSelectedKey(key)} style={[styles.dayCell, { borderRightColor: theme.border }, dayIndex === 6 && styles.dayCellLast, outside && { backgroundColor: colorWithAlpha(theme.surfaceMuted, 0.3) }]}>
+                <Pressable accessibilityLabel={copyText('{0}, 일정 {1}건 보기', [key, items.length])} disabled={items.length === 0} key={key} onPress={() => setSelectedKey(key)} style={[styles.dayCell, { borderRightColor: theme.border }, dayIndex === 6 && styles.dayCellLast, outside && { backgroundColor: colorWithAlpha(theme.surfaceMuted, 0.3) }]}>
                   <View style={[styles.dayNumber, outside && { opacity: 0.45 }, isToday && { backgroundColor: theme.ink }]}><Text style={[styles.dayNumberText, { color: isToday ? theme.surface : outside ? theme.muted : theme.ink, ...fonts.medium }]}>{day.getDate()}</Text></View>
                   <View style={styles.previews}>{items.slice(0, 2).map((item) => <CalendarPreview item={item} key={item.kind === 'match' ? `match-${item.match.id}` : `event-${item.event.id}`} outside={outside} teamId={data.team.id} />)}</View>
                 </Pressable>
@@ -177,9 +182,9 @@ export function FanSchedule({ data }: { data: MobileTeamDetailDto }) {
           </View>
         ))}
       </View>
-      <View accessibilityLabel="일정 색상 안내" style={styles.legend}>
+      <View accessibilityLabel={copyText("일정 색상 안내")} style={styles.legend}>
         {(Object.entries(ITEM_META) as [CalendarItemType, (typeof ITEM_META)[CalendarItemType]][]).map(([type, meta]) => (
-          <View key={type} style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: meta.color }]} /><Text style={[styles.legendText, { color: theme.muted, ...fonts.regular }]}>{meta.label}</Text></View>
+          <View key={type} style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: meta.color }]} /><Text style={[styles.legendText, { color: theme.muted, ...fonts.regular }]}>{copyText(meta.label)}</Text></View>
         ))}
       </View>
       <CalendarPopup dateKeyValue={selectedKey} items={selectedItems} onClose={() => setSelectedKey(null)} teamId={data.team.id} />
@@ -189,12 +194,14 @@ export function FanSchedule({ data }: { data: MobileTeamDetailDto }) {
 }
 
 function CalendarPopup({ dateKeyValue, items, onClose, teamId }: { dateKeyValue: string | null; items: CalendarItem[]; onClose: () => void; teamId: string }) {
+  const locale = useLocale();
+  const copyText = useCopy();
   const router = useRouter();
   const { fonts, theme } = useMinionTheme();
   if (!dateKeyValue || items.length === 0) return null;
   const date = dateFromKey(dateKeyValue);
   return (
-    <BottomSheet open onClose={onClose} title={date.getMonth() + 1 + '월 ' + date.getDate() + '일'} contentStyle={styles.popupList}>
+    <BottomSheet open onClose={onClose} title={date.toLocaleDateString(locale, { month: 'long', day: 'numeric' })} contentStyle={styles.popupList}>
             {items.map((item) => item.kind === 'match' ? (
               <Pressable key={`popup-match-${item.match.id}`} onPress={() => { onClose(); router.navigate(`/matches/${encodeURIComponent(item.match.id)}` as never); }} style={[styles.popupItem, { backgroundColor: theme.card }]}>
                 <TeamLogo plain size={24} team={opponentFor(item.match, teamId)} themeAware />
@@ -205,7 +212,7 @@ function CalendarPopup({ dateKeyValue, items, onClose, teamId }: { dateKeyValue:
               <Pressable disabled={!item.event.sourceUrl} key={`popup-event-${item.event.id}`} onPress={() => item.event.sourceUrl && void Linking.openURL(item.event.sourceUrl)} style={[styles.popupItem, { backgroundColor: theme.card }]}>
                 <EventImage event={item.event} size={32} />
                 <Text numberOfLines={1} style={[styles.popupItemTitle, { color: theme.ink, ...fonts.medium }]}>{item.event.title}</Text>
-                <Text style={[styles.popupItemTime, { color: ITEM_META[item.event.type].color, ...fonts.medium }]}>{item.event.eventTime ?? '종일'}</Text>
+                <Text style={[styles.popupItemTime, { color: ITEM_META[item.event.type].color, ...fonts.medium }]}>{item.event.eventTime ?? copyText("종일")}</Text>
               </Pressable>
             ))}
     </BottomSheet>

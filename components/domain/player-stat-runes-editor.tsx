@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
 import { useState } from "react";
 
 import { RunePicker } from "@/components/domain/rune-picker";
@@ -14,6 +15,7 @@ export function PlayerStatRunesEditor({
   defaultRuneIds: Array<number | null>;
   runeCatalog: RuneCatalog;
 }) {
+  const copyText = useCopy();
   const [keystoneId, setKeystoneId] = useState<number | null>(() => defaultRuneIds[0] ?? null);
   const [treeId, setTreeId] = useState<number | null>(() => defaultRuneIds[1] ?? null);
 
@@ -27,7 +29,7 @@ export function PlayerStatRunesEditor({
           value={keystoneId}
           size="lg"
           slotLabel="K"
-          searchPlaceholder="키스톤 검색 (감전, 여진…)"
+          searchPlaceholder={copyText("키스톤 검색 (감전, 여진…)")}
           dialogLabel="키스톤 선택"
           onValueChange={setKeystoneId}
         />
@@ -36,7 +38,7 @@ export function PlayerStatRunesEditor({
           value={treeId}
           size="sm"
           slotLabel="T"
-          searchPlaceholder="보조 계열 검색 (지배, 결의…)"
+          searchPlaceholder={copyText("보조 계열 검색 (지배, 결의…)")}
           dialogLabel="보조 계열 선택"
           onValueChange={setTreeId}
         />

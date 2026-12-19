@@ -1,3 +1,4 @@
+import { useChampionName, useCopy } from "@/lib/i18n";
 import { Image } from 'expo-image';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
@@ -20,6 +21,7 @@ function hexToRgba(hex: string, alpha: number) {
 const POSITION_ORDER: Record<string, number> = { TOP: 0, JGL: 1, MID: 2, BOT: 3, SUP: 4 };
 
 function GroupHeader({ team, label, won, stats }: { team: MobileTeamSummary | null; label: string; won: boolean; stats: boolean }) {
+  const copyText = useCopy();
   const { colorScheme, fonts, theme } = useMinionTheme();
   const { width } = useWindowDimensions();
   const tablet = width >= 720;
@@ -28,13 +30,13 @@ function GroupHeader({ team, label, won, stats }: { team: MobileTeamSummary | nu
     <View style={[styles.headerRow, { backgroundColor: theme.card, gap: stats ? (tablet ? 12 : width >= 360 ? 8 : 2) : 8, paddingHorizontal: tablet ? 12 : 10 }]}>
       <View style={[styles.headerIdentity, { flexGrow: !stats && width >= 560 ? 0 : stats && tablet ? 2 : 1, flexShrink: 1, flexBasis: !stats && width >= 560 ? 192 : 0 }]}>
         {team ? <TeamLogo plain size={20} team={team} themeAware /> : null}
-        <Text numberOfLines={1} style={[styles.headerIdentityLabel, { color: theme.ink, ...fonts.bold }]}>{label}</Text>
+        <Text numberOfLines={1} style={[styles.headerIdentityLabel, { color: theme.ink, ...fonts.bold }]}>{copyText(label)}</Text>
         {won ? <Text style={[styles.headerWin, { color: theme.accent, ...fonts.medium }]}>WIN</Text> : null}
       </View>
-      {stats ? <>{(tablet ? ['KDA', '데미지', '시야', 'CS', '골드'] : ['데미지', '시야', 'CS', '골드']).map((label, index) => <Text key={label} style={{ ...fonts.medium, fontSize: tablet ? 14 : 13, lineHeight: 20, textAlign: label === 'KDA' ? 'center' : 'right', color: theme.muted, ...columns[index] }}>{label}</Text>)}</> : <>
+      {stats ? <>{(tablet ? ['KDA', '데미지', '시야', 'CS', '골드'] : ['데미지', '시야', 'CS', '골드']).map((label, index) => <Text key={label} style={{ ...fonts.medium, fontSize: tablet ? 14 : 13, lineHeight: 20, textAlign: label === 'KDA' ? 'center' : 'right', color: theme.muted, ...columns[index] }}>{copyText(label)}</Text>)}</> : <>
         <Text style={[styles.headerCell, { color: tournamentTokens[colorScheme].muted, ...fonts.medium, width: 56, fontSize: tablet ? 14 : 12 }]}>KDA</Text>
-        {width >= 480 ? <Text style={{ flex: 1, color: theme.muted, ...fonts.medium, fontSize: 13 }}>데미지</Text> : null}
-        <Text style={[styles.headerCell, { color: tournamentTokens[colorScheme].muted, ...fonts.medium, width: tablet ? (width >= 1000 ? 284 : 252) : 84, fontSize: 13 }]}>아이템</Text>
+        {width >= 480 ? <Text style={{ flex: 1, color: theme.muted, ...fonts.medium, fontSize: 13 }}>{copyText("데미지")}</Text> : null}
+        <Text style={[styles.headerCell, { color: tournamentTokens[colorScheme].muted, ...fonts.medium, width: tablet ? (width >= 1000 ? 284 : 252) : 84, fontSize: 13 }]}>{copyText("아이템")}</Text>
       </>}
     </View>
   );
@@ -57,6 +59,8 @@ function statColumns(width: number) {
 }
 
 function PlayerRow({ line, isFirst, stats, maxDamage, side }: { line: MobileSetPlayerStat; isFirst: boolean; stats: boolean; maxDamage: number; side: 'blue' | 'red' }) {
+  const championName = useChampionName();
+  const copyText = useCopy();
   const { colorScheme, fonts, theme } = useMinionTheme();
   const { width } = useWindowDimensions();
   const tablet = width >= 720;
@@ -75,7 +79,7 @@ function PlayerRow({ line, isFirst, stats, maxDamage, side }: { line: MobileSetP
     >
       <View style={[styles.loadoutBlock, { flexGrow: !stats && width >= 560 ? 0 : stats && tablet ? 2 : 1, flexShrink: 1, flexBasis: !stats && width >= 560 ? 192 : 0, gap: 6 }]}>
         <View style={styles.iconCluster}>
-          <Pressable disabled={!loadout.champion.slug} accessibilityRole="link" accessibilityLabel={`${loadout.champion.name} 챔피언 통계`} onPress={() => { if (loadout.champion.slug) router.push(`/champions/${loadout.champion.slug}`); }} style={[styles.championBox, { backgroundColor: tournamentTokens[colorScheme].surfaceMuted, borderColor: theme.border, width: tablet ? 48 : 40, height: tablet ? 48 : 40 }]}>
+          <Pressable disabled={!loadout.champion.slug} accessibilityRole="link" accessibilityLabel={copyText("{0} 챔피언 통계", [championName(loadout.champion.name)])} onPress={() => { if (loadout.champion.slug) router.push(`/champions/${loadout.champion.slug}`); }} style={[styles.championBox, { backgroundColor: tournamentTokens[colorScheme].surfaceMuted, borderColor: theme.border, width: tablet ? 48 : 40, height: tablet ? 48 : 40 }]}>
             {loadout.champion.image?.url ? <Image contentFit="cover" source={{ uri: loadout.champion.image.url }} style={styles.championImage} /> : null}
             {line.championLevel ? (
               <View style={[styles.levelBadge, { backgroundColor: hexToRgba(theme.surface, 0.9) }]}>
@@ -102,7 +106,7 @@ function PlayerRow({ line, isFirst, stats, maxDamage, side }: { line: MobileSetP
         </View>
         <View style={styles.nameBlock}>
           <Text numberOfLines={1} style={[styles.playerName, { color: theme.text, ...fonts.medium }]}>{line.playerName}</Text>
-          <Text numberOfLines={1} style={[styles.championName, { color: tournamentTokens[colorScheme].muted, ...fonts.regular, fontSize: stats && !tablet ? 12 : 13 }]}>{stats && !tablet ? `${line.kills}/${line.deaths}/${line.assists}` : loadout.champion.name}</Text>
+          <Text numberOfLines={1} style={[styles.championName, { color: tournamentTokens[colorScheme].muted, ...fonts.regular, fontSize: stats && !tablet ? 12 : 13 }]}>{stats && !tablet ? `${line.kills}/${line.deaths}/${line.assists}` : championName(loadout.champion.name)}</Text>
         </View>
       </View>
 
@@ -136,6 +140,7 @@ function PlayerRow({ line, isFirst, stats, maxDamage, side }: { line: MobileSetP
 }
 
 function TeamGroup({ set, side, players, stats }: { set: MobileSetDetail; side: 'blue' | 'red'; players: MobileSetPlayerStat[]; stats: boolean }) {
+  const copyText = useCopy();
   const teamId = side === 'blue' ? set.blueTeamId : set.redTeamId;
   const team = side === 'blue' ? set.blueTeam : set.redTeam;
   const lines = players
@@ -145,7 +150,7 @@ function TeamGroup({ set, side, players, stats }: { set: MobileSetDetail; side: 
 
   return (
     <View style={[styles.group, { backgroundColor: theme.surface }]}>
-      <GroupHeader label={team?.shortName ?? team?.name ?? (side === 'blue' ? '블루' : '레드')} team={team} won={set.winnerTeamId === teamId} stats={stats} />
+      <GroupHeader label={team?.shortName ?? team?.name ?? (side === 'blue' ? copyText('블루') : copyText('레드'))} team={team} won={set.winnerTeamId === teamId} stats={stats} />
       {lines.map((line, index) => (
         <PlayerRow isFirst={index === 0} key={line.playerId} line={line} stats={stats} maxDamage={Math.max(...set.playerStats.map((player) => player.damage), 1)} side={side} />
       ))}
@@ -154,13 +159,14 @@ function TeamGroup({ set, side, players, stats }: { set: MobileSetDetail; side: 
 }
 
 export function MatchPlayerStatTable({ set }: { set: MobileSetDetail }) {
+  const copyText = useCopy();
   const { fonts, theme, colorScheme } = useMinionTheme();
   const [stats, setStats] = useState(false);
 
   if (set.playerStats.length === 0) {
     return (
       <View style={[styles.emptyBox, { backgroundColor: theme.surface }]}>
-        <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 14 }}>선수 스탯이 아직 연결되지 않았습니다.</Text>
+        <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 14 }}>{copyText("선수 스탯이 아직 연결되지 않았습니다.")}</Text>
       </View>
     );
   }
@@ -168,8 +174,8 @@ export function MatchPlayerStatTable({ set }: { set: MobileSetDetail }) {
   return (
     <View style={styles.sectionGap}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-        <Text style={[styles.sectionHeading, { color: theme.ink, ...fonts.display }]}>선수 스탯</Text>
-        <View accessibilityLabel="선수 스탯 보기" style={{ height: minionSize.control, flexDirection: 'row', gap: 2, borderRadius: 10, padding: 3, backgroundColor: theme.card }}>{[false, true].map((value) => <Pressable key={String(value)} accessibilityRole="button" accessibilityState={{ selected: stats === value }} onPress={() => setStats(value)} style={{ height: minionSize.control - 6, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 8, borderWidth: 1, borderColor: stats === value ? theme.border : 'transparent', backgroundColor: stats === value ? colorScheme === 'dark' ? theme.border : theme.surface : 'transparent' }}><Text style={{ ...fonts.medium, fontSize: 14, lineHeight: 20, color: stats === value ? theme.ink : theme.muted }}>{value ? '통계' : '기본'}</Text></Pressable>)}</View>
+        <Text style={[styles.sectionHeading, { color: theme.ink, ...fonts.display }]}>{copyText("선수 스탯")}</Text>
+        <View accessibilityLabel={copyText("선수 스탯 보기")} style={{ height: minionSize.control, flexDirection: 'row', gap: 2, borderRadius: 10, padding: 3, backgroundColor: theme.card }}>{[false, true].map((value) => <Pressable key={String(value)} accessibilityRole="button" accessibilityState={{ selected: stats === value }} onPress={() => setStats(value)} style={{ height: minionSize.control - 6, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 8, borderWidth: 1, borderColor: stats === value ? theme.border : 'transparent', backgroundColor: stats === value ? colorScheme === 'dark' ? theme.border : theme.surface : 'transparent' }}><Text style={{ ...fonts.medium, fontSize: 14, lineHeight: 20, color: stats === value ? theme.ink : theme.muted }}>{value ? copyText("통계") : copyText("기본")}</Text></Pressable>)}</View>
       </View>
       <View style={[styles.frame, { borderColor: theme.border }]}>
         <TeamGroup players={set.playerStats} set={set} side="blue" stats={stats} />

@@ -1,3 +1,4 @@
+import { Copy } from "@/components/i18n";
 import Image from "next/image";
 
 import type { ChampionAbilityIcons } from "@/lib/champions";
@@ -18,7 +19,7 @@ export function SkillBuildTimeline({
   return (
     <div className="touch-pan-x overflow-x-auto overscroll-x-contain pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       <div className="mx-auto grid w-full min-w-[520px] max-w-[760px] grid-cols-[repeat(19,minmax(26px,1fr))] gap-[3px] sm:min-w-[560px]">
-        <span className="grid place-items-center text-[13px] font-medium text-[var(--ui-muted)]">레벨</span>
+        <span className="grid place-items-center text-[13px] font-medium text-[var(--ui-muted)]"><Copy source={"레벨"} /></span>
         {Array.from({ length: 18 }, (_, index) => index + 1).map((level) => (
           <span key={`level-${level}`} className="grid place-items-center text-xs font-medium tabular-nums text-[var(--ui-muted)]">
             {level}

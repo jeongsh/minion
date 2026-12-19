@@ -1,5 +1,7 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
+
 import { useEditor, EditorContent } from "@tiptap/react";
 import { useEffect, useState } from "react";
 
@@ -24,11 +26,12 @@ interface Props {
 }
 
 export default function CommunityEditor({ content, onChange, allowMedia = true, allowEmbeds = allowMedia, maxImages = POST_IMAGE_MAX_COUNT, placeholder, miniconPacks = [] }: Props) {
+  const copyText = useCopy();
   const [uploadingImage, setUploadingImage] = useState(false);
 
   const editor = useEditor({
     immediatelyRender: false,
-    extensions: [...buildCommunityExtensions({ placeholder: placeholder ?? "내용을 입력하세요" }), MediaUploadPlaceholder],
+    extensions: [...buildCommunityExtensions({ placeholder: copyText(placeholder ?? "내용을 입력하세요") }), MediaUploadPlaceholder],
     content: content,
     onUpdate: ({ editor }) => {
       onChange(JSON.stringify(editor.getJSON()));
@@ -73,7 +76,7 @@ export default function CommunityEditor({ content, onChange, allowMedia = true, 
   const uploadEditorMedia = async (files: File[], position: number) => {
     if (!editor || files.length === 0 || mediaUploadKey.getState(editor.state)) return;
     if (!allowEmbeds && files.some(isEditorVideoFile)) {
-      alert("동영상은 로그인 후 첨부할 수 있습니다.");
+      alert(copyText("동영상은 로그인 후 첨부할 수 있습니다."));
       return;
     }
     let imageCount = 0;
@@ -86,8 +89,8 @@ export default function CommunityEditor({ content, onChange, allowMedia = true, 
     const remainingVideos = Math.max(0, MAX_EDITOR_VIDEOS - videoCount);
     const imageFiles = files.filter((file) => !isEditorVideoFile(file));
     const videoFiles = files.filter(isEditorVideoFile);
-    if (imageFiles.length > remainingImages) alert(getPostImageLimitMessage(maxImages, remainingImages));
-    if (videoFiles.length > remainingVideos) alert(`동영상은 ${MAX_EDITOR_VIDEOS}개까지 첨부할 수 있습니다.`);
+    if (imageFiles.length > remainingImages) alert(getPostImageLimitMessage(maxImages, remainingImages, copyText));
+    if (videoFiles.length > remainingVideos) alert(copyText("동영상은 {0}개까지 첨부할 수 있습니다.", [MAX_EDITOR_VIDEOS]));
     const queue = new Set([...imageFiles.slice(0, remainingImages), ...videoFiles.slice(0, remainingVideos)]);
     if (queue.size === 0) return;
     setUploadingImage(true);
@@ -96,7 +99,7 @@ export default function CommunityEditor({ content, onChange, allowMedia = true, 
         if (!queue.has(file)) continue;
         const isVideo = isEditorVideoFile(file);
         const type = isVideo ? "video" : "imageResize";
-        const preview = createMediaUploadPlaceholder();
+        const preview = createMediaUploadPlaceholder(copyText);
         editor.view.dispatch(editor.state.tr.setMeta(mediaUploadKey, { position, type }));
         const onSize = (size: { width: number; height: number }) => {
           const current = mediaUploadKey.getState(editor.state);
@@ -126,7 +129,7 @@ export default function CommunityEditor({ content, onChange, allowMedia = true, 
           .run();
       }
     } catch (error) {
-      alert("업로드 실패: " + getImageUploadErrorMessage(error, "알 수 없는 오류"));
+      alert(copyText("업로드 실패: {0}", [copyText(getImageUploadErrorMessage(error, "알 수 없는 오류"))]));
     } finally {
       if (!editor.isDestroyed) {
         editor.view.dispatch(editor.state.tr.setMeta(mediaUploadKey, null));

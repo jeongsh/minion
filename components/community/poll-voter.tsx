@@ -1,5 +1,6 @@
 "use client";
 
+import { Copy, useCopy } from "@/components/i18n";
 import { Check, Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
@@ -26,6 +27,7 @@ function pollStorageId(value: string, namespace: "option" | "poll") {
 }
 /** 읽기 모드: 실제 투표. 투표 전에는 득표를 감추고, 투표하면 막대와 비율을 보여준다. */
 export function PollVoter({ pollId, options, question }: { pollId: string; options: PollOption[]; question: string }) {
+  const copyText = useCopy();
   const storagePollId = pollStorageId(pollId, "poll");
 
   const initialRead = useRef<AbortController | null>(null);
@@ -139,13 +141,13 @@ export function PollVoter({ pollId, options, question }: { pollId: string; optio
                 />
               ) : null}
               <span className="relative flex min-w-0 items-center text-[14px] font-medium text-[var(--ui-ink)]">
-                <span className="truncate">{option.label || "(빈 선택지)"}</span>
+                <span className="truncate">{option.label || copyText("(빈 선택지)")}</span>
               </span>
               {voted ? (
                 <span className="relative inline-flex shrink-0 items-center gap-1.5 text-[13px] font-medium text-[var(--ui-text)]">
                   {mine ? <Check size={15} strokeWidth={2.5} className="text-[var(--accent)]" /> : null}
                   <span>{percent}%</span>
-                  <span className="text-[var(--ui-muted)]">{count}표</span>
+                  <span className="text-[var(--ui-muted)]">{copyText("{0}표", [count])}</span>
                 </span>
               ) : null}
             </button>
@@ -156,17 +158,17 @@ export function PollVoter({ pollId, options, question }: { pollId: string; optio
       <div className="flex min-h-5 flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[13px] font-medium text-[var(--ui-muted)]">
         {busy ? (
           <span className="inline-flex items-center gap-1">
-            <Loader2 size={14} className="animate-spin" /> 처리 중…
+            <Loader2 size={14} className="animate-spin" /> {copyText("처리 중…")}
           </span>
         ) : (
           <>
-            <span>총 {total}명 참여</span>
-            <span>{voted ? "선택을 다시 누르면 취소할 수 있어요." : "선택하면 결과를 확인할 수 있어요."}</span>
+            <span>{copyText("총 {0}명 참여", [total])}</span>
+            <span>{voted ? copyText("선택을 다시 누르면 취소할 수 있어요.") : copyText("선택하면 결과를 확인할 수 있어요.")}</span>
           </>
         )}
       </div>
 
-      {error ? <p className="text-[13px] font-medium text-red-500">{error}</p> : null}
+      {error ? <p className="text-[13px] font-medium text-red-500"><Copy source={error} /></p> : null}
     </div>
   );
 }

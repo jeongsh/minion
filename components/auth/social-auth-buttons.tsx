@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
 import Link from "next/link";
 import { GoogleIcon, KakaoIcon, NaverIcon } from "@/components/auth/social-provider-icons";
 import { useSyncExternalStore } from "react";
@@ -39,7 +40,10 @@ export function SocialAuthButtons({
   mode?: "login" | "signup";
   next?: string;
 }) {
-  const actionLabel = mode === "signup" ? "회원가입" : "계속하기";
+  const copyText = useCopy();
+  const actionLabel = (provider: string) =>
+    copyText(mode === "signup" ? "{provider}로 회원가입" : "{provider}로 계속하기")
+      .replace("{provider}", copyText(provider));
   const next = requestedNext ?? (mode === "signup" ? "/onboarding/favorite-team" : undefined);
   const isIPhone = useIsIPhone();
 
@@ -53,7 +57,7 @@ export function SocialAuthButtons({
             className="flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-black text-[13px] font-medium text-white transition hover:brightness-110 active:scale-[0.99]"
           >
             <AppleIcon />
-            Apple로 {actionLabel}
+            {actionLabel("Apple")}
           </button>
         </form>
       ) : null}
@@ -64,7 +68,7 @@ export function SocialAuthButtons({
           className="flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-[#747775] bg-white text-[13px] font-medium text-[#1f1f1f] transition hover:bg-[#f7f7f7] active:scale-[0.99] dark:border-[#8e918f] dark:bg-[#131314] dark:text-[#e3e3e3] dark:hover:bg-[#1b1b1b]"
         >
           <GoogleIcon />
-          구글로 {actionLabel}
+          {actionLabel("구글")}
         </button>
       </form>
       <form action={signInWithKakaoAction}>
@@ -74,7 +78,7 @@ export function SocialAuthButtons({
           className="flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#FEE500] text-[13px] font-medium text-[#191600] transition hover:brightness-95 active:scale-[0.99]"
         >
           <KakaoIcon />
-          카카오로 {actionLabel}
+          {actionLabel("카카오")}
         </button>
       </form>
       <form action={signInWithNaverAction}>
@@ -84,17 +88,17 @@ export function SocialAuthButtons({
           className="flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#03C75A] text-[13px] font-medium text-white transition hover:brightness-95 active:scale-[0.99]"
         >
           <NaverIcon />
-          네이버로 {actionLabel}
+          {actionLabel("네이버")}
         </button>
       </form>
 
       {showConsentNotice ? (
         <p className="text-center text-[13px] leading-5 text-[var(--ui-muted)]">
-          계속 진행하면 만 14세 이상이며{" "}
-          <Link href="/terms" target="_blank" rel="noreferrer" className="underline underline-offset-2">이용약관</Link>
-          {" 및 "}
-          <Link href="/privacy" target="_blank" rel="noreferrer" className="underline underline-offset-2">개인정보처리방침</Link>
-          에 동의하는 것으로 간주합니다.
+          {copyText("계속 진행하면 만 14세 이상이며")}{" "}
+          <Link href="/terms" target="_blank" rel="noreferrer" className="underline underline-offset-2">{copyText("이용약관")}</Link>
+          {copyText(" 및 ")}
+          <Link href="/privacy" target="_blank" rel="noreferrer" className="underline underline-offset-2">{copyText("개인정보처리방침")}</Link>
+          {copyText("에 동의하는 것으로 간주합니다.")}
         </p>
       ) : null}
     </div>

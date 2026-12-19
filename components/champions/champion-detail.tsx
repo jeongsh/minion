@@ -1,3 +1,5 @@
+import { useCopy } from "@/components/use-copy";
+import { Copy } from "@/components/i18n";
 import { ExpandableTableRow } from "@/components/ui/expandable-table-row";
 import { Pagination } from "@/components/ui/pagination";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
@@ -119,7 +121,7 @@ function compactTournamentLabel(value: string | null) {
 }
 
 function CoverageText({ recorded, total }: { recorded: number; total: number }) {
-  return <span className="tabular-nums">{recorded}/{total}경기</span>;
+  return <span className="tabular-nums">{recorded}/{total}<Copy source={"경기"} /></span>;
 }
 
 function PlayerAvatar({ player, size = "md" }: { player: Player | null; size?: "xs" | "sm" | "md" }) {
@@ -158,11 +160,12 @@ function ChampionHeader({
   pickerQuery: string;
   scopeControl: ReactNode;
 }) {
+  const copyText = useCopy();
   const { overview } = analysis;
   const selected = overview.selected;
   const positionOptions = overview.positions
     .filter((item) => item.picks > 0)
-    .map((item) => ({ value: item.position, label: `${POSITION_LABEL[item.position]} · ${item.picks}픽` }));
+    .map((item) => ({ value: item.position, label: copyText("{0} · {1}픽", [copyText(POSITION_LABEL[item.position]), item.picks]) }));
   const summaryMetrics = [
     { label: "픽", value: selected.picks },
     { label: "밴", value: overview.draft.bans },
@@ -172,8 +175,8 @@ function ChampionHeader({
       label: "전적",
       value: (
         <>
-          <span className="sm:hidden" aria-label={`${selected.wins}승 ${selected.losses}패`}>{selected.wins}-{selected.losses}</span>
-          <span className="hidden sm:inline">{selected.wins}승 {selected.losses}패</span>
+          <span className="sm:hidden" aria-label={copyText("{0}승 {1}패", [selected.wins, selected.losses])}>{selected.wins}-{selected.losses}</span>
+          <span className="hidden sm:inline">{selected.wins}<Copy source={"승"} /> {selected.losses}<Copy source={"패"} /></span>
         </>
       ),
     },
@@ -187,19 +190,19 @@ function ChampionHeader({
           <img src={championImage(champion)} alt="" className="h-16 w-16 shrink-0 rounded-xl bg-[var(--ui-card-bg)] object-cover sm:h-20 sm:w-20 sm:rounded-2xl" />
           <div className="min-w-0">
             <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
-              <h1 className="type-page truncate text-[var(--ui-ink)]">{champion.name}</h1>
+              <h1 className="type-page truncate text-[var(--ui-ink)]">{copyText("champion:" + (champion.name))}</h1>
               <ChampionPicker champions={pickerOptions} currentChampionId={champion.id} preservedQuery={pickerQuery} compact />
             </div>
             <div className="mt-0.5 flex items-center gap-1 text-[13px] font-normal text-[var(--ui-muted)] sm:mt-1 sm:text-[14px]">
               {positionOptions.length > 0 ? <ChampionUrlDropdown
-                ariaLabel="포지션 선택"
+                ariaLabel={copyText("포지션 선택")}
                 options={positionOptions}
                 selected={selected.position}
                 paramName="position"
                 resetKeys={["page"]}
                 omitValues={[]}
                 triggerClassName="px-0 !text-[13px] !font-medium [&_svg]:size-4 sm:!text-[14px] sm:[&_svg]:size-5"
-              /> : <span>포지션 기록 없음</span>}
+              /> : <span><Copy source={"포지션 기록 없음"} /></span>}
             </div>
           </div>
         </div>
@@ -208,7 +211,7 @@ function ChampionHeader({
 
       <div className="overflow-hidden rounded-lg border border-[var(--ui-border)] bg-[var(--ui-surface)]">
         <div className="grid h-9 grid-cols-5 items-center bg-[var(--ui-card-bg)] text-center text-[13px] font-normal leading-tight text-[var(--ui-muted)]">
-          {summaryMetrics.map((metric) => <span key={metric.label} className="min-w-0 px-1">{metric.label}</span>)}
+          {summaryMetrics.map((metric) => <span key={metric.label} className="min-w-0 px-1"><Copy source={metric.label} /></span>)}
         </div>
         <div className="grid min-h-12 grid-cols-5 items-center divide-x divide-[var(--ui-border)] text-center">
           {summaryMetrics.map((metric) => (
@@ -223,13 +226,14 @@ function ChampionHeader({
 }
 
 function BuildStats({ games, winRate }: { games: number; winRate: number }) {
+  const copyText = useCopy();
   return (
     <span
-      aria-label={`승률 ${formatPercent(winRate, 1)}, ${games}세트`}
+      aria-label={copyText("승률 {0}, {1}세트", [formatPercent(winRate, 1), games])}
       className="flex min-w-[7rem] shrink-0 items-baseline justify-end gap-1.5 whitespace-nowrap text-right tabular-nums"
     >
       <strong className="text-[15px] font-medium leading-6 text-[var(--ui-ink)]">{formatPercent(winRate, 1)}</strong>
-      <span className="text-[13px] font-normal text-[var(--ui-muted)]">{games}세트</span>
+      <span className="text-[13px] font-normal text-[var(--ui-muted)]">{games}<Copy source={"세트"} /></span>
     </span>
   );
 }
@@ -243,14 +247,15 @@ function BuildPanelTitle({ children }: { children: ReactNode }) {
 }
 
 function RuneIcon({ rune, keystone = false, shard = false }: { rune: RuneGridOption; keystone?: boolean; shard?: boolean }) {
+  const copyText = useCopy();
   const size = keystone ? "h-10 w-10 sm:h-12 sm:w-12" : shard ? "h-8 w-8 sm:h-9 sm:w-9" : "h-9 w-9 sm:h-10 sm:w-10";
   const padding = keystone ? "p-1" : "p-0.5";
   const background = shard ? "bg-[#cdd0d6] dark:bg-[#24272d]" : "bg-[#d9dce2] dark:bg-[#24272d]";
   return (
-    <span title={rune.name} className={`relative block shrink-0 rounded-full ${background} ${size}`}>
+    <span title={copyText("game:" + rune.name)} className={`relative block shrink-0 rounded-full ${background} ${size}`}>
       {rune.url ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={rune.url} alt={rune.name} className={`h-full w-full object-contain ${padding} ${rune.selected ? "opacity-100" : "opacity-[0.32] grayscale"}`} loading="lazy" />
+        <img src={rune.url} alt={copyText("game:" + rune.name)} className={`h-full w-full object-contain ${padding} ${rune.selected ? "opacity-100" : "opacity-[0.32] grayscale"}`} loading="lazy" />
       ) : null}
     </span>
   );
@@ -265,12 +270,13 @@ function RuneRow({ row, keystone = false, shard = false }: { row: RuneGridOption
 }
 
 function RuneColumn({ icon, name, rows, primary = false }: { icon?: string; name: string; rows: RuneGridOption[][]; primary?: boolean }) {
+  const copyText = useCopy();
   return (
     <div className="min-w-0">
       <div className="flex h-8 items-center justify-center gap-1.5">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {icon ? <img src={icon} alt="" className="h-6 w-6 shrink-0 object-contain" /> : null}
-        <span className="text-[15px] font-bold leading-6 text-[var(--ui-text)]">{name}</span>
+        <span className="text-[15px] font-bold leading-6 text-[var(--ui-text)]">{copyText("game:" + name)}</span>
       </div>
       <div className="mt-1">
         {rows.map((row, index) => <RuneRow key={`${name}-${index}`} row={row} keystone={primary && index === 0} />)}
@@ -280,12 +286,13 @@ function RuneColumn({ icon, name, rows, primary = false }: { icon?: string; name
 }
 
 function RuneGridView({ grid }: { grid: RuneBuildGrid }) {
+  const copyText = useCopy();
   return (
     <div className="mt-1 flex justify-center gap-4 sm:gap-7">
       <RuneColumn icon={grid.primaryTreeIcon} name={grid.primaryTreeName} rows={grid.primaryRows} primary />
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-7">
         <RuneColumn icon={grid.secondaryTreeIcon} name={grid.secondaryTreeName} rows={grid.secondaryRows} />
-        <div className="min-w-0" aria-label="능력치 파편">
+        <div className="min-w-0" aria-label={copyText("능력치 파편")}>
           <div className="hidden h-8 sm:block" />
           {grid.shardRows.map((row, index) => <RuneRow key={`능력치 파편-${index}`} row={row} shard />)}
         </div>
@@ -297,7 +304,8 @@ function RuneGridView({ grid }: { grid: RuneBuildGrid }) {
 function ItemIcon({ id, catalogs, size = "md" }: { id: number; catalogs: ChampionCatalogs; size?: "sm" | "md" | "lg" }) {
   const version = catalogs.itemImageVersionById[String(id)] ?? catalogs.version;
   const dimension = size === "sm" ? "h-6 w-6" : size === "lg" ? "h-8 w-8" : "h-7 w-7";
-  const label = itemLabel(catalogs.items, id);
+  const copyText = useCopy();
+  const label = copyText("game:" + itemLabel(catalogs.items, id));
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img src={itemImageUrl(id, version)} alt={label} title={label} className={`${dimension} shrink-0 rounded-md bg-[var(--ui-card-bg)] object-cover`} loading="lazy" />
@@ -313,15 +321,16 @@ function PopularItemGroup({
   items: NumericPreference[];
   catalogs: ChampionCatalogs;
 }) {
+  const copyText = useCopy();
   return (
     <div className="min-w-0">
-      <h4 className="mb-2 text-[16px] font-bold leading-6 text-[var(--ui-ink)]">{title}</h4>
+      <h4 className="mb-2 text-[16px] font-bold leading-6 text-[var(--ui-ink)]"><Copy source={title} /></h4>
       {items.length ? (
         <div className="flex flex-wrap gap-2">
           {items.map((item) => (
             <span
               key={item.id}
-              aria-label={`${itemLabel(catalogs.items, item.id)} 선택률 ${formatPercent(item.selectionRate, 1)}, 승률 ${formatPercent(item.winRate, 1)}`}
+              aria-label={copyText("{0} 선택률 {1}, 승률 {2}", [copyText("game:" + itemLabel(catalogs.items, item.id)), formatPercent(item.selectionRate, 1), formatPercent(item.winRate, 1)])}
               className="w-9 shrink-0 text-center"
             >
               <ItemIcon id={item.id} catalogs={catalogs} size="lg" />
@@ -351,7 +360,7 @@ function BuildSequenceRow({ sequence, catalogs }: { sequence: CompletedItemSeque
             ) : null}
             <span className="min-w-0">
               <ItemIcon id={id} catalogs={catalogs} size="lg" />
-              <span className="mt-1 block text-center text-[13px] font-medium tabular-nums text-[var(--ui-muted)]">{formatNumber(sequence.averageMinutes[index], 0)}분</span>
+              <span className="mt-1 block text-center text-[13px] font-medium tabular-nums text-[var(--ui-muted)]">{formatNumber(sequence.averageMinutes[index], 0)}<Copy source={"분"} /></span>
             </span>
           </span>
         ))}
@@ -392,7 +401,7 @@ function buildDepthItemSummaries(sequences: CompletedItemSequenceSummary[], dept
 }
 
 function DepthItemList({ items, catalogs }: { items: DepthItemSummary[]; catalogs: ChampionCatalogs }) {
-  if (!items.length) return <p className="py-3 text-[16px] font-normal leading-6 text-[var(--ui-muted)]">표본 부족</p>;
+  if (!items.length) return <p className="py-3 text-[16px] font-normal leading-6 text-[var(--ui-muted)]"><Copy source={"표본 부족"} /></p>;
 
   return (
     <div className="grid gap-1">
@@ -491,7 +500,7 @@ function SkillOrderCard({ order, catalogs }: { order: NumericTuplePreference | u
     <section className="min-w-0 rounded-lg bg-[var(--ui-card-bg)] p-3 sm:p-4">
       <div className="mb-3 flex items-center justify-between gap-3">
         <div>
-          <h3 className="text-[18px] font-bold leading-6 text-[var(--ui-ink)]">스킬 빌드</h3>
+          <h3 className="text-[18px] font-bold leading-6 text-[var(--ui-ink)]"><Copy source={"스킬 빌드"} /></h3>
           {order ? (
             <div className="mt-1 flex items-center">
               <span className="flex items-center gap-1">
@@ -517,14 +526,15 @@ function SkillOrderCard({ order, catalogs }: { order: NumericTuplePreference | u
           abilityIcons={catalogs.abilityIcons}
           skillOrder={order.ids.slice(0, 18).map((slot, index) => ({ level: index + 1, slot: slot as 1 | 2 | 3 | 4 }))}
         />
-      ) : <p className="py-3 text-[16px] font-normal leading-6 text-[var(--ui-muted)]">스킬 레벨업 표본이 부족합니다.</p>}
+      ) : <p className="py-3 text-[16px] font-normal leading-6 text-[var(--ui-muted)]"><Copy source={"스킬 레벨업 표본이 부족합니다."} /></p>}
     </section>
   );
 }
 
 function SpellList({ analysis, catalogs }: { analysis: ChampionAnalysis; catalogs: ChampionCatalogs }) {
+  const copyText = useCopy();
   const combinations = analysis.loadouts.spellCombinations.slice(0, 2);
-  if (!combinations.length) return <EmptyPanel title="주문 기록이 없습니다." body="선택한 범위에 주문 정보가 없습니다." />;
+  if (!combinations.length) return <EmptyPanel title={copyText("주문 기록이 없습니다.")} body="선택한 범위에 주문 정보가 없습니다." />;
   return (
     <div className="grid gap-1">
       {combinations.map((combo) => (
@@ -534,11 +544,11 @@ function SpellList({ analysis, catalogs }: { analysis: ChampionAnalysis; catalog
               const url = spellImageUrlById(catalogs.spells, id, catalogs.version);
               return url ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img key={id} src={url} alt={spellLabel(catalogs.spells, id)} title={spellLabel(catalogs.spells, id)} className="h-8 w-8 rounded-md" loading="lazy" />
+                <img key={id} src={url} alt={copyText("game:" + spellLabel(catalogs.spells, id))} title={copyText("game:" + spellLabel(catalogs.spells, id))} className="h-8 w-8 rounded-md" loading="lazy" />
               ) : null;
             })}
           </span>
-          <span className="min-w-0 flex-1 truncate text-[15px] font-bold leading-6 text-[var(--ui-ink)]">{combo.ids.map((id) => spellLabel(catalogs.spells, id)).join(" + ")}</span>
+          <span className="min-w-0 flex-1 truncate text-[15px] font-bold leading-6 text-[var(--ui-ink)]">{combo.ids.map((id) => copyText("game:" + spellLabel(catalogs.spells, id))).join(" + ")}</span>
           <BuildStats games={combo.games} winRate={combo.winRate} />
         </div>
       ))}
@@ -547,6 +557,7 @@ function SpellList({ analysis, catalogs }: { analysis: ChampionAnalysis; catalog
 }
 
 function BuildTab({ analysis, catalogs }: { analysis: ChampionAnalysis; catalogs: ChampionCatalogs }) {
+  const copyText = useCopy();
   const { loadouts } = analysis;
   const topRune = loadouts.fullRunePages[0];
   const runeGrid = topRune ? buildRuneBuildGrid(topRune.names, catalogs.runeTrees) : null;
@@ -602,15 +613,15 @@ function BuildTab({ analysis, catalogs }: { analysis: ChampionAnalysis; catalogs
   return (
     <section aria-labelledby="champion-build-title">
       <div className="mb-3 px-0.5">
-        <h2 id="champion-build-title" className="font-paperozi text-[20px] leading-7 text-[var(--ui-ink)]">프로 빌드</h2>
+        <h2 id="champion-build-title" className="font-paperozi text-[20px] leading-7 text-[var(--ui-ink)]"><Copy source={"프로 빌드"} /></h2>
       </div>
 
       <div className="grid items-stretch gap-3 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
         <section className="flex min-w-0 flex-col rounded-lg bg-[var(--ui-card-bg)] p-3 sm:p-4">
           <div className="mb-1 flex items-start justify-between gap-4">
-            <h3 className="text-[18px] font-bold leading-6 text-[var(--ui-ink)]">선호 룬</h3>
+            <h3 className="text-[18px] font-bold leading-6 text-[var(--ui-ink)]"><Copy source={"선호 룬"} /></h3>
           </div>
-          {catalogs.catalogFailures.runes ? <CatalogNotice>룬 이미지를 불러오지 못했습니다.</CatalogNotice> : null}
+          {catalogs.catalogFailures.runes ? <CatalogNotice><Copy source={"룬 이미지를 불러오지 못했습니다."} /></CatalogNotice> : null}
           {runeGrid ? <RuneGridView grid={runeGrid} /> : fallbackRune && fallbackUrls ? (
             <div className="flex items-center gap-4 py-5">
               <span className="flex items-center">
@@ -619,52 +630,52 @@ function BuildTab({ analysis, catalogs }: { analysis: ChampionAnalysis; catalogs
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {fallbackUrls.treeUrl ? <img src={fallbackUrls.treeUrl} alt="" className="-ml-1.5 h-7 w-7 rounded-full bg-black/70" /> : null}
               </span>
-              <strong className="text-[15px] font-bold leading-6 text-[var(--ui-ink)]">{fallbackRune.ids.map((id) => runeLabel(runeOptions, id)).join(" + ")}</strong>
+              <strong className="text-[15px] font-bold leading-6 text-[var(--ui-ink)]">{fallbackRune.ids.map((id) => copyText("game:" + runeLabel(runeOptions, id))).join(" + ")}</strong>
             </div>
-          ) : <EmptyPanel title="룬 기록이 없습니다." body="선택한 범위에 룬 정보가 없습니다." />}
+          ) : <EmptyPanel title={copyText("룬 기록이 없습니다.")} body="선택한 범위에 룬 정보가 없습니다." />}
         </section>
 
         <div className="grid min-w-0 grid-rows-[auto_1fr] gap-2">
           <section className="rounded-lg bg-[var(--ui-card-bg)] px-3 py-2.5">
-            <h3 className="text-[18px] font-bold leading-6 text-[var(--ui-ink)]">소환사 주문</h3>
-            {catalogs.catalogFailures.spells ? <p className="mt-2 text-[16px] font-normal leading-6 text-amber-700 dark:text-amber-300">주문 이미지를 불러오지 못했습니다.</p> : <SpellList analysis={analysis} catalogs={catalogs} />}
+            <h3 className="text-[18px] font-bold leading-6 text-[var(--ui-ink)]"><Copy source={"소환사 주문"} /></h3>
+            {catalogs.catalogFailures.spells ? <p className="mt-2 text-[16px] font-normal leading-6 text-amber-700 dark:text-amber-300"><Copy source={"주문 이미지를 불러오지 못했습니다."} /></p> : <SpellList analysis={analysis} catalogs={catalogs} />}
           </section>
           <SkillOrderCard order={loadouts.skillOrders[0]} catalogs={catalogs} />
         </div>
       </div>
 
       <section className="mt-3 rounded-lg bg-[var(--ui-card-bg)] p-3 sm:p-4">
-        <h3 className="mb-3 text-[18px] font-bold leading-6 text-[var(--ui-ink)]">아이템 빌드</h3>
+        <h3 className="mb-3 text-[18px] font-bold leading-6 text-[var(--ui-ink)]"><Copy source={"아이템 빌드"} /></h3>
 
-        {itemCatalogUnavailable ? <CatalogNotice>일부 패치의 아이템 정보가 제외되었습니다.</CatalogNotice> : null}
+        {itemCatalogUnavailable ? <CatalogNotice><Copy source={"일부 패치의 아이템 정보가 제외되었습니다."} /></CatalogNotice> : null}
         <div className="grid items-stretch gap-2 lg:grid-cols-2">
           <section className="h-full rounded-lg bg-[var(--ui-surface)] p-3">
-            <BuildPanelTitle>시작 아이템</BuildPanelTitle>
+            <BuildPanelTitle><Copy source={"시작 아이템"} /></BuildPanelTitle>
             {startingItemSequences.length ? (
               <div className="grid gap-1">
                 {startingItemSequences.slice(0, 2).map((sequence) => <StartingItemRow key={sequence.ids.join(":")} sequence={sequence} catalogs={catalogs} />)}
               </div>
-            ) : <p className="py-3 text-[16px] font-normal leading-6 text-[var(--ui-muted)]">시작 아이템 표본이 부족합니다.</p>}
+            ) : <p className="py-3 text-[16px] font-normal leading-6 text-[var(--ui-muted)]"><Copy source={"시작 아이템 표본이 부족합니다."} /></p>}
             <div className="mt-3 grid grid-cols-2 gap-4">
-              <PopularItemGroup title="선호 신발" items={popularBoots} catalogs={catalogs} />
-              <PopularItemGroup title="선호 장신구" items={popularTrinkets} catalogs={catalogs} />
+              <PopularItemGroup title={copyText("선호 신발")} items={popularBoots} catalogs={catalogs} />
+              <PopularItemGroup title={copyText("선호 장신구")} items={popularTrinkets} catalogs={catalogs} />
             </div>
           </section>
 
           <section className="h-full rounded-lg bg-[var(--ui-surface)] p-3">
-            <BuildPanelTitle>3코어</BuildPanelTitle>
+            <BuildPanelTitle><Copy source={"3코어"} /></BuildPanelTitle>
             {threeCoreSequences.length ? (
               <div className="grid gap-1">
                 {threeCoreSequences.slice(0, 3).map((sequence) => <BuildSequenceRow key={sequence.ids.join(":")} sequence={sequence} catalogs={catalogs} />)}
               </div>
-            ) : <p className="py-3 text-[16px] font-normal leading-6 text-[var(--ui-muted)]">표본 부족</p>}
+            ) : <p className="py-3 text-[16px] font-normal leading-6 text-[var(--ui-muted)]"><Copy source={"표본 부족"} /></p>}
           </section>
         </div>
 
         <div className="mt-2 grid items-stretch gap-2 lg:grid-cols-3">
           {depthItems.map(({ coreCount, items }) => (
             <section key={coreCount} className="h-full rounded-lg bg-[var(--ui-surface)] p-3">
-              <BuildPanelTitle>{coreCount}코어</BuildPanelTitle>
+              <BuildPanelTitle>{coreCount}<Copy source={"코어"} /></BuildPanelTitle>
               <DepthItemList items={items} catalogs={catalogs} />
             </section>
           ))}
@@ -684,17 +695,18 @@ function StatCell({ label, value, helper, className = "" }: { label: string; val
 }
 
 function MatchupsTab({ rows }: { rows: ChampionMatchup[] }) {
+  const copyText = useCopy();
   return (
-    <SectionCard title="상대 전적">
+    <SectionCard title={copyText("상대 전적")}>
       {rows.length ? (
         <Table framed={false}>
           <TableHeader>
             <TableRow>
-              <TableHead scope="col">상대 챔피언</TableHead>
-              <TableHead scope="col">경기</TableHead>
-              <TableHead scope="col">승률</TableHead>
-              <TableHead scope="col">15분 골드</TableHead>
-              <TableHead scope="col">15분 CS</TableHead>
+              <TableHead scope="col"><Copy source={"상대 챔피언"} /></TableHead>
+              <TableHead scope="col"><Copy source={"경기"} /></TableHead>
+              <TableHead scope="col"><Copy source={"승률"} /></TableHead>
+              <TableHead scope="col"><Copy source={"15분 골드"} /></TableHead>
+              <TableHead scope="col"><Copy source={"15분 CS"} /></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -704,7 +716,7 @@ function MatchupsTab({ rows }: { rows: ChampionMatchup[] }) {
                   <div className="flex min-w-0 items-center gap-2.5">
                     <ChampionFace champion={row.opponentChampion} size="sm" />
                     <strong className="truncate text-[16px] font-bold leading-6 text-[var(--ui-ink)]">
-                      {row.opponentChampion?.name ?? "알 수 없음"}
+                      {row.opponentChampion?.name ?? <Copy source={"알 수 없음"} />}
                     </strong>
                     <span className="hidden lg:inline">
                       <SampleBadge games={row.games} />
@@ -712,26 +724,26 @@ function MatchupsTab({ rows }: { rows: ChampionMatchup[] }) {
                   </div>
                 </TableCell>
                 <TableCell>
-                  <StatCell label="경기" value={`${row.games}`} />
+                  <StatCell label={copyText("경기")} value={`${row.games}`} />
                 </TableCell>
                 <TableCell>
                   <StatCell
-                    label="승률"
+                    label={copyText("승률")}
                     value={formatPercent(row.winRate, 1)}
                   />
                 </TableCell>
                 <TableCell>
                   <StatCell
-                    label="15분 골드"
+                    label={copyText("15분 골드")}
                     value={formatSigned(row.metrics.goldDiffAt15.value)}
-                    helper={`${row.metrics.goldDiffAt15.recordedGames}경기`}
+                    helper={copyText("{0}경기", [row.metrics.goldDiffAt15.recordedGames])}
                   />
                 </TableCell>
                 <TableCell>
                   <StatCell
-                    label="15분 CS"
+                    label={copyText("15분 CS")}
                     value={formatSigned(row.metrics.csDiffAt15.value, 1)}
-                    helper={`${row.metrics.csDiffAt15.recordedGames}경기`}
+                    helper={copyText("{0}경기", [row.metrics.csDiffAt15.recordedGames])}
                   />
                 </TableCell>
               </TableRow>
@@ -740,7 +752,7 @@ function MatchupsTab({ rows }: { rows: ChampionMatchup[] }) {
         </Table>
       ) : (
         <EmptyPanel
-          title="상대 전적이 없습니다."
+          title={copyText("상대 전적이 없습니다.")}
           body="선택한 범위에 상대 기록이 없습니다."
         />
       )}
@@ -749,6 +761,7 @@ function MatchupsTab({ rows }: { rows: ChampionMatchup[] }) {
 }
 
 function DuoRow({ duo }: { duo: ChampionDuo }) {
+  const copyText = useCopy();
   return (
     <ExpandableTableRow
       label={(duo.partnerChampion?.name ?? "파트너") + " 조합 상세"}
@@ -757,7 +770,7 @@ function DuoRow({ duo }: { duo: ChampionDuo }) {
           <div className="flex min-w-0 items-center gap-2.5">
             <ChampionFace champion={duo.partnerChampion} size="sm" />
             <strong className="truncate text-[16px] font-bold leading-6 text-[var(--ui-ink)]">
-              {duo.partnerChampion?.name ?? "알 수 없음"}
+              {duo.partnerChampion?.name ?? <Copy source={"알 수 없음"} />}
             </strong>
             <span className="hidden lg:inline">
               <SampleBadge games={duo.games} />
@@ -765,16 +778,16 @@ function DuoRow({ duo }: { duo: ChampionDuo }) {
           </div>
         </div>,
         <div key="2">
-          <StatCell label="경기" value={`${duo.games}`} />
+          <StatCell label={copyText("경기")} value={`${duo.games}`} />
         </div>,
         <div key="3">
-          <StatCell label="승률" value={formatPercent(duo.winRate, 1)} />
+          <StatCell label={copyText("승률")} value={formatPercent(duo.winRate, 1)} />
         </div>,
         <div key="4">
           <StatCell
-            label="15분 골드"
+            label={copyText("15분 골드")}
             value={formatSigned(duo.duoGoldDiffAt15.value)}
-            helper={`${duo.duoGoldDiffAt15.recordedGames}경기`}
+            helper={copyText("{0}경기", [duo.duoGoldDiffAt15.recordedGames])}
           />
         </div>,
       ]}
@@ -782,7 +795,7 @@ function DuoRow({ duo }: { duo: ChampionDuo }) {
       <div className="mb-4 grid gap-5 rounded-xl bg-[var(--ui-card-bg)] p-4 lg:grid-cols-2">
         <div>
           <h3 className="text-[18px] font-bold leading-6 text-[var(--ui-ink)]">
-            선수 조합
+            <Copy source={"선수 조합"} />
           </h3>
           <div className="mt-2 divide-y divide-[var(--ui-border)]">
             {duo.playerPairs.slice(0, 5).map((pair) => (
@@ -798,7 +811,7 @@ function DuoRow({ duo }: { duo: ChampionDuo }) {
                   <strong className="text-[13px] font-medium text-[var(--ui-ink)]">
                     {formatPercent(pair.winRate, 1)}
                   </strong>{" "}
-                  · {pair.games}경기
+                  · {pair.games}<Copy source={"경기"} />
                 </span>
               </div>
             ))}
@@ -806,7 +819,7 @@ function DuoRow({ duo }: { duo: ChampionDuo }) {
         </div>
         <div>
           <h3 className="text-[18px] font-bold leading-6 text-[var(--ui-ink)]">
-            상대 조합
+            <Copy source={"상대 조합"} />
           </h3>
           <div className="mt-2 divide-y divide-[var(--ui-border)]">
             {duo.opponentDuos.slice(0, 5).map((opponent) => (
@@ -828,7 +841,7 @@ function DuoRow({ duo }: { duo: ChampionDuo }) {
                   <strong className="text-[13px] font-medium text-[var(--ui-ink)]">
                     {formatPercent(opponent.winRate, 1)}
                   </strong>{" "}
-                  · {opponent.games}경기
+                  · {opponent.games}<Copy source={"경기"} />
                 </span>
               </div>
             ))}
@@ -846,19 +859,20 @@ function DuosTab({
   rows: ChampionDuo[];
   position: PlayerPosition;
 }) {
+  const copyText = useCopy();
   if (position !== "BOT" && position !== "SUP") return null;
   return (
-    <SectionCard title="바텀 조합" caption="동시 출전 기준">
+    <SectionCard title={copyText("바텀 조합")} caption={copyText("동시 출전 기준")}>
       {rows.length ? (
         <Table framed={false}>
           <TableHeader>
             <TableRow>
-              <TableHead scope="col">파트너</TableHead>
-              <TableHead scope="col">경기</TableHead>
-              <TableHead scope="col">승률</TableHead>
-              <TableHead scope="col">15분 골드</TableHead>
+              <TableHead scope="col"><Copy source={"파트너"} /></TableHead>
+              <TableHead scope="col"><Copy source={"경기"} /></TableHead>
+              <TableHead scope="col"><Copy source={"승률"} /></TableHead>
+              <TableHead scope="col"><Copy source={"15분 골드"} /></TableHead>
               <TableHead scope="col">
-                <span className="sr-only">상세</span>
+                <span className="sr-only"><Copy source={"상세"} /></span>
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -870,7 +884,7 @@ function DuosTab({
         </Table>
       ) : (
         <EmptyPanel
-          title="바텀 조합이 없습니다."
+          title={copyText("바텀 조합이 없습니다.")}
           body="선택한 범위에 동시 출전 기록이 없습니다."
         />
       )}
@@ -879,18 +893,19 @@ function DuosTab({
 }
 
 function PlayersTab({ players }: { players: ChampionPlayerPreference[] }) {
+  const copyText = useCopy();
   return (
-    <SectionCard title="선수">
+    <SectionCard title={copyText("선수")}>
       {players.length ? (
         <Table framed={false}>
           <TableHeader>
             <TableRow>
-              <TableHead scope="col">선수</TableHead>
-              <TableHead scope="col">경기</TableHead>
-              <TableHead scope="col">승률</TableHead>
+              <TableHead scope="col"><Copy source={"선수"} /></TableHead>
+              <TableHead scope="col"><Copy source={"경기"} /></TableHead>
+              <TableHead scope="col"><Copy source={"승률"} /></TableHead>
               <TableHead scope="col">KDA</TableHead>
               <TableHead scope="col">DPM</TableHead>
-              <TableHead scope="col">15분 골드</TableHead>
+              <TableHead scope="col"><Copy source={"15분 골드"} /></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -910,7 +925,7 @@ function PlayersTab({ players }: { players: ChampionPlayerPreference[] }) {
                         </Link>
                       ) : (
                         <strong className="truncate text-[16px] font-bold leading-6">
-                          알 수 없음
+                          <Copy source={"알 수 없음"} />
                         </strong>
                       )}
                       {team ? (
@@ -930,11 +945,11 @@ function PlayersTab({ players }: { players: ChampionPlayerPreference[] }) {
                     </div>
                   </TableCell>
                   <TableCell>
-                    <StatCell label="경기" value={`${row.games}`} />
+                    <StatCell label={copyText("경기")} value={`${row.games}`} />
                   </TableCell>
                   <TableCell>
                     <StatCell
-                      label="승률"
+                      label={copyText("승률")}
                       value={formatPercent(row.winRate, 1)}
                     />
                   </TableCell>
@@ -945,14 +960,14 @@ function PlayersTab({ players }: { players: ChampionPlayerPreference[] }) {
                     <StatCell
                       label="DPM"
                       value={formatNumber(row.dpm.value)}
-                      helper={`${row.dpm.recordedGames}경기`}
+                      helper={copyText("{0}경기", [row.dpm.recordedGames])}
                     />
                   </TableCell>
                   <TableCell>
                     <StatCell
-                      label="15분 골드"
+                      label={copyText("15분 골드")}
                       value={formatSigned(row.goldDiffAt15.value)}
-                      helper={`${row.goldDiffAt15.recordedGames}경기`}
+                      helper={copyText("{0}경기", [row.goldDiffAt15.recordedGames])}
                     />
                   </TableCell>
                 </TableRow>
@@ -962,7 +977,7 @@ function PlayersTab({ players }: { players: ChampionPlayerPreference[] }) {
         </Table>
       ) : (
         <EmptyPanel
-          title="선수 기록이 없습니다."
+          title={copyText("선수 기록이 없습니다.")}
           body="선택한 범위에 사용 기록이 없습니다."
         />
       )}
@@ -983,26 +998,27 @@ function GamesTab({
   page: number;
   total: number;
 }) {
+  const copyText = useCopy();
   const pageSize = 20;
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   const activePage = Math.max(1, Math.min(pageCount, page));
   const rows = analysis.games;
   return (
     <SectionCard
-      title="경기"
-      caption={`${total.toLocaleString("ko-KR")}경기 · 최신순`}
+      title={copyText("경기")}
+      caption={copyText("{0}경기 · 최신순", [total.toLocaleString("ko-KR")])}
     >
       {rows.length ? (
         <Table framed={false}>
           <TableHeader>
             <TableRow>
-              <TableHead scope="col">결과</TableHead>
-              <TableHead scope="col">선수</TableHead>
+              <TableHead scope="col"><Copy source={"결과"} /></TableHead>
+              <TableHead scope="col"><Copy source={"선수"} /></TableHead>
               <TableHead scope="col">KDA</TableHead>
-              <TableHead scope="col">대회</TableHead>
-              <TableHead scope="col">상대</TableHead>
-              <TableHead scope="col">아이템</TableHead>
-              <TableHead scope="col" aria-label="상세" />
+              <TableHead scope="col"><Copy source={"대회"} /></TableHead>
+              <TableHead scope="col"><Copy source={"상대"} /></TableHead>
+              <TableHead scope="col"><Copy source={"아이템"} /></TableHead>
+              <TableHead scope="col" aria-label={copyText("상세")} />
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -1124,7 +1140,7 @@ function GamesTab({
         </Table>
       ) : (
         <EmptyPanel
-          title="경기 기록이 없습니다."
+          title={copyText("경기 기록이 없습니다.")}
           body="선택한 범위에 경기 기록이 없습니다."
         />
       )}
@@ -1144,13 +1160,13 @@ function DraftDistribution({ title, rows }: { title: string; rows: Array<{ key: 
   const labels: Record<string, string> = { blue: "블루", red: "레드", pick1: "1차 픽", pick2: "2차 픽", ban1: "1차 밴", ban2: "2차 밴" };
   return (
     <section className="rounded-lg bg-[var(--ui-card-bg)] p-4">
-      <h3 className="text-[18px] font-bold leading-6 text-[var(--ui-ink)]">{title}</h3>
+      <h3 className="text-[18px] font-bold leading-6 text-[var(--ui-ink)]"><Copy source={title} /></h3>
       <div className="mt-2 divide-y divide-[var(--ui-border)]">
         {rows.slice(0, 4).map((row) => (
           <div key={row.key} className="grid min-h-11 grid-cols-[4.5rem_minmax(3rem,1fr)_7.5rem] items-center gap-3 py-2">
-            <span className="text-[14px] font-medium text-[var(--ui-ink)]">{labels[row.key] ?? row.key}</span>
+            <span className="text-[14px] font-medium text-[var(--ui-ink)]"><Copy source={labels[row.key] ?? row.key} /></span>
             <PercentageBar value={row.rate} />
-            <span className="whitespace-nowrap text-right text-[13px] font-normal tabular-nums text-[var(--ui-muted)]">{row.count}회 · {formatPercent(row.rate)}</span>
+            <span className="whitespace-nowrap text-right text-[13px] font-normal tabular-nums text-[var(--ui-muted)]">{row.count}<Copy source={"회 ·"} /> {formatPercent(row.rate)}</span>
           </div>
         ))}
       </div>
@@ -1159,6 +1175,7 @@ function DraftDistribution({ title, rows }: { title: string; rows: Array<{ key: 
 }
 
 function StatsTab({ analysis }: { analysis: ChampionAnalysis }) {
+  const copyText = useCopy();
   const { overview } = analysis;
   const maxPatchGames = Math.max(...overview.patches.map((item) => item.games), 1);
   const blueSide = overview.sides.find((side) => side.side === "blue");
@@ -1167,46 +1184,46 @@ function StatsTab({ analysis }: { analysis: ChampionAnalysis }) {
   const blueShare = sideGames ? ((blueSide?.games ?? 0) / sideGames) * 100 : 50;
   return (
     <div className="flex flex-col gap-7 md:gap-10">
-      <SectionCard title="패치별 기록" caption={<CoverageText recorded={overview.patchCoverage.recordedGames} total={overview.patchCoverage.totalGames} />}>
+      <SectionCard title={copyText("패치별 기록")} caption={<CoverageText recorded={overview.patchCoverage.recordedGames} total={overview.patchCoverage.totalGames} />}>
         {overview.patches.length ? (
           <div className="divide-y divide-[var(--ui-border)] px-4 sm:px-5">
             {overview.patches.slice(-10).reverse().map((patch) => (
               <div key={patch.patch} className="grid min-h-12 grid-cols-[4rem_minmax(0,1fr)_4.75rem] items-center gap-3 py-2.5 sm:grid-cols-[4.5rem_minmax(0,1fr)_8.5rem_4.75rem]">
                 <strong className="text-[15px] font-medium text-[var(--ui-ink)]">{patch.patch}</strong>
                 <PercentageBar value={patch.games} max={maxPatchGames} />
-                <span className="hidden whitespace-nowrap text-[13px] font-normal text-[var(--ui-muted)] sm:block">{patch.wins}승 · {patch.losses}패 · {patch.games}경기</span>
+                <span className="hidden whitespace-nowrap text-[13px] font-normal text-[var(--ui-muted)] sm:block">{patch.wins}<Copy source={"승 ·"} /> {patch.losses}<Copy source={"패 ·"} /> {patch.games}<Copy source={"경기"} /></span>
                 <strong className="text-right text-[15px] font-medium tabular-nums text-[var(--ui-ink)]">{formatPercent(patch.winRate, 1)}</strong>
               </div>
             ))}
           </div>
-        ) : <EmptyPanel title="패치 기록이 없습니다." body="선택한 범위에 패치 정보가 없습니다." />}
+        ) : <EmptyPanel title={copyText("패치 기록이 없습니다.")} body="선택한 범위에 패치 정보가 없습니다." />}
       </SectionCard>
 
       <section>
-        <h2 className="mb-3 font-paperozi text-[20px] leading-7 text-[var(--ui-ink)]">진영과 드래프트</h2>
+        <h2 className="mb-3 font-paperozi text-[20px] leading-7 text-[var(--ui-ink)]"><Copy source={"진영과 드래프트"} /></h2>
         <div className="grid gap-3 xl:grid-cols-[minmax(18rem,.8fr)_minmax(0,1.2fr)]">
           <section className="rounded-lg bg-[var(--ui-card-bg)] p-4">
-            <h3 className="text-[18px] font-bold leading-6 text-[var(--ui-ink)]">진영 승률</h3>
+            <h3 className="text-[18px] font-bold leading-6 text-[var(--ui-ink)]"><Copy source={"진영 승률"} /></h3>
             <div className="mt-4 grid grid-cols-2 gap-5">
               {[blueSide, redSide].map((side) => (
                 <div key={side?.side ?? "unknown"} className="min-w-0">
                   <div className="flex items-center gap-2 text-[13px] font-medium text-[var(--ui-muted)]">
                     <span className={`h-2 w-2 rounded-full ${side?.side === "blue" ? "bg-blue-500" : "bg-rose-500"}`} aria-hidden="true" />
-                    {side?.side === "blue" ? "블루" : "레드"}
+                    {side?.side === "blue" ? <Copy source={"블루"} /> : <Copy source={"레드"} />}
                   </div>
                   <strong className="mt-2 block text-[24px] font-bold leading-8 tabular-nums text-[var(--ui-ink)]">{formatPercent(side?.winRate, 1)}</strong>
-                  <p className="mt-1 whitespace-nowrap text-[13px] font-normal tabular-nums text-[var(--ui-muted)]">{side?.wins ?? 0}승 · {side?.losses ?? 0}패 · {side?.games ?? 0}경기</p>
+                  <p className="mt-1 whitespace-nowrap text-[13px] font-normal tabular-nums text-[var(--ui-muted)]">{side?.wins ?? 0}<Copy source={"승 ·"} /> {side?.losses ?? 0}<Copy source={"패 ·"} /> {side?.games ?? 0}<Copy source={"경기"} /></p>
                 </div>
               ))}
             </div>
-            <div className="mt-5 flex h-2 overflow-hidden rounded-full bg-[var(--ui-surface)]" aria-label={`블루 ${formatPercent(blueShare)}, 레드 ${formatPercent(100 - blueShare)}`}>
+            <div className="mt-5 flex h-2 overflow-hidden rounded-full bg-[var(--ui-surface)]" aria-label={copyText("블루 {0}, 레드 {1}", [formatPercent(blueShare), formatPercent(100 - blueShare)])}>
               <span className="bg-blue-500" style={{ width: `${blueShare}%` }} />
               <span className="bg-rose-500" style={{ width: `${100 - blueShare}%` }} />
             </div>
           </section>
           <div className="grid gap-3 md:grid-cols-2">
-            <DraftDistribution title="픽 단계" rows={overview.draftDistribution.pickPhases} />
-            <DraftDistribution title="밴 단계" rows={overview.draftDistribution.banPhases} />
+            <DraftDistribution title={copyText("픽 단계")} rows={overview.draftDistribution.pickPhases} />
+            <DraftDistribution title={copyText("밴 단계")} rows={overview.draftDistribution.banPhases} />
           </div>
         </div>
       </section>
@@ -1235,6 +1252,7 @@ export function ChampionDetail({
   gameTotal: number;
   scopeControl: ReactNode;
 }) {
+  const copyText = useCopy();
   const basePath = `/champions/${champion.slug}`;
   const pickerParams = new URLSearchParams(params);
   pickerParams.delete("page");
@@ -1251,9 +1269,9 @@ export function ChampionDetail({
 
       {analysis.overview.overall.picks === 0 && analysis.overview.draft.bans === 0 ? (
         <div className="rounded-xl border border-[var(--ui-border)]">
-          <EmptyPanel title="선택한 범위에 기록이 없습니다." body="다른 시즌·대회·패치를 선택하거나 챔피언 목록에서 기록을 확인해 주세요." />
+          <EmptyPanel title={copyText("선택한 범위에 기록이 없습니다.")} body="다른 시즌·대회·패치를 선택하거나 챔피언 목록에서 기록을 확인해 주세요." />
           <div className="pb-6 text-center">
-            <Link href="/champions" className="text-[14px] font-medium underline underline-offset-4">챔피언 목록 보기</Link>
+            <Link href="/champions" className="text-[14px] font-medium underline underline-offset-4"><Copy source={"챔피언 목록 보기"} /></Link>
           </div>
         </div>
       ) : <>

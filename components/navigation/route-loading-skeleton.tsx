@@ -1,11 +1,13 @@
+import { useCopy } from "@/components/use-copy";
 import { Skeleton } from "@/components/ui/skeleton";
 import { HomeRatingTickerSkeleton } from "@/components/domain/home-rating-ticker-skeleton";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
 import { EventFilterHeader } from "@/components/ui/event-filter-bar";
 
 function LoadingMain({ children, className = "layout-wide flex flex-col" }: { children?: React.ReactNode; className?: string }) {
+  const copyText = useCopy();
   return (
-    <main className={className} aria-label="페이지 콘텐츠 불러오는 중" aria-busy="true" data-route-loading="true">
+    <main className={className} aria-label={copyText("페이지 콘텐츠 불러오는 중")} aria-busy="true" data-route-loading="true">
       {children}
     </main>
   );
@@ -320,6 +322,7 @@ export function FanCommunityLoadingSkeleton() {
 }
 
 function CommunityPostArticleSkeleton({ fullWidth = false }: { fullWidth?: boolean }) {
+  const copyText = useCopy();
   return (
     <article className={`${fullWidth ? "w-full" : "content-reading"} community-post-modal mobile-full-bleed pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:mx-auto md:pb-0`}>
       <section className="mobile-surface-section overflow-hidden rounded-[var(--ui-card-radius)] border border-[var(--ui-border)] bg-transparent">
@@ -352,7 +355,7 @@ function CommunityPostArticleSkeleton({ fullWidth = false }: { fullWidth?: boole
           <Skeleton className="h-5 w-11" />
         </div>
 
-        <section aria-label="댓글 불러오는 중">
+        <section aria-label={copyText("댓글 불러오는 중")}>
           <div className="flex items-baseline gap-1 px-[14px] py-4 md:px-8 md:py-5"><Skeleton className="h-[25px] w-9" /><Skeleton className="h-5 w-4" /></div>
           <div className="hidden px-4 pb-5 md:block md:px-8 md:pb-8"><Skeleton className="h-36 w-full rounded-[var(--ui-card-radius)]" /></div>
           <div className="divide-y divide-[var(--ui-border)] px-[14px] md:px-8">
@@ -497,8 +500,9 @@ export function PlayerDetailLoadingSkeleton() {
 }
 
 export function MatchSetSkeleton() {
+  const copyText = useCopy();
   return (
-    <div className="flex w-full flex-col gap-5" aria-label="세트 데이터 불러오는 중" aria-busy="true">
+    <div className="flex w-full flex-col gap-5" aria-label={copyText("세트 데이터 불러오는 중")} aria-busy="true">
       <section><div className="mb-3 flex items-end justify-between"><SectionTitle width="w-24" /><Skeleton className="h-3 w-20" /></div><div className="overflow-hidden rounded-xl border border-[var(--ui-border)] bg-[var(--ui-surface)]"><div className="grid grid-cols-2 gap-2 p-2 sm:gap-3 sm:p-3">{Array.from({ length: 2 }, (_, index) => <div key={index} className="flex items-center gap-2 rounded-md bg-[var(--ui-card-bg)] px-2.5 py-2.5"><Skeleton className="h-8 w-8 rounded-full sm:h-10 sm:w-10" /><div className="min-w-0 flex-1 space-y-1.5"><Skeleton className="h-3 w-4/5" /><Skeleton className="h-2.5 w-8" /></div><Skeleton className="h-6 w-5" /></div>)}</div><div className="grid grid-cols-2 gap-2 bg-[var(--ui-surface-muted)]/20 px-2 py-3">{Array.from({ length: 2 }, (_, side) => <div key={side} className="grid grid-cols-5 gap-1">{Array.from({ length: 5 }, (_, index) => <Skeleton key={index} className="aspect-square w-full rounded" />)}</div>)}</div><div className="grid grid-cols-[minmax(0,1fr)_3.5rem_minmax(0,1fr)] items-center border-t border-[var(--ui-border)] px-2 py-3"><div className="grid grid-cols-3 gap-2">{Array.from({ length: 6 }, (_, index) => <Skeleton key={index} className="h-5 w-full" />)}</div><Skeleton className="mx-auto h-3 w-10" /><div className="grid grid-cols-3 gap-2">{Array.from({ length: 6 }, (_, index) => <Skeleton key={index} className="h-5 w-full" />)}</div></div><div className="grid grid-cols-[minmax(0,1fr)_2.5rem_minmax(0,1fr)] items-center border-t border-[var(--ui-border)] px-2 py-3"><Skeleton className="h-2 w-full" /><Skeleton className="mx-auto h-3 w-8" /><Skeleton className="h-2 w-full" /></div></div></section>
       <section><SectionTitle width="w-20" /><div className="mt-4 space-y-3">
         {Array.from({ length: 2 }, (_, group) => <TableSkeleton key={group} rows={5} columns={7} rowClassName="h-[58px]" cellClassNames={["", "", "hidden min-[1280px]:table-cell", "hidden min-[1280px]:table-cell", "hidden min-[1280px]:table-cell", "hidden min-[1280px]:table-cell", ""]} />)}

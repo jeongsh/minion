@@ -1,5 +1,8 @@
 "use client";
 
+import { useLocale } from "next-intl";
+
+import { useCopy } from "@/components/i18n";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
@@ -23,10 +26,15 @@ export function proxyUrl(url?: string | null): string | undefined {
   return `/api/proxy/image?url=${encodeURIComponent(url)}`;
 }
 
-export function relativeTime(iso?: string) {
+export function relativeTime(iso: string | undefined, locale: string) {
   if (!iso) return "";
   const diff = Date.now() - new Date(iso).getTime();
   const h = Math.floor(diff / 3_600_000);
+  if (!locale.startsWith("ko") && Number.isFinite(h)) {
+    const relative = new Intl.RelativeTimeFormat(locale, { numeric: "auto", style: "short" });
+    if (h < 1) return relative.format(0, "second");
+    return h < 24 ? relative.format(-h, "hour") : relative.format(-Math.floor(h / 24), "day");
+  }
   if (h < 1) return "방금";
   if (h < 24) return `${h}시간 전`;
   const d = Math.floor(h / 24);
@@ -68,6 +76,8 @@ export function InstagramPostModal({
   onLoadMore?: () => Promise<void>;
   loadingMore?: boolean;
 }) {
+  const copyText = useCopy();
+  const locale = useLocale();
   const [index, setIndex] = useState(startIndex);
   const [isLoading, setIsLoading] = useState(true);
   const [requestedIndex, setRequestedIndex] = useState<number | null>(null);
@@ -103,17 +113,17 @@ export function InstagramPostModal({
   if (!item) return null;
 
   return (
-    <ControlledDialog open onClose={onClose} ariaLabel={item.ownerName + ' Instagram 게시물'} panelClassName="h-[92dvh] sm:max-w-[620px]">
-      <DialogSheetHeader onClose={onClose} title={'@' + item.ownerName} actions={<Link href={item.sourceUrl} target="_blank" rel="noopener noreferrer" className="rounded-lg px-3 py-2 text-[13px] font-medium text-[var(--ui-muted)]">원문 ↗</Link>} />
+    <ControlledDialog open onClose={onClose} ariaLabel={copyText("{0} Instagram 게시물", [item.ownerName])} panelClassName="h-[92dvh] sm:max-w-[620px]">
+      <DialogSheetHeader onClose={onClose} title={'@' + item.ownerName} actions={<Link href={item.sourceUrl} target="_blank" rel="noopener noreferrer" className="rounded-lg px-3 py-2 text-[13px] font-medium text-[var(--ui-muted)]">{copyText("원문 ↗")}</Link>} />
       <div className={dialogBodyClassName + " flex flex-col"}>
-        {item.postedAt ? <p className="mb-2 shrink-0 text-[13px] text-[var(--ui-muted)]" suppressHydrationWarning>{relativeTime(item.postedAt)}</p> : null}
+        {item.postedAt ? <p className="mb-2 shrink-0 text-[13px] text-[var(--ui-muted)]" suppressHydrationWarning>{relativeTime(item.postedAt, locale)}</p> : null}
         <div className="relative min-h-0 flex-1">
           <div className="relative h-full min-h-0 overflow-hidden bg-surface sm:rounded-b-2xl">
             {isLoading && embedUrl ? (
               <div className="absolute inset-0 z-0 grid place-items-center bg-surface">
                 <div className="flex flex-col items-center gap-3 text-sm font-bold text-[#667085]">
                   <span className="h-8 w-8 animate-spin rounded-full border-2 border-[#e4e7ec] border-t-accent" />
-                  Instagram 게시물을 불러오는 중
+                  {copyText("Instagram 게시물을 불러오는 중")}
                 </div>
               </div>
             ) : null}
@@ -134,14 +144,14 @@ export function InstagramPostModal({
             ) : (
               <div className="grid h-full place-items-center bg-surface p-8 text-center">
                 <div>
-                  <p className="text-sm font-bold text-[#344054]">이 게시물은 임베드로 표시할 수 없습니다.</p>
+                  <p className="text-sm font-bold text-[#344054]">{copyText("이 게시물은 임베드로 표시할 수 없습니다.")}</p>
                   <Link
                     href={item.sourceUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="mt-4 inline-flex rounded-full bg-[#111827] px-4 py-2.5 text-sm font-bold text-white"
                   >
-                    Instagram에서 보기 ↗
+                    {copyText("Instagram에서 보기 ↗")}
                   </Link>
                 </div>
               </div>
@@ -156,10 +166,10 @@ export function InstagramPostModal({
             onClick={() => moveTo(index - 1)}
             disabled={!hasPrevious}
             className="flex h-full flex-1 items-center justify-start gap-1 text-[13px] font-bold disabled:opacity-25"
-            aria-label="이전 Instagram 게시물"
+            aria-label={copyText("이전 Instagram 게시물")}
           >
             <ChevronLeft className="size-4" strokeWidth={2.5} />
-            이전 게시물
+            {copyText("이전 게시물")}
           </button>
           <span className="shrink-0 px-3 text-[13px] font-black tabular-nums text-[var(--ui-muted)]">
             {index + 1} / {items.length}
@@ -169,9 +179,9 @@ export function InstagramPostModal({
             onClick={() => moveTo(index + 1)}
             disabled={!hasNext}
             className="flex h-full flex-1 items-center justify-end gap-1 text-[13px] font-bold disabled:opacity-25"
-            aria-label="다음 Instagram 게시물"
+            aria-label={copyText("다음 Instagram 게시물")}
           >
-            다음 게시물
+            {copyText("다음 게시물")}
             <ChevronRight className="size-4" strokeWidth={2.5} />
           </button>
         </div>

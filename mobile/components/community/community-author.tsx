@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { usePathname, useRouter } from 'expo-router';
 import Ban from 'lucide-react-native/icons/ban';
 import FileText from 'lucide-react-native/icons/file-text';
@@ -29,6 +30,7 @@ export function CommunityAuthor({ author, customTrigger, detailMeta, evidence, h
   variant?: 'detail' | 'comment' | 'profile';
   hideAvatar?: boolean;
 }) {
+  const copyText = useCopy();
   const router = useRouter();
   const pathname = usePathname();
   const insets = useSafeAreaInsets();
@@ -93,11 +95,11 @@ export function CommunityAuthor({ author, customTrigger, detailMeta, evidence, h
   const block = () => {
     setMenuOpen(false);
     if (!requireLogin() || (!author.id && !evidence)) return;
-    Alert.alert('사용자 차단', `${name} 작성자의 글과 댓글을 내 화면에서 숨길까요?`, [
-      { style: 'cancel', text: '취소' },
+    Alert.alert(copyText('사용자 차단'), copyText("{0} 작성자의 글과 댓글을 내 화면에서 숨길까요?", [name]), [
+      { style: 'cancel', text: copyText('취소') },
       {
         style: 'destructive',
-        text: '차단',
+        text: copyText('차단'),
         onPress: () => {
           setPending(true);
           void mutateMobileApi<MobileCommunityActionDto>('/api/mobile/v1/community/authors/actions', 'POST', {
@@ -110,7 +112,7 @@ export function CommunityAuthor({ author, customTrigger, detailMeta, evidence, h
             await Promise.all([invalidateApiCache('/api/mobile/v1/community'), invalidateApiCache('/api/mobile/v1/home')]);
             showToast(result.message, 'success');
             onBlocked?.();
-          }).catch((caught) => showToast(caught instanceof Error ? caught.message : '사용자를 차단하지 못했습니다.', 'error')).finally(() => setPending(false));
+          }).catch((caught) => showToast(caught instanceof Error ? caught.message : copyText('사용자를 차단하지 못했습니다.'), 'error')).finally(() => setPending(false));
         },
       },
     ]);
@@ -132,7 +134,7 @@ export function CommunityAuthor({ author, customTrigger, detailMeta, evidence, h
       setReportOpen(false);
       showToast(result.message, 'success');
     } catch (caught) {
-      showToast(caught instanceof Error ? caught.message : '신고를 접수하지 못했습니다.', 'error');
+      showToast(caught instanceof Error ? caught.message : copyText('신고를 접수하지 못했습니다.'), 'error');
     } finally {
       setPending(false);
     }
@@ -141,7 +143,7 @@ export function CommunityAuthor({ author, customTrigger, detailMeta, evidence, h
   return (
     <View style={[styles.root, variant === 'comment' && !customTrigger ? styles.commentRoot : null]}>
       <Pressable
-        accessibilityLabel={customTrigger ? `${name} 사용자 메뉴` : `${guest ? '비회원' : `${author.tier ?? '브론즈'} 티어 프로필`} ${name}${favoriteTeam ? `, ${favoriteTeam.name} 팬` : ''}`}
+        accessibilityLabel={customTrigger ? copyText("{0} 사용자 메뉴", [name]) : `${guest ? copyText('비회원') : copyText("{0} 티어 프로필", [copyText(author.tier ?? '브론즈')])} ${name}${favoriteTeam ? copyText(", {0} 팬", [copyText(favoriteTeam.name)]) : ''}`}
         accessibilityRole="button"
         accessibilityState={{ expanded: menuOpen }}
         disabled={pending}
@@ -164,35 +166,36 @@ export function CommunityAuthor({ author, customTrigger, detailMeta, evidence, h
       <Modal animationType="none" navigationBarTranslucent onRequestClose={() => setMenuOpen(false)} statusBarTranslucent transparent visible={menuOpen}>
         <KeyboardAwareView style={styles.menuRoot}>
           {({ bottomInset }) => <View collapsable={false} onLayout={() => positionMenu(bottomInset)} ref={menuRootRef} style={styles.menuRoot}>
-            <Pressable accessibilityLabel="작성자 메뉴 닫기" accessibilityRole="button" onPress={() => setMenuOpen(false)} style={StyleSheet.absoluteFill} />
+            <Pressable accessibilityLabel={copyText("작성자 메뉴 닫기")} accessibilityRole="button" onPress={() => setMenuOpen(false)} style={StyleSheet.absoluteFill} />
             {menuPosition ? <View accessibilityRole="menu" accessibilityViewIsModal style={[styles.menu, { backgroundColor: theme.surface, borderColor: theme.border }, menuPosition]}>
               <ScrollView bounces={false} keyboardShouldPersistTaps="handled" style={styles.menuScroll}>
-                {!guest && variant !== 'profile' ? <MenuItem icon={<UserRound color={theme.text} size={16} />} label="프로필 보기" onPress={() => navigate()} /> : null}
-                {!guest ? <MenuItem icon={<FileText color={theme.text} size={16} />} label="작성글 보기" onPress={() => navigate('posts')} /> : null}
-                {!guest ? <MenuItem icon={<MessageSquareText color={theme.text} size={16} />} label="작성 댓글 보기" onPress={() => navigate('comments')} /> : null}
-                {messageRecipientId ? <MenuItem icon={<Mail color={theme.text} size={16} />} label="쪽지 보내기" onPress={() => {
+                {!guest && variant !== 'profile' ? <MenuItem icon={<UserRound color={theme.text} size={16} />} label={copyText("프로필 보기")} onPress={() => navigate()} /> : null}
+                {!guest ? <MenuItem icon={<FileText color={theme.text} size={16} />} label={copyText("작성글 보기")} onPress={() => navigate('posts')} /> : null}
+                {!guest ? <MenuItem icon={<MessageSquareText color={theme.text} size={16} />} label={copyText("작성 댓글 보기")} onPress={() => navigate('comments')} /> : null}
+                {messageRecipientId ? <MenuItem icon={<Mail color={theme.text} size={16} />} label={copyText("쪽지 보내기")} onPress={() => {
                   setMenuOpen(false);
                   router.push({ pathname: '/me/messages', params: { to: messageRecipientId } });
                 }} /> : null}
-                {!self ? <>{!guest ? <View style={[styles.menuDivider, { backgroundColor: theme.border }]} /> : null}<MenuItem icon={<Ban color={theme.text} size={16} />} label={guest ? '이 비회원 차단' : '이 사용자 차단'} onPress={block} /><MenuItem danger icon={<Flag color="#dc2626" size={16} />} label="신고하기" onPress={startReport} /></> : null}
+                {!self ? <>{!guest ? <View style={[styles.menuDivider, { backgroundColor: theme.border }]} /> : null}<MenuItem icon={<Ban color={theme.text} size={16} />} label={guest ? copyText("이 비회원 차단") : copyText("이 사용자 차단")} onPress={block} /><MenuItem danger icon={<Flag color="#dc2626" size={16} />} label={copyText("신고하기")} onPress={startReport} /></> : null}
               </ScrollView>
             </View> : null}
           </View>}
         </KeyboardAwareView>
       </Modal>
 
-      <BottomSheet onClose={() => setReportOpen(false)} open={reportOpen} scrollable title="사용자 신고">
-        <Text style={{ color: theme.text, ...fonts.regular, fontSize: 14, lineHeight: 21 }}>신고 사유를 입력해주세요. 운영자가 관련 활동과 함께 확인합니다.</Text>
-        <TextInput maxLength={1000} multiline onChangeText={setReason} placeholder="신고 사유" placeholderTextColor={theme.muted} style={[styles.reasonInput, { borderColor: theme.border, color: theme.text, ...fonts.regular }]} textAlignVertical="top" value={reason} />
-        <Pressable disabled={!reason.trim() || pending} onPress={() => void submitReport()} style={[styles.reportSubmit, { backgroundColor: reason.trim() && !pending ? '#dc2626' : theme.border }]}><Text style={{ color: '#fff', ...fonts.medium, fontSize: 14 }}>{pending ? '접수 중' : '신고하기'}</Text></Pressable>
+      <BottomSheet onClose={() => setReportOpen(false)} open={reportOpen} scrollable title={copyText("사용자 신고")}>
+        <Text style={{ color: theme.text, ...fonts.regular, fontSize: 14, lineHeight: 21 }}>{copyText("신고 사유를 입력해주세요. 운영자가 관련 활동과 함께 확인합니다.")}</Text>
+        <TextInput maxLength={1000} multiline onChangeText={setReason} placeholder={copyText("신고 사유")} placeholderTextColor={theme.muted} style={[styles.reasonInput, { borderColor: theme.border, color: theme.text, ...fonts.regular }]} textAlignVertical="top" value={reason} />
+        <Pressable disabled={!reason.trim() || pending} onPress={() => void submitReport()} style={[styles.reportSubmit, { backgroundColor: reason.trim() && !pending ? '#dc2626' : theme.border }]}><Text style={{ color: '#fff', ...fonts.medium, fontSize: 14 }}>{pending ? copyText("접수 중") : copyText("신고하기")}</Text></Pressable>
       </BottomSheet>
     </View>
   );
 }
 
 function TeamBadge({ primaryColor, shortName, teamName }: { primaryColor: string; shortName: string; teamName: string }) {
+  const copyText = useCopy();
   const { fonts } = useMinionTheme();
-  return <View accessibilityLabel={`${teamName} 팬`} style={[styles.teamBadge, { backgroundColor: primaryColor }]}><Text numberOfLines={1} style={{ color: contrastAnchor(primaryColor), ...fonts.medium, fontSize: 12, lineHeight: 16 }}>{shortName}</Text></View>;
+  return <View accessibilityLabel={copyText("{0} 팬", [teamName])} style={[styles.teamBadge, { backgroundColor: primaryColor }]}><Text numberOfLines={1} style={{ color: contrastAnchor(primaryColor), ...fonts.medium, fontSize: 12, lineHeight: 16 }}>{shortName}</Text></View>;
 }
 
 function contrastAnchor(hex: string) {
@@ -210,8 +213,9 @@ export function GuestAvatar({ size }: { size: 'reply' | 'detail' | 'comment' }) 
 }
 
 function MenuItem({ danger = false, icon, label, onPress }: { danger?: boolean; icon: React.ReactNode; label: string; onPress: () => void }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
-  return <Pressable accessibilityRole="menuitem" onPress={onPress} style={styles.menuItem}>{icon}<Text style={{ color: danger ? '#dc2626' : theme.text, ...fonts.medium, fontSize: 14, lineHeight: 20 }}>{label}</Text></Pressable>;
+  return <Pressable accessibilityRole="menuitem" onPress={onPress} style={styles.menuItem}>{icon}<Text style={{ color: danger ? '#dc2626' : theme.text, ...fonts.medium, fontSize: 14, lineHeight: 20 }}>{copyText(label)}</Text></Pressable>;
 }
 
 const styles = StyleSheet.create({

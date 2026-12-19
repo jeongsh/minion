@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import * as Crypto from 'expo-crypto';
 import { Image } from 'expo-image';
 import type * as ImagePicker from 'expo-image-picker';
@@ -24,6 +25,7 @@ function safeNext(value: string | undefined) {
 }
 
 export default function FavoriteTeamScreen() {
+  const copyText = useCopy();
   const router = useRouter();
   const params = useLocalSearchParams<{ next?: string }>();
   const { fonts, setFavoriteTeam, theme } = useMinionTheme();
@@ -75,7 +77,7 @@ export default function FavoriteTeamScreen() {
       setSelectedImage(asset);
       setProfileError(null);
     } catch (error) {
-      setProfileError(error instanceof Error ? error.message : '사진을 처리하지 못했습니다.');
+      setProfileError(error instanceof Error ? error.message : copyText('사진을 처리하지 못했습니다.'));
     } finally {
       setPicking(false);
     }
@@ -101,7 +103,7 @@ export default function FavoriteTeamScreen() {
       await refreshViewer();
       setStep(2);
     } catch (caught) {
-      setProfileError(caught instanceof Error ? caught.message : '프로필을 저장하지 못했습니다. 잠시 뒤 다시 시도해주세요.');
+      setProfileError(caught instanceof Error ? caught.message : copyText('프로필을 저장하지 못했습니다. 잠시 뒤 다시 시도해주세요.'));
     } finally {
       setProfilePending(false);
     }
@@ -121,7 +123,7 @@ export default function FavoriteTeamScreen() {
       await refreshViewer();
       router.replace(next as never);
     } catch (caught) {
-      setTeamError(caught instanceof Error ? caught.message : '온보딩을 완료하지 못했습니다. 잠시 뒤 다시 시도해주세요.');
+      setTeamError(caught instanceof Error ? caught.message : copyText('온보딩을 완료하지 못했습니다. 잠시 뒤 다시 시도해주세요.'));
       setPendingTeamId(null);
     }
   };
@@ -130,71 +132,71 @@ export default function FavoriteTeamScreen() {
     const team = minionTeams.find((candidate) => candidate.id === teamId);
     if (!team) return;
     Alert.alert(
-      '최애팀 설정',
-      favoriteTeamConfirmationMessage(team.name, true),
+      copyText('최애팀 설정'),
+      copyText(favoriteTeamConfirmationMessage('{0}', true), [copyText(team.name)]),
       [
-        { style: 'cancel', text: '취소' },
-        { text: '확인', onPress: () => void completeOnboarding(team.id) },
+        { style: 'cancel', text: copyText('취소') },
+        { text: copyText('확인'), onPress: () => void completeOnboarding(team.id) },
       ],
     );
   };
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.pageBackground }]}>
-      <BottomSheet dismissible={false} maxHeight="92%" onClose={() => undefined} open={!loading && Boolean(session)} scrollable title={step === 1 ? '프로필 설정' : '최애팀 선택'}>
+      <BottomSheet dismissible={false} maxHeight="92%" onClose={() => undefined} open={!loading && Boolean(session)} scrollable title={step === 1 ? copyText("프로필 설정") : copyText("최애팀 선택")}>
         <View style={styles.stepHeader}>
           <Text style={[styles.stepText, { color: theme.muted, ...fonts.medium }]}>{step} / 2</Text>
         </View>
-        <View accessibilityLabel={`온보딩 ${step}/2단계`} style={styles.progressRow}>
+        <View accessibilityLabel={copyText("온보딩 {0}/2단계", [step])} style={styles.progressRow}>
           <View style={[styles.progressSegment, { backgroundColor: theme.accent }]} />
           <View style={[styles.progressSegment, { backgroundColor: step === 2 ? theme.accent : theme.border }]} />
         </View>
 
         {step === 1 ? (
           <View style={styles.profileContent}>
-            <Text style={[styles.title, { color: theme.ink, ...fonts.display }]}>MINION에서 사용할 이름</Text>
-            <Pressable accessibilityLabel="프로필 사진 선택" accessibilityRole="button" disabled={profilePending || picking} onPress={() => void pickImage()} style={styles.avatarButton}>
+            <Text style={[styles.title, { color: theme.ink, ...fonts.display }]}>{copyText("MINION에서 사용할 이름")}</Text>
+            <Pressable accessibilityLabel={copyText("프로필 사진 선택")} accessibilityRole="button" disabled={profilePending || picking} onPress={() => void pickImage()} style={styles.avatarButton}>
               <RankAvatar fallback={initials} profileImageUrl={profileImageUrl} reserveMedalSpace size="mobile" tier={viewer?.tier ?? 'bronze'} />
               <View style={[styles.cameraButton, { backgroundColor: theme.ink, borderColor: theme.surface }]}><Camera color={theme.surface} size={14} /></View>
             </Pressable>
 
             <View style={styles.field}>
               <View style={styles.fieldHeader}>
-                <Text style={[styles.label, { color: theme.ink, ...fonts.medium }]}>닉네임</Text>
+                <Text style={[styles.label, { color: theme.ink, ...fonts.medium }]}>{copyText("닉네임")}</Text>
                 <Text style={[styles.count, { color: theme.muted, ...fonts.regular }]}>{nickname.length} / 16</Text>
               </View>
               <TextInput
-                accessibilityLabel="닉네임"
+                accessibilityLabel={copyText("닉네임")}
                 editable={!profilePending}
                 maxLength={16}
                 onChangeText={(value) => { setNickname(value); setProfileError(null); }}
                 onSubmitEditing={Keyboard.dismiss}
-                placeholder="닉네임을 입력해주세요"
+                placeholder={copyText("닉네임을 입력해주세요")}
                 placeholderTextColor={theme.muted}
                 returnKeyType="done"
                 style={[styles.input, { backgroundColor: theme.surfaceMuted, borderColor: theme.border, color: theme.ink, ...fonts.regular }]}
                 value={nickname}
               />
-              <Text style={[styles.hint, { color: theme.muted, ...fonts.regular }]}>2~16자 · 중복 닉네임은 사용할 수 없어요.</Text>
+              <Text style={[styles.hint, { color: theme.muted, ...fonts.regular }]}>{copyText("2~16자 · 중복 닉네임은 사용할 수 없어요.")}</Text>
             </View>
 
-            {profileError ? <Text accessibilityLiveRegion="polite" style={styles.error}>{profileError}</Text> : null}
+            {profileError ? <Text accessibilityLiveRegion="polite" style={styles.error}>{copyText(profileError)}</Text> : null}
             <Pressable disabled={profilePending || picking || nickname.trim().length < 2} onPress={() => void saveProfile()} style={[styles.primary, { backgroundColor: theme.accent, opacity: profilePending || picking || nickname.trim().length < 2 ? 0.45 : 1 }]}>
-              {profilePending ? <ActivityIndicator color={theme.accentForeground} size="small" /> : <Text style={[styles.primaryText, { color: theme.accentForeground, ...fonts.medium }]}>계속하기</Text>}
+              {profilePending ? <ActivityIndicator color={theme.accentForeground} size="small" /> : <Text style={[styles.primaryText, { color: theme.accentForeground, ...fonts.medium }]}>{copyText("계속하기")}</Text>}
             </Pressable>
           </View>
         ) : (
           <View style={styles.teamContent}>
-            <Text style={[styles.title, { color: theme.ink, ...fonts.display }]}>응원할 팀을 골라주세요</Text>
-            <Text style={[styles.description, { color: theme.muted, ...fonts.regular }]}>최애팀 소식과 팬페이지를 더 빠르게 만날 수 있어요. 아직 없다면 건너뛰어도 괜찮아요.</Text>
+            <Text style={[styles.title, { color: theme.ink, ...fonts.display }]}>{copyText("응원할 팀을 골라주세요")}</Text>
+            <Text style={[styles.description, { color: theme.muted, ...fonts.regular }]}>{copyText("최애팀 소식과 팬페이지를 더 빠르게 만날 수 있어요. 아직 없다면 건너뛰어도 괜찮아요.")}</Text>
 
-            <View accessibilityLabel="최애팀 선택" style={styles.grid}>
+            <View accessibilityLabel={copyText("최애팀 선택")} style={styles.grid}>
               {minionTeams.map((team) => {
                 const pending = pendingTeamId === team.id;
                 const selected = selectedTeamId === team.id;
                 return (
                   <Pressable
-                    accessibilityLabel={`${team.name}을 최애팀으로 선택`}
+                    accessibilityLabel={copyText("{0}을 최애팀으로 선택", [copyText(team.name)])}
                     accessibilityRole="button"
                     accessibilityState={{ selected }}
                     disabled={Boolean(pendingTeamId)}
@@ -212,13 +214,13 @@ export default function FavoriteTeamScreen() {
               })}
             </View>
 
-            {teamError ? <Text accessibilityLiveRegion="polite" style={styles.error}>{teamError}</Text> : null}
+            {teamError ? <Text accessibilityLiveRegion="polite" style={styles.error}>{copyText(teamError)}</Text> : null}
             <View style={styles.actions}>
               <Pressable disabled={Boolean(pendingTeamId)} onPress={() => void completeOnboarding()} style={({ pressed }) => [styles.skip, { backgroundColor: pressed ? theme.cardHover : 'transparent', opacity: pendingTeamId ? 0.5 : 1 }]}>
-                <Text style={[styles.skipText, { color: theme.muted, ...fonts.medium }]}>{pendingTeamId === 'skip' ? '완료 중…' : '건너뛰기'}</Text>
+                <Text style={[styles.skipText, { color: theme.muted, ...fonts.medium }]}>{pendingTeamId === 'skip' ? copyText("완료 중…") : copyText("건너뛰기")}</Text>
               </Pressable>
               <Pressable disabled={!selectedTeamId || Boolean(pendingTeamId)} onPress={() => selectedTeamId && confirmTeamAndComplete(selectedTeamId)} style={[styles.apply, { backgroundColor: theme.accent, opacity: selectedTeamId && !pendingTeamId ? 1 : 0.45 }]}>
-                {pendingTeamId && pendingTeamId !== 'skip' ? <ActivityIndicator color={theme.accentForeground} size="small" /> : <Text style={[styles.primaryText, { color: theme.accentForeground, ...fonts.medium }]}>선택한 팀 적용</Text>}
+                {pendingTeamId && pendingTeamId !== 'skip' ? <ActivityIndicator color={theme.accentForeground} size="small" /> : <Text style={[styles.primaryText, { color: theme.accentForeground, ...fonts.medium }]}>{copyText("선택한 팀 적용")}</Text>}
               </Pressable>
             </View>
           </View>

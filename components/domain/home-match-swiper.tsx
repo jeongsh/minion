@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
 import { useRef } from "react";
 import { Pagination } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -28,6 +29,7 @@ export function HomeMatchSwiper({
    */
   variant?: "carousel" | "single";
 }) {
+  const copyText = useCopy();
   const setSwiper = useSwiperResize();
   const suppressClickRef = useRef(false);
 
@@ -35,7 +37,7 @@ export function HomeMatchSwiper({
     return (
       <KitschEmptyState
         character="flag"
-        title="다음 매치 대기 중"
+        title={copyText("다음 매치 대기 중")}
         body="경기 일정이 잡히면 바로 응원판을 열어둘게요."
         compact={variant === "single"}
         animated

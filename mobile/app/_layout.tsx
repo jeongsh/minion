@@ -16,21 +16,24 @@ import { AuthProvider, useAuth } from '@/providers/auth-provider';
 import { InAppNotificationsProvider } from '@/providers/in-app-notifications-provider';
 import { SpoilerFreeProvider } from '@/providers/spoiler-free-provider';
 import { minionTeams } from '@/constants/teams';
+import { LanguageProvider } from '@/lib/i18n';
 import { requestInitialPushPermission, syncPushTokenIfAuthorized } from '@/lib/push-notifications';
 
 export default function RootLayout() {
   return (
-    <SafeAreaProvider>
-      <MinionShellProvider>
-        <AuthProvider>
-          <SpoilerFreeProvider>
-            <InAppNotificationsProvider>
-              <RootNavigator />
-            </InAppNotificationsProvider>
-          </SpoilerFreeProvider>
-        </AuthProvider>
-      </MinionShellProvider>
-    </SafeAreaProvider>
+    <LanguageProvider>
+      <SafeAreaProvider>
+        <MinionShellProvider>
+          <AuthProvider>
+            <SpoilerFreeProvider>
+              <InAppNotificationsProvider>
+                <RootNavigator />
+              </InAppNotificationsProvider>
+            </SpoilerFreeProvider>
+          </AuthProvider>
+        </MinionShellProvider>
+      </SafeAreaProvider>
+    </LanguageProvider>
   );
 }
 

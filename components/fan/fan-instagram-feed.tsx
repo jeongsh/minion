@@ -1,5 +1,8 @@
 "use client";
 
+import { useLocale } from "next-intl";
+
+import { Copy, useCopy } from "@/components/i18n";
 import Link from "next/link";
 import { ControlledDialog, dialogBodyClassName, DialogSheetHeader } from "@/components/responsive/adaptive-dialog";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -78,6 +81,7 @@ function StoryViewer({
   startIndex: number;
   onClose: () => void;
 }) {
+  const locale = useLocale();
   const [index, setIndex] = useState(startIndex);
   const story = stories[index];
   if (!story) return null;
@@ -104,7 +108,7 @@ function StoryViewer({
             // eslint-disable-next-line @next/next/no-img-element
             <img src={proxyUrl(story.ownerImageUrl)} alt="" className="h-8 w-8 rounded-full object-cover" />
           ) : null}
-          <p className="text-[13px] text-[var(--ui-muted)]" suppressHydrationWarning>{relativeTime(story.takenAt)}</p>
+          <p className="text-[13px] text-[var(--ui-muted)]" suppressHydrationWarning>{relativeTime(story.takenAt, locale)}</p>
         </div>
 
         {/* 미디어 */}
@@ -191,13 +195,14 @@ function PostCard({
   onClick: () => void;
   profileGrid?: boolean;
 }) {
+  const copyText = useCopy();
   if (profileGrid) {
     return (
       <button
         type="button"
         onClick={onClick}
         className="group relative aspect-[3/4] overflow-hidden bg-[#efefef]"
-        aria-label={`${item.ownerName} Instagram 게시물 열기`}
+        aria-label={copyText("{0} Instagram 게시물 열기", [item.ownerName])}
       >
         {item.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -228,7 +233,7 @@ function PostCard({
       type="button"
       onClick={onClick}
       className="group relative block aspect-[3/4] w-full overflow-hidden bg-[var(--ui-surface-muted)] text-left"
-      aria-label={`${item.ownerName} Instagram 게시물 열기`}
+      aria-label={copyText("{0} Instagram 게시물 열기", [item.ownerName])}
     >
       {/* 이미지 */}
       <div className="absolute inset-0 overflow-hidden bg-[var(--ui-surface-muted)]">
@@ -282,6 +287,7 @@ export function FanInstagramFeed({
   variant?: "preview" | "full";
   pagination?: MediaPagination;
 }) {
+  const copyText = useCopy();
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const [embedPostIndex, setEmbedPostIndex] = useState<number | null>(null);
   const [localActiveKey, setActiveKey] = useState("all");
@@ -414,10 +420,10 @@ export function FanInstagramFeed({
         <div className="flex items-center justify-between gap-4 p-5 md:px-6">
           <div className="flex items-center gap-2">
             <InstagramIcon className="h-5 w-5 text-accent" />
-            <h2 className="text-xl font-bold tracking-[-0.01em]">인스타그램</h2>
+            <h2 className="text-xl font-bold tracking-[-0.01em]">{copyText("인스타그램")}</h2>
             {hasStories && (
               <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[13px] font-bold text-accent">
-                스토리 {storyItems.length}
+                {copyText("스토리")} {storyItems.length}
               </span>
             )}
           </div>
@@ -425,7 +431,7 @@ export function FanInstagramFeed({
             href={`/fan/${teamSlug}/instagram`}
             className="rounded-full border border-[#dfe3ea] px-4 py-2 text-sm font-bold text-[#475467] transition hover:border-accent hover:text-accent"
           >
-            전체 보기 →
+            {copyText("전체 보기 →")}
           </Link>
         </div>
       ) : null}
@@ -443,7 +449,7 @@ export function FanInstagramFeed({
       {/* 스토리 버블 */}
       {hasStories && (
         <div className={variant === "full" ? "mb-8" : "border-t border-[#eceef2] px-5 py-4 md:px-6"}>
-          <p className="mb-3 text-[13px] font-bold text-muted uppercase tracking-wide">스토리</p>
+          <p className="mb-3 text-[13px] font-bold text-muted uppercase tracking-wide">{copyText("스토리")}</p>
           <div className="flex flex-wrap gap-3 sm:gap-4">
             {filteredStories.map((story, i) => (
               <StoryBubble
@@ -461,10 +467,10 @@ export function FanInstagramFeed({
         aria-busy={isTabPending || isBatchLoading}
         className={variant === "full" ? "" : `border-t border-[#eceef2] p-5 md:p-6 ${hasStories ? "border-t" : ""}`}
       >
-        {pagination?.loading && !hasPosts ? <div className="h-64 animate-pulse bg-[var(--ui-surface-muted)]" role="status" aria-label="게시물 불러오는 중" /> : pagination?.error && !hasPosts ? null : hasPosts ? (
+        {pagination?.loading && !hasPosts ? <div className="h-64 animate-pulse bg-[var(--ui-surface-muted)]" role="status" aria-label={copyText("게시물 불러오는 중")} /> : pagination?.error && !hasPosts ? null : hasPosts ? (
           <>
             {variant === "preview" ? (
-              <p className="mb-3 text-[13px] font-bold text-muted uppercase tracking-wide">게시물</p>
+              <p className="mb-3 text-[13px] font-bold text-muted uppercase tracking-wide">{copyText("게시물")}</p>
             ) : null}
             <div
               className={
@@ -490,19 +496,19 @@ export function FanInstagramFeed({
                 {isBatchLoading ? (
                   <span className="h-7 w-7 animate-spin rounded-full border-2 border-[#dbdbdb] border-t-[#262626]" />
                 ) : (
-                  <span className="sr-only">다음 게시물 준비</span>
+                  <span className="sr-only">{copyText("다음 게시물 준비")}</span>
                 )}
               </div>
             ) : variant === "full" && filteredPosts.length > pageSize ? (
-              <p className="py-8 text-center text-[13px] text-[#8e8e8e]">모든 게시물을 확인했습니다.</p>
+              <p className="py-8 text-center text-[13px] text-[#8e8e8e]">{copyText("모든 게시물을 확인했습니다.")}</p>
             ) : null}
           </>
         ) : !hasStories ? (
-          <p className="py-16 text-center text-sm text-muted">아직 새 게시물이 없습니다.</p>
+          <p className="py-16 text-center text-sm text-muted">{copyText("아직 새 게시물이 없습니다.")}</p>
         ) : null}
       </div>
 
-      {pagination?.error ? <button type="button" onClick={pagination.loadMore} className="min-h-11 text-sm font-medium text-[var(--ui-text)]">{pagination.error}</button> : null}
+      {pagination?.error ? <button type="button" onClick={pagination.loadMore} className="min-h-11 text-sm font-medium text-[var(--ui-text)]"><Copy source={pagination.error} /></button> : null}
       {/* 스토리 뷰어 모달 */}
       {viewerIndex !== null && (
         <StoryViewer

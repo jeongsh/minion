@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { StyleSheet, Text, View } from 'react-native';
 
 import { useMinionTheme } from '@/hooks/use-minion-theme';
@@ -13,21 +14,22 @@ function hexToRgba(hex: string, alpha: number) {
 }
 
 export function SetTimelineSection({ players, set }: { players: MobilePlayerSummary[]; set: MobileSetDetail }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
 
   return (
     <View style={styles.section}>
-      <Text style={[styles.heading, { color: theme.ink, ...fonts.display }]}>타임라인</Text>
+      <Text style={[styles.heading, { color: theme.ink, ...fonts.display }]}>{copyText("타임라인")}</Text>
       <View style={[styles.card, { backgroundColor: theme.surface, borderColor: hexToRgba(theme.border, 0.6) }]}>
         <GameTimelineChart
           blueTeamId={set.blueTeamId}
-          blueTeamName={set.blueTeam?.shortName ?? set.blueTeam?.name ?? '블루'}
+          blueTeamName={set.blueTeam?.shortName ?? set.blueTeam?.name ?? copyText('블루')}
           durationSeconds={set.durationSeconds}
           events={set.timelineEvents}
           frames={set.timelineFrames}
           players={players}
           redTeamId={set.redTeamId}
-          redTeamName={set.redTeam?.shortName ?? set.redTeam?.name ?? '레드'}
+          redTeamName={set.redTeam?.shortName ?? set.redTeam?.name ?? copyText('레드')}
         />
       </View>
     </View>

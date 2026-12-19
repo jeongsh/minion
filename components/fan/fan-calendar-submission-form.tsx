@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
 import Link from "next/link";
 import { CalendarPlus, Loader2 } from "lucide-react";
 import { useMemo, useState, useTransition, type FormEvent } from "react";
@@ -44,6 +45,7 @@ export function FanCalendarSubmissionForm({
   teamName,
   isAuthenticated,
 }: FanCalendarSubmissionFormProps) {
+  const copyText = useCopy();
   const [pending, startTransition] = useTransition();
   const [eventType, setEventType] = useState<FanCalendarSubmissionType>("custom");
   const [title, setTitle] = useState("");
@@ -103,38 +105,38 @@ export function FanCalendarSubmissionForm({
   const trigger = (
     <span className="flex items-center justify-center gap-1.5">
       <CalendarPlus size={14} aria-hidden="true" />
-      일정 제보
+      {copyText("일정 제보")}
     </span>
   );
 
   return (
     <AdaptiveDialog
-      title={`${teamName} 일정 제보`}
+      title={copyText("{0} 일정 제보", [teamName])}
       trigger={trigger}
-      triggerAriaLabel={`${teamName} 일정 제보하기`}
+      triggerAriaLabel={copyText("{0} 일정 제보하기", [teamName])}
       triggerClassName="flex h-8 items-center justify-center px-2 text-[13px] font-medium text-[var(--ui-muted)] transition-colors hover:text-[var(--ui-ink)]"
       panelClassName="sm:max-w-[420px]"
     >
       {!isAuthenticated ? (
         <div className="flex flex-col gap-3">
           <p className="text-[14px] font-normal text-[var(--ui-text)]">
-            로그인 후 일정을 제보할 수 있습니다.
+            {copyText("로그인 후 일정을 제보할 수 있습니다.")}
           </p>
           <Link
             href={`/login?next=${encodeURIComponent(`/fan/${teamSlug}/matches`)}`}
             className="flex h-10 items-center justify-center rounded-lg bg-[var(--ui-ink)] px-4 text-[14px] font-medium text-[var(--ui-surface)] transition-opacity hover:opacity-90"
           >
-            로그인하고 제보하기
+            {copyText("로그인하고 제보하기")}
           </Link>
         </div>
       ) : (
         <form className="flex flex-col gap-3" onSubmit={handleSubmit}>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="flex min-w-0 flex-col gap-1.5">
-              <span className="text-sm font-medium text-[var(--ui-text)]">일정 종류</span>
+              <span className="text-sm font-medium text-[var(--ui-text)]">{copyText("일정 종류")}</span>
               <div className="[&>div]:w-full">
                 <FilterDropdown
-                  ariaLabel="일정 종류 선택"
+                  ariaLabel={copyText("일정 종류 선택")}
                   options={FAN_CALENDAR_SUBMISSION_TYPE_OPTIONS}
                   selected={eventType}
                   onSelect={(value) => setEventType(value as FanCalendarSubmissionType)}
@@ -145,7 +147,7 @@ export function FanCalendarSubmissionForm({
             </div>
 
             <label className="flex min-w-0 flex-col gap-1.5">
-              <span className="text-sm font-medium text-[var(--ui-text)]">일정 제목</span>
+              <span className="text-sm font-medium text-[var(--ui-text)]">{copyText("일정 제목")}</span>
               <input
                 type="text"
                 required
@@ -153,13 +155,13 @@ export function FanCalendarSubmissionForm({
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
                 disabled={pending}
-                placeholder="예: 팬 사인회, 창단 기념일"
+                placeholder={copyText("예: 팬 사인회, 창단 기념일")}
                 className={controlClassName}
               />
             </label>
 
             <label className="flex min-w-0 flex-col gap-1.5">
-              <span className="text-sm font-medium text-[var(--ui-text)]">날짜</span>
+              <span className="text-sm font-medium text-[var(--ui-text)]">{copyText("날짜")}</span>
               <input
                 type="date"
                 required
@@ -173,7 +175,7 @@ export function FanCalendarSubmissionForm({
             </label>
 
             <label className="flex min-w-0 flex-col gap-1.5">
-              <span className="text-sm font-medium text-[var(--ui-text)]">시간 (선택)</span>
+              <span className="text-sm font-medium text-[var(--ui-text)]">{copyText("시간 (선택)")}</span>
               <input
                 type="time"
                 value={eventTime}
@@ -192,12 +194,12 @@ export function FanCalendarSubmissionForm({
               disabled={pending}
               className="h-4 w-4 shrink-0 accent-[var(--ui-ink)]"
             />
-            <span className="text-[14px] font-medium text-[var(--ui-text)]">매년 반복</span>
+            <span className="text-[14px] font-medium text-[var(--ui-text)]">{copyText("매년 반복")}</span>
           </label>
 
           <label className="flex flex-col gap-1.5">
             <span className="flex items-center justify-between gap-3 text-sm font-medium text-[var(--ui-text)]">
-              상세 설명 (선택)
+              {copyText("상세 설명 (선택)")}
               <span className="text-[13px] font-normal tabular-nums text-[var(--ui-muted)]">
                 {description.length}/{FAN_CALENDAR_SUBMISSION_DESCRIPTION_MAX_LENGTH}
               </span>
@@ -208,13 +210,13 @@ export function FanCalendarSubmissionForm({
               value={description}
               onChange={(event) => setDescription(event.target.value)}
               disabled={pending}
-              placeholder="운영진이 확인할 수 있도록 일정 내용을 적어주세요."
+              placeholder={copyText("운영진이 확인할 수 있도록 일정 내용을 적어주세요.")}
               className={`${controlClassName} h-auto min-h-16 resize-y py-2 leading-[1.5]`}
             />
           </label>
 
           <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-[var(--ui-text)]">출처 URL</span>
+            <span className="text-sm font-medium text-[var(--ui-text)]">{copyText("출처 URL")}</span>
             <input
               type="url"
               required
@@ -224,7 +226,7 @@ export function FanCalendarSubmissionForm({
               value={sourceUrl}
               onChange={(event) => setSourceUrl(event.target.value)}
               disabled={pending}
-              placeholder="https:// 공식 공지 또는 공개 게시물"
+              placeholder={copyText("https:// 공식 공지 또는 공개 게시물")}
               className={controlClassName}
             />
           </label>
@@ -248,7 +250,7 @@ export function FanCalendarSubmissionForm({
             className="flex h-10 items-center justify-center gap-2 rounded-lg bg-[var(--ui-ink)] px-4 text-[14px] font-medium text-[var(--ui-surface)] transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
           >
             {pending ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : null}
-            {pending ? "접수하는 중…" : "제보하기"}
+            {pending ? copyText("접수하는 중…") : copyText("제보하기")}
           </button>
         </form>
       )}

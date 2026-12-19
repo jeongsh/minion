@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { CalendarDays, Crown, Loader2, Search, Swords, UserRound, X } from "lucide-react";
@@ -18,6 +19,7 @@ const TYPE_ICON = {
 } as const;
 
 export function HeaderSearch({ className = "" }: { className?: string }) {
+  const copyText = useCopy();
   const router = useRouter();
   const listboxId = useId();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -119,7 +121,7 @@ export function HeaderSearch({ className = "" }: { className?: string }) {
           aria-autocomplete="list"
           aria-activedescendant={activeIndex >= 0 ? `${listboxId}-${activeIndex}` : undefined}
           className="min-w-0 flex-1 bg-transparent text-sm text-[var(--ui-ink)] outline-none placeholder:text-[#777b82]"
-          placeholder="팀, 선수, 챔피언, 대회 검색"
+          placeholder={copyText("팀, 선수, 챔피언, 대회 검색")}
         />
         {query.length > 0 ? (
           <button
@@ -132,7 +134,7 @@ export function HeaderSearch({ className = "" }: { className?: string }) {
               setActiveIndex(-1);
               inputRef.current?.focus();
             }}
-            aria-label="검색어 지우기"
+            aria-label={copyText("검색어 지우기")}
             className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-[#777b82] hover:bg-[#e4e6ea] dark:hover:bg-[#343840]"
           >
             <X size={15} />
@@ -148,13 +150,13 @@ export function HeaderSearch({ className = "" }: { className?: string }) {
         >
           {results.length === 0 ? (
             loading ? (
-              <p className="px-4 py-6 text-center text-sm font-semibold text-[var(--ui-muted)]">검색 중…</p>
+              <p className="px-4 py-6 text-center text-sm font-semibold text-[var(--ui-muted)]">{copyText("검색 중…")}</p>
             ) : (
               <div className="p-3">
                 <KitschEmptyState
                   character="marker"
-                  title="앗, 이 조합은 못 찾았어요"
-                  body={`'${query.trim()}' 말고 다른 이름으로 다시 콕 찍어볼까요?`}
+                  title={copyText("앗, 이 조합은 못 찾았어요")}
+                  body={copyText("'{0}' 말고 다른 이름으로 다시 콕 찍어볼까요?", [query.trim()])}
                   compact
                 />
               </div>
@@ -163,6 +165,7 @@ export function HeaderSearch({ className = "" }: { className?: string }) {
             <ul className="max-h-[70vh] overflow-y-auto">
               {results.map((result, index) => {
                 const Icon = TYPE_ICON[result.type];
+                const title = result.type === "champion" ? copyText("champion:" + result.title) : result.type === "player" ? result.title : copyText(result.title);
                 const active = index === activeIndex;
                 return (
                   <li key={`${result.type}-${result.href}`} id={`${listboxId}-${index}`} role="option" aria-selected={active}>
@@ -186,12 +189,12 @@ export function HeaderSearch({ className = "" }: { className?: string }) {
                         ) : Icon ? (
                           <Icon size={18} className="text-[var(--ui-muted)]" />
                         ) : (
-                          <span className="text-[13px] font-black text-[var(--ui-muted)]">{result.title.slice(0, 2)}</span>
+                          <span className="text-[13px] font-black text-[var(--ui-muted)]">{title.slice(0, 2)}</span>
                         )}
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[14px] font-black text-[var(--ui-ink)]">{result.title}</span>
-                        <span className="block truncate text-[12px] font-medium text-[var(--ui-muted)]">{result.subtitle}</span>
+                        <span className="block truncate text-[14px] font-black text-[var(--ui-ink)]">{title}</span>
+                        <span className="block truncate text-[12px] font-medium text-[var(--ui-muted)]">{result.subtitle.split(" · ").map((part, i) => i === 0 || result.type === "tournament" ? copyText(part) : part).join(" ")}</span>
                       </span>
                     </button>
                   </li>

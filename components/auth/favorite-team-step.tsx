@@ -1,5 +1,6 @@
 "use client";
 
+import { Copy, useCopy } from "@/components/i18n";
 import { Check, LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -15,6 +16,7 @@ type FavoriteTeamOption = Pick<
 >;
 
 export function FavoriteTeamStep({ teams, next = "/me" }: { teams: FavoriteTeamOption[]; next?: string }) {
+  const copyText = useCopy();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [pendingTeamId, setPendingTeamId] = useState<string | null>(null);
@@ -22,7 +24,7 @@ export function FavoriteTeamStep({ teams, next = "/me" }: { teams: FavoriteTeamO
 
   function selectTeam(team: FavoriteTeamOption) {
     if (pending) return;
-    if (!window.confirm(favoriteTeamConfirmationMessage(team.name, true))) return;
+    if (!window.confirm(copyText(favoriteTeamConfirmationMessage("{team}", true)).replace("{team}", copyText(team.name)))) return;
     setPendingTeamId(team.id);
     setError(null);
     startTransition(async () => {
@@ -39,7 +41,7 @@ export function FavoriteTeamStep({ teams, next = "/me" }: { teams: FavoriteTeamO
 
   return (
     <div className="flex flex-col gap-5">
-      <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-5" aria-label="최애팀 선택">
+      <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-5" aria-label={copyText("최애팀 선택")}>
         {teams.map((team) => {
           const isPending = pendingTeamId === team.id;
           return (
@@ -49,7 +51,7 @@ export function FavoriteTeamStep({ teams, next = "/me" }: { teams: FavoriteTeamO
                 disabled={pending}
                 onClick={() => selectTeam(team)}
                 className="group relative flex min-h-28 w-full flex-col items-center justify-center gap-2 rounded-2xl border border-[var(--ui-border)] bg-[var(--ui-surface)] px-2 py-3 text-center transition hover:border-[var(--accent)] hover:bg-[var(--ui-card-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] disabled:cursor-wait disabled:opacity-60"
-                aria-label={`${team.name}을 최애팀으로 선택`}
+                aria-label={copyText("{team}을 최애팀으로 선택").replace("{team}", copyText(team.name))}
               >
                 <span className="grid h-14 w-14 place-items-center rounded-full bg-white p-2">
                   <TeamLogo team={team} size="h-10 w-10" plain />
@@ -70,7 +72,7 @@ export function FavoriteTeamStep({ teams, next = "/me" }: { teams: FavoriteTeamO
         })}
       </ul>
 
-      {error ? <p role="alert" className="text-center text-sm text-red-600">{error}</p> : null}
+      {error ? <p role="alert" className="text-center text-sm text-red-600"><Copy source={error} /></p> : null}
 
       <button
         type="button"
@@ -78,7 +80,7 @@ export function FavoriteTeamStep({ teams, next = "/me" }: { teams: FavoriteTeamO
         onClick={() => router.replace(next)}
         className="min-h-11 rounded-xl px-4 text-sm font-medium text-[var(--ui-muted)] underline underline-offset-4 transition hover:bg-[var(--ui-card-hover)] hover:text-[var(--ui-ink)] disabled:opacity-50"
       >
-        아직 최애팀이 없어요 · 건너뛰기
+        {copyText("아직 최애팀이 없어요 · 건너뛰기")}
       </button>
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
 import { Play } from "lucide-react";
 import { Navigation } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -11,13 +12,14 @@ import { KitschEmptyState } from "@/components/ui/kitsch-empty-state";
 import type { HomeVideo } from "@/lib/data/lck-channel-videos";
 
 export function HomeVideoSwiper({ videos }: { videos: HomeVideo[] }) {
+  const copyText = useCopy();
   const { setPrevEl, setNextEl, navigationProps } = useSwiperNav();
 
   if (!videos.length) {
     return (
       <KitschEmptyState
         character="megapon"
-        title="영상 큐가 잠깐 비었어요"
+        title={copyText("영상 큐가 잠깐 비었어요")}
         body="새 클립이 들어오면 바로 플레이 버튼을 올려둘게요."
         animated
       />

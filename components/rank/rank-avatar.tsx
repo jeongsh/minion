@@ -1,3 +1,4 @@
+import { useCopy } from "@/components/use-copy";
 import type { CSSProperties } from "react";
 
 import { TIER_LABELS, type Tier } from "@/lib/rank/config";
@@ -99,9 +100,10 @@ export function RankAvatar({
   size = "sm",
   className = "",
 }: RankAvatarProps) {
+  const copyText = useCopy();
   const finish = TIER_FINISHES[tier];
   const dimensions = SIZES[size];
-  const label = TIER_LABELS[tier];
+  const label = copyText(TIER_LABELS[tier]);
   const medalOverlap = Math.max(2, Math.round(dimensions.medal * 0.18));
 
   return (
@@ -115,7 +117,7 @@ export function RankAvatar({
           "--rank-medal-size": `${dimensions.medal}px`,
         } as CSSProperties
       }
-      aria-label={`${label} 티어 프로필`}
+      aria-label={copyText("{0} 티어 프로필", [label])}
       title={label}
     >
       <span

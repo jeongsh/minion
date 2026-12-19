@@ -1,3 +1,4 @@
+import { Copy } from "@/components/i18n";
 import { Breadcrumb, type Crumb } from "@/components/layout/breadcrumb";
 
 function pageHeaderTitle(title: string) {
@@ -47,7 +48,7 @@ export function PageHeader({
         <div className="flex min-w-0 items-center gap-2.5 md:gap-3">
           {leading}
           <h1 className={`${titleStyle} min-w-0 ${preserveTitle ? "whitespace-normal break-words" : "truncate"} text-[var(--ui-ink)]`}>
-            {displayTitle || title}
+            {preserveTitle ? title : <Copy source={displayTitle || title} />}
           </h1>
         </div>
         {action ? <div className="flex min-h-10 shrink-0 items-center justify-end">{action}</div> : null}

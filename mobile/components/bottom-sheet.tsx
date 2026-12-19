@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import X from 'lucide-react-native/icons/x';
 import { useEffect, type PropsWithChildren, type ReactNode } from 'react';
 import {
@@ -76,6 +77,7 @@ function BottomSheetSurface({
   title,
   titleStyle,
 }: BottomSheetProps) {
+  const copyText = useCopy();
   const { colorScheme, fonts, theme } = useMinionTheme();
   const insets = useSafeAreaInsets();
   const frame = useSafeAreaFrame();
@@ -92,13 +94,13 @@ function BottomSheetSurface({
   return (
       <KeyboardAwareView style={[styles.root, { paddingTop: insets.top }, placement === 'center' ? styles.centeredRoot : null]}>
         {({ bottomInset }) => <>
-          <Pressable accessibilityLabel={dismissible ? '닫기' : undefined} accessibilityRole={dismissible ? 'button' : undefined} disabled={!dismissible} onPress={close} style={[styles.backdrop, { backgroundColor: backdropColor ?? (colorScheme === 'dark' ? 'rgba(0,0,0,0.65)' : 'rgba(0,0,0,0.45)') }]} />
+          <Pressable accessibilityLabel={dismissible ? copyText("닫기") : undefined} accessibilityRole={dismissible ? 'button' : undefined} disabled={!dismissible} onPress={close} style={[styles.backdrop, { backgroundColor: backdropColor ?? (colorScheme === 'dark' ? 'rgba(0,0,0,0.65)' : 'rgba(0,0,0,0.45)') }]} />
           <View accessibilityViewIsModal style={[styles.panel, placement === 'center' ? styles.centeredPanel : null, { backgroundColor: theme.surface }, panelStyle, { maxHeight: panelMaxHeight }]}>
             {showHandle ? <BottomSheetHandle /> : null}
             <View style={[styles.heading, headingStyle]}>
-              <Text style={[styles.title, { color: theme.ink, ...fonts.display }, titleStyle]}>{title}</Text>
+              <Text style={[styles.title, { color: theme.ink, ...fonts.display }, titleStyle]}>{copyText(title)}</Text>
               {actions ? <View style={styles.actions}>{actions}</View> : null}
-              {dismissible ? <Pressable accessibilityLabel={`${title} 닫기`} accessibilityRole="button" hitSlop={8} onPress={close} style={styles.close}><X color={theme.muted} size={18} /></Pressable> : null}
+              {dismissible ? <Pressable accessibilityLabel={copyText(title) + ' ' + copyText('닫기')} accessibilityRole="button" hitSlop={8} onPress={close} style={styles.close}><X color={theme.muted} size={18} /></Pressable> : null}
             </View>
             {scrollable ? (
               <ScrollView

@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { ContentBanner } from '@/components/ads/content-banner';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
@@ -26,10 +27,11 @@ function useCardLayout() {
 }
 
 function DirectorySkeleton() {
+  const copyText = useCopy();
   const { theme } = useMinionTheme();
   const { cardWidth } = useCardLayout();
   return (
-    <View accessibilityLabel="선수 목록을 불러오는 중입니다" style={styles.page}>
+    <View accessibilityLabel={copyText("선수 목록을 불러오는 중입니다")} style={styles.page}>
       <View style={[styles.divisionShell, { backgroundColor: theme.card }]}>
         <View style={[styles.skeletonDivision, { backgroundColor: theme.surfaceMuted }]} />
         <View style={[styles.skeletonDivision, { backgroundColor: theme.surfaceMuted }]} />
@@ -100,22 +102,23 @@ function PlayerFilters({ position, setPosition, setTeamId, teamId, teams }: {
   teamId: string;
   teams: MobileTeamSummary[];
 }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   return (
     <View style={styles.filters}>
       <View>
-        <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 13, letterSpacing: 1.2, lineHeight: 19.5, marginBottom: 8 }}>포지션</Text>
+        <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 13, letterSpacing: 1.2, lineHeight: 19.5, marginBottom: 8 }}>{copyText("포지션")}</Text>
         <View style={styles.positionGrid}>
-          {['all', ...POSITIONS].map((item) => <FilterButton active={position === item} key={item} onPress={() => setPosition(item)}>{item === 'all' ? '전체' : item}</FilterButton>)}
+          {['all', ...POSITIONS].map((item) => <FilterButton active={position === item} key={item} onPress={() => setPosition(item)}>{item === 'all' ? copyText("전체") : item}</FilterButton>)}
         </View>
       </View>
       <View>
-        <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 13, letterSpacing: 1.2, lineHeight: 19.5, marginBottom: 8 }}>팀</Text>
+        <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 13, letterSpacing: 1.2, lineHeight: 19.5, marginBottom: 8 }}>{copyText("팀")}</Text>
         <View style={styles.teamGrid}>
-          <FilterButton active={teamId === 'all'} onPress={() => setTeamId('all')} team>전체 팀</FilterButton>
+          <FilterButton active={teamId === 'all'} onPress={() => setTeamId('all')} team>{copyText("전체 팀")}</FilterButton>
           {teams.map((team) => (
             <Pressable key={team.id} onPress={() => setTeamId(team.id)} style={[styles.teamFilter, { backgroundColor: teamId === team.id ? theme.ink : 'transparent' }]}>
-              {team.logo?.url ? <Image accessibilityLabel={team.name} contentFit="contain" source={resolveApiAssetUrl(team.logo.url)} style={styles.teamLogo} /> : null}
+              {team.logo?.url ? <Image accessibilityLabel={copyText(team.name)} contentFit="contain" source={resolveApiAssetUrl(team.logo.url)} style={styles.teamLogo} /> : null}
               <Text numberOfLines={1} style={{ color: teamId === team.id ? theme.surface : theme.ink, flex: 1, ...fonts.medium, fontSize: 14 }}>{team.shortName}</Text>
             </Pressable>
           ))}
@@ -126,10 +129,12 @@ function PlayerFilters({ position, setPosition, setTeamId, teamId, teams }: {
 }
 
 function FilterSheet({ children, onClose, open }: { children: React.ReactNode; onClose: () => void; open: boolean }) {
-  return <BottomSheet maxHeight="92%" onClose={onClose} open={open} scrollable title="선수 필터">{children}</BottomSheet>;
+  const copyText = useCopy();
+  return <BottomSheet maxHeight="92%" onClose={onClose} open={open} scrollable title={copyText("선수 필터")}>{children}</BottomSheet>;
 }
 
 export function PlayerDirectory() {
+  const copyText = useCopy();
   const { data, error, loading, refresh, refreshControl } = useScreenQuery<MobilePlayersDto>('/api/mobile/v1/players', { staleTimeMs: 30_000 });
   const { fonts, theme } = useMinionTheme();
   const { cardWidth, columns } = useCardLayout();
@@ -160,7 +165,7 @@ export function PlayerDirectory() {
   const rows = Array.from({ length: Math.ceil(sortedVisible.length / columns) }, (_, index) => sortedVisible.slice(index * columns, (index + 1) * columns));
   return (
     <MinionScreen listFooter={<ContentBanner placement="player-directory-1" enabled={sortedVisible.length > 0} suspended={filterOpen} />} refreshControl={refreshControl} virtualList={rows.length ? {
-      accessibilityLabel: '선수 목록',
+      accessibilityLabel: copyText('선수 목록'),
       data: rows,
       initialNumToRender: 3,
       keyExtractor: (row) => row.map((player) => player.id).join(':'),
@@ -172,21 +177,21 @@ export function PlayerDirectory() {
         <View style={[styles.divisionShell, { backgroundColor: theme.card }]}>
           {([['first', '1군'], ['challengers', '2군']] as const).map(([value, label]) => {
             const active = division === value;
-            return <Pressable key={value} onPress={() => setDivision(value)} style={[styles.divisionButton, { backgroundColor: active ? theme.ink : 'transparent' }]}><Text style={{ color: active ? theme.surface : theme.muted, ...fonts.black, fontSize: 14, lineHeight: 20 }}>{label}</Text></Pressable>;
+            return <Pressable key={value} onPress={() => setDivision(value)} style={[styles.divisionButton, { backgroundColor: active ? theme.ink : 'transparent' }]}><Text style={{ color: active ? theme.surface : theme.muted, ...fonts.black, fontSize: 14, lineHeight: 20 }}>{copyText(label)}</Text></Pressable>;
           })}
         </View>
         <View style={styles.mobileFilterRow}>
-          <Text style={{ color: theme.muted, ...fonts.bold, fontSize: 14, lineHeight: 20 }}>{visible.length}명</Text>
+          <Text style={{ color: theme.muted, ...fonts.bold, fontSize: 14, lineHeight: 20 }}>{visible.length}{copyText("명")}</Text>
           <Pressable onPress={() => setFilterOpen(true)} style={[styles.filterTrigger, { borderColor: theme.border }]}>
             <SlidersHorizontal color={theme.ink} size={18} />
-            <Text style={{ color: theme.ink, ...fonts.black, fontSize: 14, lineHeight: 20 }}>필터</Text>
+            <Text style={{ color: theme.ink, ...fonts.black, fontSize: 14, lineHeight: 20 }}>{copyText("필터")}</Text>
           </Pressable>
         </View>
         {!sortedVisible.length ? (
           <View style={[styles.empty, { borderColor: theme.border }]}>
             <Image contentFit="contain" source={require('@/assets/characters/pen-4.png')} style={styles.emptyImage} />
-            <Text style={{ color: theme.ink, ...fonts.display, fontSize: 17 }}>이 조합엔 선수가 숨어있어요</Text>
-            <Text style={{ color: theme.muted, ...fonts.regular, fontSize: 14, lineHeight: 24, marginTop: 6 }}>팀이나 포지션 필터를 살짝 바꿔보세요.</Text>
+            <Text style={{ color: theme.ink, ...fonts.display, fontSize: 17 }}>{copyText("이 조합엔 선수가 숨어있어요")}</Text>
+            <Text style={{ color: theme.muted, ...fonts.regular, fontSize: 14, lineHeight: 24, marginTop: 6 }}>{copyText("팀이나 포지션 필터를 살짝 바꿔보세요.")}</Text>
           </View>
         ) : null}
       </View>

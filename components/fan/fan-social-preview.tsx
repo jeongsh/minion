@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
 import { useState } from "react";
 import { Navigation } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -10,6 +11,7 @@ import type { FeedInstaItem } from "@/components/fan/fan-feed-mosaic";
 import { SwiperNav, useSwiperNav } from "@/components/ui/swiper-nav";
 
 export function FanSocialPreview({ items }: { items: FeedInstaItem[] }) {
+  const copyText = useCopy();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const { setPrevEl, setNextEl, navigationProps } = useSwiperNav();
   const slides = items.slice(0, 12);
@@ -18,8 +20,8 @@ export function FanSocialPreview({ items }: { items: FeedInstaItem[] }) {
     return (
       <div className="fan-empty-state">
         <span className="fan-empty-state__badge">SOCIAL FEED</span>
-        <strong>아직 보여줄 소셜 피드가 없습니다.</strong>
-        <span>새 게시물이 잡히면 팬 홈에 먼저 띄워둘게요.</span>
+        <strong>{copyText("아직 보여줄 소셜 피드가 없습니다.")}</strong>
+        <span>{copyText("새 게시물이 잡히면 팬 홈에 먼저 띄워둘게요.")}</span>
       </div>
     );
   }

@@ -1,3 +1,5 @@
+import { useLocale } from 'use-intl';
+import { useCopy } from "@/lib/i18n";
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
@@ -10,10 +12,10 @@ import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } fr
 import { BottomSheet } from '@/components/bottom-sheet';
 import { useMinionTheme } from '@/hooks/use-minion-theme';
 import { resolveApiAssetUrl, type MobileHomeDto, type MobileMatchSummary, type MobileTeamSummary } from '@/lib/api-client';
-import { dateKeyKST, formatTimeKST } from '@/lib/schedule-dates';
+import { calendarDay, calendarMonth, calendarWeekdays, dateKeyKST, formatTimeKST } from '@/lib/schedule-dates';
 import { tournamentTypeLabel } from '@/lib/tournament-label';
 
-const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+
 const EVENT_COLOR = { birthday: '#304ffe', championship: '#f5c518', custom: '#f5c518', debut: '#7c5cff' } as const;
 const LEGEND = [
   { color: '#00b979', label: '경기' },
@@ -52,6 +54,8 @@ export function ScheduleCalendarDialog({
   onClose: () => void;
   open: boolean;
 }) {
+  const locale = useLocale();
+  const copyText = useCopy();
   const router = useRouter();
   const { width } = useWindowDimensions();
   const { colorScheme, fonts, theme } = useMinionTheme();
@@ -98,7 +102,7 @@ export function ScheduleCalendarDialog({
   }
 
   return (
-    <BottomSheet onClose={onClose} open={open} title={`${activeYear}년 ${activeMonth}월 캘린더`}>
+    <BottomSheet onClose={onClose} open={open} title={calendarMonth(locale, activeYear, activeMonth) + ' ' + copyText('캘린더')}>
       <View style={[styles.shell, { backgroundColor: colorScheme === 'dark' ? '#1c1e22' : '#ffffff', borderColor: theme.border }]}>
         {selectedKey && (selectedMatches.length > 0 || selectedEvents.length > 0) ? (
           <View style={styles.detail}>
@@ -106,10 +110,10 @@ export function ScheduleCalendarDialog({
               <Pressable onPress={() => setSelectedKey(null)} style={styles.detailBack}>
                 <ChevronLeft color={theme.ink} size={16} strokeWidth={2.5} />
                 <Text style={{ color: theme.ink, ...fonts.black, fontSize: 14, lineHeight: 17.5 }}>
-                  {Number(selectedKey.split('-')[1])}월 {Number(selectedKey.split('-')[2])}일
+                  {calendarDay(locale, selectedKey)}
                 </Text>
               </Pressable>
-              <Pressable accessibilityLabel="날짜 상세 닫기" onPress={() => setSelectedKey(null)} style={styles.detailClose}>
+              <Pressable accessibilityLabel={copyText("날짜 상세 닫기")} onPress={() => setSelectedKey(null)} style={styles.detailClose}>
                 <X color={theme.muted} size={14} strokeWidth={2.5} />
               </Pressable>
             </View>
@@ -117,7 +121,7 @@ export function ScheduleCalendarDialog({
               {selectedMatches.map((match) => (
                 <Pressable key={match.id} onPress={() => goToMatch(match.id)} style={[styles.matchDetail, { backgroundColor: theme.card }]}>
                   <View style={styles.matchMeta}>
-                    <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 13, lineHeight: 19.5 }}>{tournamentTypeLabel(match.tournament)}</Text>
+                    <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 13, lineHeight: 19.5 }}>{copyText(tournamentTypeLabel(match.tournament))}</Text>
                     <View style={styles.matchTime}>
                       <Clock3 color="#00b979" size={12} strokeWidth={2.25} />
                       <Text style={{ color: '#00b979', ...fonts.medium, fontSize: 13, lineHeight: 19.5 }}>{formatTimeKST(match.startsAt)}</Text>
@@ -154,17 +158,17 @@ export function ScheduleCalendarDialog({
           <>
             <View style={styles.captionRow}>
               <View style={styles.captionNav}>
-                <Pressable accessibilityLabel="이전 달" onPress={() => moveMonth(-1)} style={[styles.navButton, width <= 420 && styles.navButtonCompact, { backgroundColor: theme.card }]}>
+                <Pressable accessibilityLabel={copyText("이전 달")} onPress={() => moveMonth(-1)} style={[styles.navButton, width <= 420 && styles.navButtonCompact, { backgroundColor: theme.card }]}>
                   <ChevronLeft color={theme.muted} size={14} strokeWidth={2.25} />
                 </Pressable>
-                <Pressable accessibilityLabel="다음 달" onPress={() => moveMonth(1)} style={[styles.navButton, width <= 420 && styles.navButtonCompact, { backgroundColor: theme.card }]}>
+                <Pressable accessibilityLabel={copyText("다음 달")} onPress={() => moveMonth(1)} style={[styles.navButton, width <= 420 && styles.navButtonCompact, { backgroundColor: theme.card }]}>
                   <ChevronRight color={theme.muted} size={14} strokeWidth={2.25} />
                 </Pressable>
               </View>
-              <Text style={[styles.caption, { color: theme.ink, ...fonts.medium }]}>{year}년 {month + 1}월</Text>
+              <Text style={[styles.caption, { color: theme.ink, ...fonts.medium }]}>{calendarMonth(locale, year, month + 1)}</Text>
             </View>
             <View style={styles.weekRow}>
-              {WEEKDAYS.map((weekday) => (
+              {calendarWeekdays(locale).map((weekday) => (
                 <Text key={weekday} style={[styles.weekday, { color: theme.muted, ...fonts.medium }]}>{weekday}</Text>
               ))}
             </View>
@@ -203,7 +207,7 @@ export function ScheduleCalendarDialog({
           {LEGEND.map((item) => (
             <View key={item.label} style={styles.legendItem}>
               <View style={[styles.legendDot, { backgroundColor: item.color }]} />
-              <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 13, lineHeight: 19.5 }}>{item.label}</Text>
+              <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 13, lineHeight: 19.5 }}>{copyText(item.label)}</Text>
             </View>
           ))}
         </View>
@@ -250,6 +254,6 @@ const styles = StyleSheet.create({
   navButton: { alignItems: 'center', borderRadius: 9, height: 28, justifyContent: 'center', width: 28 },
   navButtonCompact: { height: 27, width: 27 },
   shell: { borderRadius: 16, borderWidth: 1, height: 400, padding: 16 },
-  weekday: { fontSize: 12, lineHeight: 18, paddingBottom: 3.2, paddingTop: 1.6, textAlign: 'center', width: '14.285714%' },
+  weekday: { fontSize: 13, lineHeight: 18, paddingBottom: 3.2, paddingTop: 1.6, textAlign: 'center', width: '14.285714%' },
   weekRow: { flexDirection: 'row', width: '100%' },
 });

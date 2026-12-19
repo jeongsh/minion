@@ -1,5 +1,6 @@
 "use client";
 
+import { Copy, useCopy } from "@/components/i18n";
 import { NoticeScopeDialog, type NoticeScope } from "@/components/community/notice-scope-dialog";
 
 import { useRouter } from "next/navigation";
@@ -72,6 +73,7 @@ export function PostForm({
   isGuest?: boolean;
   miniconPacks?: MiniconPack[];
 }) {
+  const copyText = useCopy();
   const router = useRouter();
   const { startNavigation } = useNavigationTransition();
   const [boardType, setBoardType] = useState(defaultCategory);
@@ -97,7 +99,7 @@ export function PostForm({
       return;
     }
     if (contentTextLength > POST_TEXT_MAX_LENGTH) {
-      setMessage(`본문은 ${POST_TEXT_MAX_LENGTH.toLocaleString("ko-KR")}자까지 입력할 수 있습니다.`);
+      setMessage(copyText("본문은 {0}자까지 입력할 수 있습니다.", [POST_TEXT_MAX_LENGTH.toLocaleString("ko-KR")]));
       return;
     }
 
@@ -134,11 +136,11 @@ export function PostForm({
         disabled={pending || contentTextLength > POST_TEXT_MAX_LENGTH}
         className="fixed right-3 top-1.5 z-[60] h-9 min-w-[58px] rounded-xl px-3 text-[14px] font-medium md:hidden"
       >
-        {pending ? "등록 중" : postId ? "수정" : "등록"}
+        {pending ? copyText("등록 중") : postId ? copyText("수정") : copyText("등록")}
       </Button>
       {!postId && canSetNotice ? (
         <Button type="button" variant="neutral" className="self-start" aria-haspopup="dialog" aria-expanded={noticeDialogOpen} disabled={pending} onClick={() => setNoticeDialogOpen(true)}>
-          {noticeScope === "global" ? "전체 팬톡 공지" : noticeScope === "board" ? "현재 게시판 공지" : "공지글로 등록"}
+          {noticeScope === "global" ? copyText("전체 팬톡 공지") : noticeScope === "board" ? copyText("현재 게시판 공지") : copyText("공지글로 등록")}
         </Button>
       ) : null}
       {noticeDialogOpen ? (
@@ -155,7 +157,7 @@ export function PostForm({
       <div className="flex flex-col gap-2 border-b border-[var(--ui-border)] pb-3">
         <div className="w-fit">
           <FilterDropdown
-            ariaLabel="말머리 선택"
+            ariaLabel={copyText("말머리 선택")}
             options={categoryOptions}
             selected={boardType}
             onSelect={setBoardType}
@@ -164,7 +166,7 @@ export function PostForm({
           <input type="hidden" name="category" value={boardType} />
         </div>
         <label htmlFor="post-title" className="sr-only">
-          제목
+          {copyText("제목")}
         </label>
         <input
           id="post-title"
@@ -174,13 +176,13 @@ export function PostForm({
           onChange={(e) => setTitle(e.target.value)}
           maxLength={POST_TITLE_MAX_LENGTH}
           required
-          placeholder="제목을 입력하세요"
+          placeholder={copyText("제목을 입력하세요")}
           className="min-w-0 bg-transparent px-0 py-1 text-[20px] font-bold leading-[1.45] tracking-[-0.025em] text-[var(--ui-ink)] outline-none placeholder:font-medium placeholder:text-[#b8bcc4] md:leading-tight dark:placeholder:text-[#666b73]"
         />
       </div>
 
       <div className="flex flex-col gap-1">
-        <label className="sr-only">내용</label>
+        <label className="sr-only">{copyText("내용")}</label>
         <CommunityEditor
           content={content}
           onChange={(nextContent) => {
@@ -191,22 +193,22 @@ export function PostForm({
           allowMedia
           maxImages={isGuest ? 1 : POST_IMAGE_MAX_COUNT}
           miniconPacks={miniconPacks}
-          placeholder="내용을 입력하세요"
+          placeholder={copyText("내용을 입력하세요")}
         />
         <p className={`text-right text-[13px] tabular-nums ${contentTextLength > POST_TEXT_MAX_LENGTH ? "text-red-500" : "text-[var(--ui-muted)]"}`}>
-          {contentTextLength.toLocaleString("ko-KR")}/{POST_TEXT_MAX_LENGTH.toLocaleString("ko-KR")}자
+          {contentTextLength.toLocaleString("ko-KR")}/{POST_TEXT_MAX_LENGTH.toLocaleString("ko-KR")}{copyText("자")}
         </p>
       </div>
 
       <div className="flex items-center justify-end gap-3">
-        {message ? <p className="text-[13px] text-red-500">{message}</p> : null}
+        {message ? <p className="text-[13px] text-red-500"><Copy source={message} /></p> : null}
         <Button
           type="submit"
           variant="neutral"
           disabled={pending || contentTextLength > POST_TEXT_MAX_LENGTH}
           className="min-w-24 max-md:!hidden md:inline-flex"
         >
-          {pending ? "등록 중" : postId ? "수정" : "등록"}
+          {pending ? copyText("등록 중") : postId ? copyText("수정") : copyText("등록")}
         </Button>
       </div>
     </form>

@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useMinionTheme } from '@/hooks/use-minion-theme';
 
@@ -5,11 +6,12 @@ import { useMinionTheme } from '@/hooks/use-minion-theme';
 export function ShellSegmentedControl<T extends string>({ items, selected, onSelect, label, stretch = false, disabled = false }: {
   items: { value: T; label: string }[]; selected: T; onSelect: (value: T) => void; label: string; stretch?: boolean; disabled?: boolean;
 }) {
+  const copyText = useCopy();
   const { colorScheme, fonts, theme } = useMinionTheme();
-  return <View accessibilityRole="tablist" accessibilityLabel={label} style={[styles.track, { backgroundColor: theme.card }, stretch && styles.stretch]}>
+  return <View accessibilityRole="tablist" accessibilityLabel={copyText(label)} style={[styles.track, { backgroundColor: theme.card }, stretch && styles.stretch]}>
     {items.map((item) => {
       const active = item.value === selected;
-      return <Pressable key={item.value} accessibilityRole="tab" accessibilityState={{ selected: active, disabled }} aria-selected={active} disabled={disabled} onPress={() => onSelect(item.value)} style={[styles.item, stretch && { flex: 1 }, { borderColor: active ? theme.border : 'transparent', backgroundColor: active ? colorScheme === 'dark' ? theme.border : theme.surface : 'transparent' }]}><Text style={{ color: active ? theme.ink : theme.muted, ...fonts.medium, fontSize: 14, lineHeight: 20 }}>{item.label}</Text></Pressable>;
+      return <Pressable key={item.value} accessibilityRole="tab" accessibilityState={{ selected: active, disabled }} aria-selected={active} disabled={disabled} onPress={() => onSelect(item.value)} style={[styles.item, stretch && { flex: 1 }, { borderColor: active ? theme.border : 'transparent', backgroundColor: active ? colorScheme === 'dark' ? theme.border : theme.surface : 'transparent' }]}><Text style={{ color: active ? theme.ink : theme.muted, ...fonts.medium, fontSize: 14, lineHeight: 20 }}>{copyText(item.label)}</Text></Pressable>;
     })}
   </View>;
 }

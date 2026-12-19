@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import ArrowRight from 'lucide-react-native/icons/arrow-right';
@@ -18,6 +19,7 @@ import { resolveApiAssetUrl, type MobileTeamsPageDto } from '@/lib/api-client';
 import { useAuth } from '@/providers/auth-provider';
 
 export function TeamsScreen() {
+  const copyText = useCopy();
   const { loading: authLoading, session } = useAuth();
   const params = useLocalSearchParams<{ team?: string | string[] }>();
   const selectedKey = Array.isArray(params.team) ? params.team[0] : params.team;
@@ -26,12 +28,13 @@ export function TeamsScreen() {
 
   if (loading && !data) return <MinionScreen refreshControl={refreshControl} contentStyle={styles.screen}><TeamsLoadingSkeleton /></MinionScreen>;
   if (error && !data) return <MinionScreen refreshControl={refreshControl} contentStyle={styles.screen}><View style={styles.error}><ErrorState onRetry={refresh} title={error} /></View></MinionScreen>;
-  if (!data?.selected) return <MinionScreen refreshControl={refreshControl} contentStyle={styles.screen}><View style={styles.error}><ErrorState onRetry={refresh} title="둘러볼 팀을 준비하고 있습니다." /></View></MinionScreen>;
+  if (!data?.selected) return <MinionScreen refreshControl={refreshControl} contentStyle={styles.screen}><View style={styles.error}><ErrorState onRetry={refresh} title={copyText("둘러볼 팀을 준비하고 있습니다.")} /></View></MinionScreen>;
 
   return <MinionScreen refreshControl={refreshControl} contentStyle={styles.screen}><TeamsContent data={data} /></MinionScreen>;
 }
 
 function TeamsContent({ data }: { data: MobileTeamsPageDto }) {
+  const copyText = useCopy();
   const router = useRouter();
   const { fonts, theme } = useMinionTheme();
   const selected = data.selected!;
@@ -43,15 +46,15 @@ function TeamsContent({ data }: { data: MobileTeamsPageDto }) {
 
   return (
     <View>
-      <View accessibilityLabel="팀 둘러보기" style={[styles.explorer, { borderBottomColor: theme.border }]}>
-        <Text accessibilityRole="header" style={[styles.explorerTitle, { color: theme.ink, ...fonts.display }]}>팀 둘러보기</Text>
+      <View accessibilityLabel={copyText("팀 둘러보기")} style={[styles.explorer, { borderBottomColor: theme.border }]}>
+        <Text accessibilityRole="header" style={[styles.explorerTitle, { color: theme.ink, ...fonts.display }]}>{copyText("팀 둘러보기")}</Text>
         <ScrollView contentContainerStyle={styles.teamRail} horizontal showsHorizontalScrollIndicator={false}>
           {orderedTeams.map((team) => {
             const active = team.id === selected.team.id;
             const following = followedIds.has(team.id);
             return (
               <Pressable
-                accessibilityLabel={`${team.name} ${team.shortName}`}
+                accessibilityLabel={`${copyText(team.name)} ${team.shortName}`}
                 accessibilityRole="link"
                 accessibilityState={{ selected: active }}
                 aria-current={active ? 'true' : undefined}
@@ -59,7 +62,7 @@ function TeamsContent({ data }: { data: MobileTeamsPageDto }) {
                 onPress={() => router.replace(`/teams?team=${encodeURIComponent(team.fanSiteHost || team.slug)}` as never)}
                 style={({ pressed }) => [styles.teamCard, { backgroundColor: active ? theme.ink : theme.surfaceMuted, opacity: pressed ? 0.82 : 1 }]}
               >
-                {following ? <View accessibilityLabel="팔로잉" style={[styles.following, { backgroundColor: theme.accent }]}><Heart color={theme.accentForeground} fill={theme.accentForeground} size={11} /></View> : null}
+                {following ? <View accessibilityLabel={copyText("팔로잉")} style={[styles.following, { backgroundColor: theme.accent }]}><Heart color={theme.accentForeground} fill={theme.accentForeground} size={11} /></View> : null}
                 <View style={[styles.teamLogoCircle, { backgroundColor: active ? '#ffffff' : theme.surface }]}><TeamLogo plain size={36} team={team} themeAware={!active} /></View>
                 <Text numberOfLines={1} style={[styles.teamShort, { color: active ? theme.surface : theme.text, ...fonts.medium }]}>{team.shortName}</Text>
               </Pressable>
@@ -75,7 +78,7 @@ function TeamsContent({ data }: { data: MobileTeamsPageDto }) {
             <Text numberOfLines={1} style={[styles.selectedName, { color: theme.ink, ...fonts.black }]}>{selected.team.shortName}</Text>
           </View>
           <Pressable accessibilityRole="link" onPress={() => router.navigate(`/fan/${selected.team.fanSiteHost}` as never)} style={({ pressed }) => [styles.fanLink, { backgroundColor: theme.ink, opacity: pressed ? 0.82 : 1 }]}>
-            <Text style={[styles.fanLinkText, { color: theme.surface, ...fonts.medium }]}>팬페이지</Text><ArrowRight color={theme.surface} size={15} />
+            <Text style={[styles.fanLinkText, { color: theme.surface, ...fonts.medium }]}>{copyText("팬페이지")}</Text><ArrowRight color={theme.surface} size={15} />
           </Pressable>
         </View>
         <TeamSocial items={selected.social} />
@@ -86,14 +89,15 @@ function TeamsContent({ data }: { data: MobileTeamsPageDto }) {
 }
 
 function TeamSocial({ items }: { items: NonNullable<MobileTeamsPageDto['selected']>['social'] }) {
+  const copyText = useCopy();
   const { width } = useWindowDimensions();
   const { fonts, theme } = useMinionTheme();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const slides = items.slice(0, 12);
   const cardWidth = (width - 48) / 3;
   return (
-    <View accessibilityLabel="최신 소셜 피드" style={styles.socialSection}>
-      <View style={styles.sectionHeading}><InstagramGlyph color={theme.ink} size={18} /><Text accessibilityRole="header" aria-level={2} style={[styles.sectionTitle, { color: theme.ink, ...fonts.display }]}>최신 소셜 피드</Text></View>
+    <View accessibilityLabel={copyText("최신 소셜 피드")} style={styles.socialSection}>
+      <View style={styles.sectionHeading}><InstagramGlyph color={theme.ink} size={18} /><Text accessibilityRole="header" aria-level={2} style={[styles.sectionTitle, { color: theme.ink, ...fonts.display }]}>{copyText("최신 소셜 피드")}</Text></View>
       {slides.length ? (
         <ScrollView contentContainerStyle={styles.socialRail} horizontal showsHorizontalScrollIndicator={false}>
           {slides.map((item, index) => {
@@ -101,38 +105,41 @@ function TeamSocial({ items }: { items: NonNullable<MobileTeamsPageDto['selected
             return <Pressable accessibilityLabel={item.title || `@${item.ownerName}`} accessibilityRole="button" key={item.id} onPress={() => setOpenIndex(index)} style={[styles.socialCard, { backgroundColor: theme.surfaceMuted, width: cardWidth }]}>{uri ? <Image contentFit="cover" source={{ uri }} style={StyleSheet.absoluteFill} transition={150} /> : null}<InstagramGlyph color="#ffffff" size={16} style={styles.instagramMark} /></Pressable>;
           })}
         </ScrollView>
-      ) : <TeamEmpty title="아직 보여줄 소셜 피드가 없습니다." detail="새 게시물이 잡히면 팬 홈에 먼저 띄워둘게요." />}
+      ) : <TeamEmpty title={copyText("아직 보여줄 소셜 피드가 없습니다.")} detail="새 게시물이 잡히면 팬 홈에 먼저 띄워둘게요." />}
       {openIndex !== null ? <FanInstagramModal items={items} onClose={() => setOpenIndex(null)} startIndex={openIndex} /> : null}
     </View>
   );
 }
 
 function TeamVideos({ teamSlug, videos }: { teamSlug: string; videos: NonNullable<MobileTeamsPageDto['selected']>['videos'] }) {
+  const copyText = useCopy();
   const router = useRouter();
   const { width } = useWindowDimensions();
   const { fonts, theme } = useMinionTheme();
   const cardWidth = (width - 32) / 1.18;
   return (
-    <View accessibilityLabel="최신 영상" style={styles.videoSection}>
-      <View style={styles.sectionHeading}><Play color={theme.ink} size={18} /><Text accessibilityRole="header" aria-level={2} style={[styles.sectionTitle, { color: theme.ink, ...fonts.display }]}>최신 영상</Text></View>
+    <View accessibilityLabel={copyText("최신 영상")} style={styles.videoSection}>
+      <View style={styles.sectionHeading}><Play color={theme.ink} size={18} /><Text accessibilityRole="header" aria-level={2} style={[styles.sectionTitle, { color: theme.ink, ...fonts.display }]}>{copyText("최신 영상")}</Text></View>
       {videos.length ? (
         <ScrollView contentContainerStyle={styles.videoRail} horizontal showsHorizontalScrollIndicator={false}>
           {videos.slice(0, 12).map((video) => <Pressable accessibilityLabel={`${video.title} ${video.channelName ?? ''}`} accessibilityRole="link" key={video.id} onPress={() => router.navigate(`/fan/${teamSlug}/videos` as never)} style={{ width: cardWidth }}><FanVideoThumbnail compact item={video} /></Pressable>)}
         </ScrollView>
-      ) : <TeamEmpty title="등록된 영상이 없습니다." />}
+      ) : <TeamEmpty title={copyText("등록된 영상이 없습니다.")} />}
     </View>
   );
 }
 
 function TeamEmpty({ detail, title }: { detail?: string; title: string }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
-  return <View style={[styles.empty, { borderColor: theme.border }]}><Text style={{ color: theme.ink, ...fonts.medium, fontSize: 16, lineHeight: 24, textAlign: 'center' }}>{title}</Text>{detail ? <Text style={{ color: theme.muted, ...minionType('body', fonts, 'compact'), textAlign: 'center' }}>{detail}</Text> : null}</View>;
+  return <View style={[styles.empty, { borderColor: theme.border }]}><Text style={{ color: theme.ink, ...fonts.medium, fontSize: 16, lineHeight: 24, textAlign: 'center' }}>{copyText(title)}</Text>{detail ? <Text style={{ color: theme.muted, ...minionType('body', fonts, 'compact'), textAlign: 'center' }}>{copyText(detail)}</Text> : null}</View>;
 }
 
 function TeamsLoadingSkeleton() {
+  const copyText = useCopy();
   const { theme } = useMinionTheme();
   const block = { backgroundColor: theme.surfaceMuted };
-  return <View accessibilityLabel="팀 정보를 불러오는 중"><View style={[styles.explorer, { borderBottomColor: theme.border }]}><View style={[styles.skeletonTitle, block]} /><ScrollView contentContainerStyle={styles.teamRail} horizontal showsHorizontalScrollIndicator={false}>{Array.from({ length: 6 }, (_, index) => <View key={index} style={[styles.teamCard, block]}><View style={[styles.teamLogoCircle, { backgroundColor: theme.card }]} /><View style={[styles.skeletonShort, { backgroundColor: theme.card }]} /></View>)}</ScrollView></View><View style={styles.body}><View style={[styles.selectedCard, block]} /><View style={styles.socialSection}><View style={[styles.skeletonHeading, block]} /><View style={styles.skeletonSocialRow}>{Array.from({ length: 3 }, (_, index) => <View key={index} style={[styles.skeletonSocial, block]} />)}</View></View><View style={styles.videoSection}><View style={[styles.skeletonHeading, block]} /><View style={[styles.skeletonVideo, block]} /></View></View></View>;
+  return <View accessibilityLabel={copyText("팀 정보를 불러오는 중")}><View style={[styles.explorer, { borderBottomColor: theme.border }]}><View style={[styles.skeletonTitle, block]} /><ScrollView contentContainerStyle={styles.teamRail} horizontal showsHorizontalScrollIndicator={false}>{Array.from({ length: 6 }, (_, index) => <View key={index} style={[styles.teamCard, block]}><View style={[styles.teamLogoCircle, { backgroundColor: theme.card }]} /><View style={[styles.skeletonShort, { backgroundColor: theme.card }]} /></View>)}</ScrollView></View><View style={styles.body}><View style={[styles.selectedCard, block]} /><View style={styles.socialSection}><View style={[styles.skeletonHeading, block]} /><View style={styles.skeletonSocialRow}>{Array.from({ length: 3 }, (_, index) => <View key={index} style={[styles.skeletonSocial, block]} />)}</View></View><View style={styles.videoSection}><View style={[styles.skeletonHeading, block]} /><View style={[styles.skeletonVideo, block]} /></View></View></View>;
 }
 
 const styles = StyleSheet.create({

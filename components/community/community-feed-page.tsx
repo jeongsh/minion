@@ -1,3 +1,4 @@
+import { Copy } from "@/components/i18n";
 import { headers } from "next/headers";
 
 import { calendarMonthRange } from "@/lib/calendar/range";
@@ -69,7 +70,7 @@ export async function CommunityFeedPage({
   if (scope === "team") {
     return (
       <main className="community-neutral fan-page-container flex flex-col gap-5 pb-7 pt-0 md:py-9" style={{ ["--tp" as string]: "var(--team-primary, #6158ff)" }}>
-        <h1 className="sr-only">{title ?? "커뮤니티"}</h1>
+        <h1 className="sr-only"><Copy source={title ?? "커뮤니티"} /></h1>
         <CelebrationBanner events={todayCelebrations} action="write" />
         <CommunityContentLayout adsEnabled={!search && [...postPage.posts, ...postPage.notices].some((post) => !post.blindedAt)}>
           <div className="flex min-w-0 flex-col">
@@ -84,7 +85,7 @@ export async function CommunityFeedPage({
   return (
     <main className="subpage community-neutral min-h-screen">
       <div className="layout-wide flex flex-col gap-5 pb-6 sm:py-8">
-        <h1 className="sr-only">{title ?? "커뮤니티"}</h1>
+        <h1 className="sr-only"><Copy source={title ?? "커뮤니티"} /></h1>
         <CommunityContentLayout adsEnabled={!search && [...postPage.posts, ...postPage.notices].some((post) => !post.blindedAt)}>
           <div className="flex min-w-0 flex-col">
             <CommunityDirectoryNav favoriteTeamId={favoriteTeamId} followedTeamIds={followedTeamIds} scope={scope} teamSlug={teamSlug} teams={communityTeams} />

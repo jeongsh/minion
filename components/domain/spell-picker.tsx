@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
 import { ControlledDialog, dialogBodyClassName, DialogSheetHeader } from "@/components/responsive/adaptive-dialog";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
@@ -22,6 +23,7 @@ export function SpellPicker({
   slotLabel?: string;
   className?: string;
 }) {
+  const copyText = useCopy();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const dialogId = useId();
@@ -51,7 +53,7 @@ export function SpellPicker({
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={open ? dialogId : undefined}
-        aria-label={value ? `${slotLabel ?? "스펠"} ${selectedName}` : `${slotLabel ?? "스펠"} 선택`}
+        aria-label={value ? `${slotLabel ?? "스펠"} ${selectedName}` : copyText("{0} 선택", [copyText(slotLabel ?? "스펠")])}
         onClick={() => setOpen(true)}
         className={`relative h-10 w-10 shrink-0 overflow-hidden rounded-md border border-border bg-background transition hover:border-accent hover:ring-2 hover:ring-accent/30 ${className}`}
       >
@@ -66,8 +68,8 @@ export function SpellPicker({
 
       {open ? (
         <div id={dialogId}>
-          <ControlledDialog open={open} onClose={() => { setOpen(false); setQuery(""); }} ariaLabel={"스펠 선택"} panelClassName="sm:max-w-md">
-            <DialogSheetHeader onClose={() => { setOpen(false); setQuery(""); }} title={"스펠 선택"} />
+          <ControlledDialog open={open} onClose={() => { setOpen(false); setQuery(""); }} ariaLabel={copyText("스펠 선택")} panelClassName="sm:max-w-md">
+            <DialogSheetHeader onClose={() => { setOpen(false); setQuery(""); }} title={copyText("스펠 선택")} />
             <div className={dialogBodyClassName}>
               <div className="mb-4">
                 <div className="flex items-center gap-3">
@@ -76,7 +78,7 @@ export function SpellPicker({
                     type="search"
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
-                    placeholder="스펠 이름 검색"
+                    placeholder={copyText("스펠 이름 검색")}
                     className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm font-semibold text-foreground outline-none ring-accent focus:ring-2"
                   />
                   <button
@@ -84,13 +86,13 @@ export function SpellPicker({
                     onClick={() => selectSpell(null)}
                     className="shrink-0 rounded-md border border-border px-3 py-2 text-sm font-semibold text-muted hover:bg-background"
                   >
-                    선택 해제
+                    {copyText("선택 해제")}
                   </button>
                 </div>
               </div>
               <div>
                 {filtered.length === 0 ? (
-                  <p className="py-8 text-center text-sm text-muted">검색 결과가 없습니다.</p>
+                  <p className="py-8 text-center text-sm text-muted">{copyText("검색 결과가 없습니다.")}</p>
                 ) : (
                   <ul className="grid gap-1">
                     {filtered.map((spell) => (

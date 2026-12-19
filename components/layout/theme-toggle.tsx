@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
 import { useEffect, useState } from "react";
 
 import { SegmentedToggle } from "@/components/ui/tabs";
@@ -27,6 +28,7 @@ export function saveTheme(theme: ThemeMode) {
 
 // 모바일 헤더에서 뺀 색상 모드 전환을 마이 화면에서 제공한다.
 export function ThemeModeToggle() {
+  const copyText = useCopy();
   const [theme, setTheme] = useState<ThemeMode>("light");
 
   useEffect(() => {
@@ -40,7 +42,7 @@ export function ThemeModeToggle() {
     <SegmentedToggle
       items={[{ key: "light", label: "라이트" }, { key: "dark", label: "다크" }]}
       activeKey={theme}
-      ariaLabel="색상 모드"
+      ariaLabel={copyText("색상 모드")}
       onSelect={(next) => {
         saveTheme(next);
         setTheme(next);

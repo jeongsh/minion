@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import * as ImagePicker from 'expo-image-picker';
 import * as Crypto from 'expo-crypto';
 import BarChart3 from 'lucide-react-native/icons/chart-column';
@@ -109,9 +110,9 @@ function imageHtml(node: TiptapNode) {
   return `<div class="image-shell" contenteditable="false" data-image-shell="true" data-align="${align}" data-aspect-ratio="${aspectRatio}"><div class="image-frame"><div class="image-toolbar">${IMAGE_ALIGNMENT_BUTTONS}</div><img src="${src}" alt="${alt}" style="width:${width}px"><i class="resize-handle"></i></div></div>`;
 }
 
-function youtubeHtml(srcValue: string) {
+function youtubeHtml(copyText: ReturnType<typeof useCopy>, srcValue: string) {
   const src = escapeHtml(srcValue);
-  return `<div class="media-block youtube-block" contenteditable="false" data-youtube-url="${src}"><iframe src="${src}" title="YouTube 영상" frameborder="0" allowfullscreen></iframe><p>YOU\u00b7TUBE</p></div>`;
+  return `<div class="media-block youtube-block" contenteditable="false" data-youtube-url="${src}"><iframe src="${src}" title="${escapeHtml(copyText('YouTube 영상'))}" frameborder="0" allowfullscreen></iframe><p>YOU\u00b7TUBE</p></div>`;
 }
 
 function videoHtml(srcValue: string) {
@@ -119,41 +120,41 @@ function videoHtml(srcValue: string) {
   return `<div class="media-block video-block" contenteditable="false" data-video-src="${src}"><video src="${src}" controls playsinline preload="metadata"></video></div>`;
 }
 
-function embedHtml(urlValue: string, typeValue: string) {
+function embedHtml(copyText: ReturnType<typeof useCopy>, urlValue: string, typeValue: string) {
   const url = escapeHtml(urlValue);
   const type = escapeHtml(typeValue);
-  const label = type === 'instagram' ? 'Instagram' : type === 'twitter' ? 'X 게시물' : 'SNS 게시물';
+  const label = type === 'instagram' ? 'Instagram' : copyText(type === 'twitter' ? 'X 게시물' : 'SNS 게시물');
   return `<div class="media-block sns-block" contenteditable="false" data-embed-url="${url}" data-embed-type="${type}"><b>${label}</b><span>${url}</span></div>`;
 }
 
-function pollHtml(idValue: string, questionValue: string, optionValues: { id: string; label: string }[]) {
+function pollHtml(copyText: ReturnType<typeof useCopy>, idValue: string, questionValue: string, optionValues: { id: string; label: string }[]) {
   const id = escapeHtml(idValue);
   const question = escapeHtml(questionValue);
   const options = escapeHtml(JSON.stringify(optionValues));
   const rows = optionValues.map((option) => `<div class="poll-option"><span>${escapeHtml(option.label)}</span></div>`).join('');
-  return `<div class="poll-block" contenteditable="false" data-poll-id="${id}" data-poll-question="${question}" data-poll-options="${options}"><div class="poll-heading"><b>${question}</b></div>${rows}<small>선택지는 최대 ${MAX_POLL_OPTIONS}개까지 추가할 수 있어요.</small></div>`;
+  return `<div class="poll-block" contenteditable="false" data-poll-id="${id}" data-poll-question="${question}" data-poll-options="${options}"><div class="poll-heading"><b>${question}</b></div>${rows}<small>${escapeHtml(copyText('선택지는 최대 {0}개까지 추가할 수 있어요.', [MAX_POLL_OPTIONS]))}</small></div>`;
 }
 
-function blockHtml(node: TiptapNode): string {
-  const children = node.content?.map((item) => ['paragraph', 'heading', 'bulletList', 'orderedList', 'listItem', 'blockquote', 'codeBlock'].includes(item.type) ? blockHtml(item) : inlineHtml(item)).join('') ?? '';
+function blockHtml(copyText: ReturnType<typeof useCopy>, node: TiptapNode): string {
+  const children = node.content?.map((item) => ['paragraph', 'heading', 'bulletList', 'orderedList', 'listItem', 'blockquote', 'codeBlock'].includes(item.type) ? blockHtml(copyText, item) : inlineHtml(item)).join('') ?? '';
   if (node.type === 'paragraph') return `<p>${children || '<br>'}</p>`;
   if (node.type === 'heading') return `<h${Number(node.attrs?.level ?? 2)}>${children}</h${Number(node.attrs?.level ?? 2)}>`;
-  if (node.type === 'bulletList') return `<ul>${node.content?.map(blockHtml).join('') ?? ''}</ul>`;
-  if (node.type === 'orderedList') return `<ol>${node.content?.map(blockHtml).join('') ?? ''}</ol>`;
-  if (node.type === 'listItem') return `<li>${node.content?.map(blockHtml).join('') ?? ''}</li>`;
-  if (node.type === 'blockquote') return `<blockquote>${node.content?.map(blockHtml).join('') ?? ''}</blockquote>`;
+  if (node.type === 'bulletList') return `<ul>${node.content?.map(child => blockHtml(copyText, child)).join('') ?? ''}</ul>`;
+  if (node.type === 'orderedList') return `<ol>${node.content?.map(child => blockHtml(copyText, child)).join('') ?? ''}</ol>`;
+  if (node.type === 'listItem') return `<li>${node.content?.map(child => blockHtml(copyText, child)).join('') ?? ''}</li>`;
+  if (node.type === 'blockquote') return `<blockquote>${node.content?.map(child => blockHtml(copyText, child)).join('') ?? ''}</blockquote>`;
   if (node.type === 'codeBlock') return `<pre>${escapeHtml(node.content?.map((item) => item.text ?? '').join('') ?? '')}</pre>`;
   if (node.type === 'horizontalRule') return '<hr>';
   if (node.type === 'image' || node.type === 'imageResize') return imageHtml(node);
   if (node.type === 'video') return videoHtml(String(node.attrs?.src ?? ''));
-  if (node.type === 'youtube') return youtubeHtml(String(node.attrs?.src ?? ''));
-  if (node.type === 'embed') return embedHtml(String(node.attrs?.url ?? node.attrs?.src ?? ''), String(node.attrs?.type ?? 'generic'));
-  if (node.type === 'poll') return pollHtml(String(node.attrs?.pollId ?? ''), String(node.attrs?.question ?? ''), Array.isArray(node.attrs?.options) ? node.attrs.options as { id: string; label: string }[] : []);
+  if (node.type === 'youtube') return youtubeHtml(copyText, String(node.attrs?.src ?? ''));
+  if (node.type === 'embed') return embedHtml(copyText, String(node.attrs?.url ?? node.attrs?.src ?? ''), String(node.attrs?.type ?? 'generic'));
+  if (node.type === 'poll') return pollHtml(copyText, String(node.attrs?.pollId ?? ''), String(node.attrs?.question ?? ''), Array.isArray(node.attrs?.options) ? node.attrs.options as { id: string; label: string }[] : []);
   return children;
 }
 
-function initialHtml(document: TiptapDocument) {
-  return document.content?.map(blockHtml).join('') || '<p><br></p>';
+function initialHtml(copyText: ReturnType<typeof useCopy>, document: TiptapDocument) {
+  return document.content?.map(child => blockHtml(copyText, child)).join('') || '<p><br></p>';
 }
 
 function imageCount(document: TiptapDocument) {
@@ -177,6 +178,7 @@ function videoCount(document: TiptapDocument) {
 }
 
 export const CommunityRichEditor = forwardRef<CommunityRichEditorHandle, Props>(function CommunityRichEditor({ allowEmbeds, allowMedia, characterCount, characterLimit, maxImages, miniconPacks, onChange, value }, ref) {
+  const copyText = useCopy();
   const webView = useRef<WebView>(null);
   const pendingFlushes = useRef(new Map<string, { resolve: (document: TiptapDocument) => void; timer: ReturnType<typeof setTimeout> }>());
   const valueRef = useRef(value);
@@ -193,7 +195,7 @@ export const CommunityRichEditor = forwardRef<CommunityRichEditorHandle, Props>(
   const [pollOpen, setPollOpen] = useState(false);
   const [poll, setPoll] = useState<PollDraft>(emptyPoll);
   const [miniconOpen, setMiniconOpen] = useState(false);
-  const html = useMemo(() => editorHtml(initialHtml(initial), { accent: theme.accent, background: theme.surface, border: theme.border, color: theme.text, ink: theme.ink, muted: theme.muted, mutedSurface: theme.surfaceMuted }), [initial, theme.accent, theme.border, theme.ink, theme.muted, theme.surface, theme.surfaceMuted, theme.text]);
+  const html = useMemo(() => editorHtml(copyText, initialHtml(copyText, initial), { accent: theme.accent, background: theme.surface, border: theme.border, color: theme.text, ink: theme.ink, muted: theme.muted, mutedSurface: theme.surfaceMuted }), [copyText, initial, theme.accent, theme.border, theme.ink, theme.muted, theme.surface, theme.surfaceMuted, theme.text]);
   const command = (name: string, arg: unknown = '') => webView.current?.injectJavaScript(`window.minionCommand(${JSON.stringify(name)},${JSON.stringify(arg)});true;`);
 
   useImperativeHandle(ref, () => ({
@@ -218,7 +220,7 @@ export const CommunityRichEditor = forwardRef<CommunityRichEditorHandle, Props>(
     if (uploading) return;
     const remainingImages = Math.max(0, maxImages - imageCount(value));
     const remainingVideos = allowEmbeds ? Math.max(0, MAX_COMMUNITY_VIDEOS - videoCount(value)) : 0;
-    if (remainingImages === 0 && remainingVideos === 0) { Alert.alert(`이미지는 ${maxImages}장까지 첨부할 수 있습니다.`); return; }
+    if (remainingImages === 0 && remainingVideos === 0) { Alert.alert(copyText("이미지는 {0}장까지 첨부할 수 있습니다.", [maxImages])); return; }
     const selectionLimit = remainingImages + remainingVideos;
     command('rememberUpload');
     setUploading(true);
@@ -227,10 +229,10 @@ export const CommunityRichEditor = forwardRef<CommunityRichEditorHandle, Props>(
       if (result.canceled || result.assets.length === 0) return;
       const videos = result.assets.filter((asset) => asset.type === 'video');
       const images = result.assets.filter((asset) => asset.type !== 'video');
-      if (images.some((asset) => (asset.fileSize ?? 0) > 20 * 1024 * 1024)) { Alert.alert('이미지는 한 장당 20MB 이하만 선택할 수 있습니다.'); return; }
-      if (videos.some((asset) => (asset.fileSize ?? 0) > MAX_COMMUNITY_VIDEO_MB * 1024 * 1024)) { Alert.alert(`동영상은 ${MAX_COMMUNITY_VIDEO_MB}MB 이하만 첨부할 수 있습니다.`); return; }
-      if (images.length > remainingImages) Alert.alert(`이미지는 ${maxImages}장까지 첨부할 수 있습니다.`);
-      if (videos.length > remainingVideos) Alert.alert(`동영상은 ${MAX_COMMUNITY_VIDEOS}개까지 첨부할 수 있습니다.`);
+      if (images.some((asset) => (asset.fileSize ?? 0) > 20 * 1024 * 1024)) { Alert.alert(copyText('이미지는 한 장당 20MB 이하만 선택할 수 있습니다.')); return; }
+      if (videos.some((asset) => (asset.fileSize ?? 0) > MAX_COMMUNITY_VIDEO_MB * 1024 * 1024)) { Alert.alert(copyText("동영상은 {0}MB 이하만 첨부할 수 있습니다.", [MAX_COMMUNITY_VIDEO_MB])); return; }
+      if (images.length > remainingImages) Alert.alert(copyText("이미지는 {0}장까지 첨부할 수 있습니다.", [maxImages]));
+      if (videos.length > remainingVideos) Alert.alert(copyText("동영상은 {0}개까지 첨부할 수 있습니다.", [MAX_COMMUNITY_VIDEOS]));
       const queue = new Set([...images.slice(0, remainingImages), ...videos.slice(0, remainingVideos)]);
       if (queue.size === 0) return;
       for (const asset of result.assets) {
@@ -249,7 +251,7 @@ export const CommunityRichEditor = forwardRef<CommunityRichEditorHandle, Props>(
         const uploaded = await uploadMobileApi<MobileCommunityUploadDto>('/api/mobile/v1/community/upload', formData);
         command('finishImageUpload', { aspectRatio: uploaded.width > 0 && uploaded.height > 0 ? uploaded.width / uploaded.height : 0, src: uploaded.url, width: Math.min(uploaded.width || 760, 760) });
       }
-    } catch (caught) { Alert.alert(caught instanceof Error ? caught.message : '파일을 업로드하지 못했습니다.'); }
+    } catch (caught) { Alert.alert(caught instanceof Error ? copyText(caught.message) : copyText('파일을 업로드하지 못했습니다.')); }
     finally { command('clearUpload'); setUploading(false); }
   };
 
@@ -277,7 +279,7 @@ export const CommunityRichEditor = forwardRef<CommunityRichEditorHandle, Props>(
     if (linkMode === 'youtube') {
       const match = value.match(/(?:youtube\.com\/(?:[^/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?/\s]{11})/i);
       const videoId = match?.[1] ?? (value.length === 11 && !value.includes('/') ? value : '');
-      if (!videoId) { Alert.alert('유효한 YouTube URL을 입력해 주세요.'); return; }
+      if (!videoId) { Alert.alert(copyText('유효한 YouTube URL을 입력해 주세요.')); return; }
       command('insertYoutube', `https://www.youtube.com/embed/${videoId}`);
     } else {
       try {
@@ -285,7 +287,7 @@ export const CommunityRichEditor = forwardRef<CommunityRichEditorHandle, Props>(
         if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error();
         const type = parsed.hostname.includes('instagram.com') ? 'instagram' : parsed.hostname.includes('twitter.com') || parsed.hostname.includes('x.com') ? 'twitter' : 'generic';
         command('insertEmbed', { type, url: parsed.toString() });
-      } catch { Alert.alert('유효한 URL을 입력해 주세요.'); return; }
+      } catch { Alert.alert(copyText('유효한 URL을 입력해 주세요.')); return; }
     }
     closeLink();
   };
@@ -293,19 +295,19 @@ export const CommunityRichEditor = forwardRef<CommunityRichEditorHandle, Props>(
   const openNewPoll = () => { setFormatOpen(false); setPoll(emptyPoll()); setPollOpen(true); };
   const insertMinicon = (item: MobileMiniconItem) => {
     if (imageCount(valueRef.current) >= maxImages) {
-      Alert.alert(`이미지와 미니콘은 합쳐서 ${maxImages}장까지 넣을 수 있습니다.`);
+      Alert.alert(copyText("이미지와 미니콘은 합쳐서 {0}장까지 넣을 수 있습니다.", [maxImages]));
       return;
     }
     const src = resolveApiAssetUrl(item.imageUrl) ?? item.imageUrl;
-    command('insertImage', { alt: `${item.packName} ${item.name} 미니콘`, aspectRatio: 1, src, width: 200 });
+    command('insertImage', { alt: copyText("{0} {1} 미니콘", [item.packName, item.name]), aspectRatio: 1, src, width: 200 });
     void rememberMiniconUse(item.id);
     setMiniconOpen(false);
   };
   const savePoll = () => {
     const question = poll.question.trim();
     const options = poll.options.map((option) => ({ ...option, label: option.label.trim() })).filter((option) => Boolean(option.label));
-    if (!question) { Alert.alert('질문을 입력해 주세요.'); return; }
-    if (options.length < 2) { Alert.alert('선택지를 2개 이상 입력해 주세요.'); return; }
+    if (!question) { Alert.alert(copyText('질문을 입력해 주세요.')); return; }
+    if (options.length < 2) { Alert.alert(copyText('선택지를 2개 이상 입력해 주세요.')); return; }
     const pollId = poll.id ?? newId();
     command(poll.id ? 'updatePoll' : 'insertPoll', { pollId, question, options });
     setPollOpen(false); setPoll(emptyPoll());
@@ -315,43 +317,45 @@ export const CommunityRichEditor = forwardRef<CommunityRichEditorHandle, Props>(
 
   return (
     <View style={[styles.root, { backgroundColor: theme.surface }]}>
-      <WebView accessibilityLabel="내용" allowsInlineMediaPlayback automaticallyAdjustContentInsets={false} javaScriptEnabled keyboardDisplayRequiresUserAction={false} onMessage={onMessage} originWhitelist={['*']} ref={webView} scrollEnabled source={{ html }} style={[styles.webView, { backgroundColor: theme.surface }]} />
+      <WebView accessibilityLabel={copyText("내용")} allowsInlineMediaPlayback automaticallyAdjustContentInsets={false} javaScriptEnabled keyboardDisplayRequiresUserAction={false} onMessage={onMessage} originWhitelist={['*']} ref={webView} scrollEnabled source={{ html }} style={[styles.webView, { backgroundColor: theme.surface }]} />
 
       {formatOpen ? <View style={[styles.formatPanel, { backgroundColor: theme.surface, borderColor: theme.border, bottom: 64 + bottomInset }]}>
-        <Tool compact label="굵게" onPress={() => command('bold')}><Bold color={theme.text} size={18} /></Tool><Tool compact label="기울임" onPress={() => command('italic')}><Italic color={theme.text} size={18} /></Tool><Tool compact label="밑줄" onPress={() => command('underline')}><Underline color={theme.text} size={18} /></Tool><Tool compact label="취소선" onPress={() => command('strikeThrough')}><Strikethrough color={theme.text} size={18} /></Tool><View style={[styles.formatDivider, { backgroundColor: theme.border }]} /><Tool compact label="글머리 목록" onPress={() => command('insertUnorderedList')}><List color={theme.text} size={18} /></Tool><Tool compact label="번호 목록" onPress={() => command('insertOrderedList')}><ListOrdered color={theme.text} size={18} /></Tool><FormatColorTool color="#000000" label="글자색" onPress={() => setPalette('text')}><Type color={theme.text} size={16} /></FormatColorTool><FormatColorTool color="transparent" label="배경색" onPress={() => setPalette('highlight')}><Highlighter color={theme.text} size={16} /></FormatColorTool>
+        <Tool compact label={copyText("굵게")} onPress={() => command('bold')}><Bold color={theme.text} size={18} /></Tool><Tool compact label={copyText("기울임")} onPress={() => command('italic')}><Italic color={theme.text} size={18} /></Tool><Tool compact label={copyText("밑줄")} onPress={() => command('underline')}><Underline color={theme.text} size={18} /></Tool><Tool compact label={copyText("취소선")} onPress={() => command('strikeThrough')}><Strikethrough color={theme.text} size={18} /></Tool><View style={[styles.formatDivider, { backgroundColor: theme.border }]} /><Tool compact label={copyText("글머리 목록")} onPress={() => command('insertUnorderedList')}><List color={theme.text} size={18} /></Tool><Tool compact label={copyText("번호 목록")} onPress={() => command('insertOrderedList')}><ListOrdered color={theme.text} size={18} /></Tool><FormatColorTool color="#000000" label={copyText("글자색")} onPress={() => setPalette('text')}><Type color={theme.text} size={16} /></FormatColorTool><FormatColorTool color="transparent" label={copyText("배경색")} onPress={() => setPalette('highlight')}><Highlighter color={theme.text} size={16} /></FormatColorTool>
       </View> : null}
 
       {miniconOpen ? <MiniconPicker bottom={60 + bottomInset} doubleMode={false} onSelect={insertMinicon} packs={miniconPacks} selectedIds={[]} showDoubleMode={false} /> : null}
 
-      <Text style={[styles.count, { color: characterCount > characterLimit ? '#ef4444' : theme.muted, ...fonts.regular }]}>{characterCount.toLocaleString('ko-KR')}/{characterLimit.toLocaleString('ko-KR')}자</Text>
+      <Text style={[styles.count, { color: characterCount > characterLimit ? '#ef4444' : theme.muted, ...fonts.regular }]}>{characterCount.toLocaleString('ko-KR')}/{characterLimit.toLocaleString('ko-KR')}{copyText("자")}</Text>
       <View style={[styles.toolbar, { backgroundColor: theme.surface, borderColor: theme.border, height: 54 + bottomInset, paddingBottom: bottomInset }]}>
-        {allowMedia ? <><Tool disabled={uploading} label={uploading ? '업로드 중' : allowEmbeds ? '사진, 동영상 첨부' : '이미지 첨부'} onPress={() => void pickImage()}>{uploading ? <ActivityIndicator color={theme.accent} size="small" /> : <ImageIcon color={theme.text} size={18} />}</Tool>{allowEmbeds ? <><Tool label="YouTube 영상 첨부" onPress={() => openLink('youtube')}><Video color={theme.text} size={18} /></Tool><Tool label="SNS 게시물 첨부" onPress={() => openLink('sns')}><Share2 color={theme.text} size={18} /></Tool></> : null}<Tool label="투표 추가" onPress={openNewPoll}><BarChart3 color={theme.text} size={18} /></Tool></> : null}
-        {miniconPacks.length > 0 ? <Tool active={miniconOpen} label="미니콘 넣기" onPress={() => { setFormatOpen(false); Keyboard.dismiss(); setMiniconOpen((open) => !open); }}><Sticker color={toolColor(miniconOpen)} size={18} /></Tool> : null}
-        <Tool active={formatOpen} label="텍스트 서식" onPress={() => setFormatOpen((open) => !open)}><Text style={{ color: toolColor(formatOpen), ...fonts.medium, fontSize: 16, lineHeight: 18 }}>Aa</Text></Tool><View style={[styles.toolDivider, { backgroundColor: theme.border }]} /><Tool label="실행 취소" onPress={() => command('undo')}><Undo color={theme.text} size={18} /></Tool><Tool label="다시 실행" onPress={() => command('redo')}><Redo color={theme.text} size={18} /></Tool>
+        {allowMedia ? <><Tool disabled={uploading} label={uploading ? copyText("업로드 중") : allowEmbeds ? copyText("사진, 동영상 첨부") : copyText("이미지 첨부")} onPress={() => void pickImage()}>{uploading ? <ActivityIndicator color={theme.accent} size="small" /> : <ImageIcon color={theme.text} size={18} />}</Tool>{allowEmbeds ? <><Tool label={copyText("YouTube 영상 첨부")} onPress={() => openLink('youtube')}><Video color={theme.text} size={18} /></Tool><Tool label={copyText("SNS 게시물 첨부")} onPress={() => openLink('sns')}><Share2 color={theme.text} size={18} /></Tool></> : null}<Tool label={copyText("투표 추가")} onPress={openNewPoll}><BarChart3 color={theme.text} size={18} /></Tool></> : null}
+        {miniconPacks.length > 0 ? <Tool active={miniconOpen} label={copyText("미니콘 넣기")} onPress={() => { setFormatOpen(false); Keyboard.dismiss(); setMiniconOpen((open) => !open); }}><Sticker color={toolColor(miniconOpen)} size={18} /></Tool> : null}
+        <Tool active={formatOpen} label={copyText("텍스트 서식")} onPress={() => setFormatOpen((open) => !open)}><Text style={{ color: toolColor(formatOpen), ...fonts.medium, fontSize: 16, lineHeight: 18 }}>Aa</Text></Tool><View style={[styles.toolDivider, { backgroundColor: theme.border }]} /><Tool label={copyText("실행 취소")} onPress={() => command('undo')}><Undo color={theme.text} size={18} /></Tool><Tool label={copyText("다시 실행")} onPress={() => command('redo')}><Redo color={theme.text} size={18} /></Tool>
       </View>
 
-      <BottomSheet onClose={() => setPalette(null)} open={Boolean(palette)} title={palette === 'highlight' ? '배경색' : '글자색'}><View style={styles.palette}>{(palette === 'highlight' ? ['transparent', '#fef08a', '#bbf7d0', '#bfdbfe', '#fecdd3'] : ['#111827', '#ef4444', '#3b82f6', '#16a34a', '#a855f7']).map((color) => <Pressable accessibilityLabel={color === 'transparent' ? '배경색 제거' : `${color} 색상`} key={color} onPress={() => { command(palette === 'highlight' ? 'highlight' : 'foreColor', color); setPalette(null); }} style={[styles.swatch, { backgroundColor: color === 'transparent' ? theme.surface : color, borderColor: theme.border }]}>{color === 'transparent' ? <Text style={{ color: theme.text, ...fonts.medium, fontSize: 13 }}>없음</Text> : null}</Pressable>)}</View></BottomSheet>
-      <BottomSheet onClose={closeLink} open={linkOpen} scrollable title={linkMode === 'youtube' ? 'YouTube 영상 넣기' : 'SNS 게시물 넣기'}><TextInput autoCapitalize="none" autoCorrect={false} onChangeText={setLinkUrl} onSubmitEditing={insertLink} placeholder={linkMode === 'youtube' ? 'YouTube URL을 붙여넣으세요' : 'Instagram 또는 X URL을 붙여넣으세요'} placeholderTextColor={theme.muted} returnKeyType="done" style={[styles.linkInput, { borderColor: theme.border, color: theme.text, ...fonts.regular }]} value={linkUrl} /><Pressable disabled={!linkUrl.trim()} onPress={insertLink} style={({ pressed }) => [styles.sheetPrimary, { backgroundColor: theme.ink, opacity: !linkUrl.trim() ? 0.4 : pressed ? 0.78 : 1 }]}><Text style={{ color: theme.surface, ...fonts.medium, fontSize: 14 }}>넣기</Text></Pressable></BottomSheet>
-      <BottomSheet onClose={() => { setPollOpen(false); setPoll(emptyPoll()); }} open={pollOpen} scrollable title="투표 만들기">
-        <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 13, marginBottom: 14 }}>질문과 선택지를 입력해 주세요.</Text><Text style={[styles.fieldLabel, { color: theme.text, ...fonts.medium }]}>질문</Text><TextInput maxLength={100} onChangeText={(question) => setPoll((current) => ({ ...current, question }))} placeholder="무엇을 물어볼까요?" placeholderTextColor={theme.muted} style={[styles.pollInput, { borderColor: theme.border, color: theme.text, ...fonts.medium }]} value={poll.question} /><Text style={[styles.fieldLabel, { color: theme.text, ...fonts.medium, marginTop: 14 }]}>선택지</Text>
-        <View style={styles.pollOptions}>{poll.options.map((option, index) => <View key={option.id} style={styles.pollOptionRow}><TextInput maxLength={40} onChangeText={(label) => setPoll((current) => ({ ...current, options: current.options.map((item) => item.id === option.id ? { ...item, label } : item) }))} placeholder={`선택지 ${index + 1}`} placeholderTextColor={theme.muted} style={[styles.pollInput, styles.pollOptionInput, { borderColor: theme.border, color: theme.text, ...fonts.medium }]} value={option.label} />{poll.options.length > 2 ? <Pressable accessibilityLabel={`선택지 ${index + 1} 삭제`} onPress={() => setPoll((current) => ({ ...current, options: current.options.filter((item) => item.id !== option.id) }))} style={styles.removeOption}><X color={theme.muted} size={17} /></Pressable> : null}</View>)}</View>
-        {poll.options.length < MAX_POLL_OPTIONS ? <Pressable onPress={() => setPoll((current) => ({ ...current, options: [...current.options, { id: newId(), label: '' }] }))} style={[styles.addOption, { backgroundColor: theme.surface, borderColor: theme.border }]}><Plus color={theme.text} size={17} /><Text style={{ color: theme.text, ...fonts.medium, fontSize: 14 }}>선택지 추가</Text></Pressable> : null}<View style={[styles.pollActions, { borderTopColor: theme.border }]}>{poll.id ? <Pressable onPress={deletePoll} style={styles.deletePoll}><Text style={{ color: '#ef4444', ...fonts.medium, fontSize: 14 }}>투표 삭제</Text></Pressable> : <View style={styles.deletePoll} />}<Pressable onPress={savePoll} style={[styles.savePoll, { backgroundColor: theme.ink }]}><Text style={{ color: theme.surface, ...fonts.medium, fontSize: 14 }}>{poll.id ? '수정' : '추가'}</Text></Pressable></View>
+      <BottomSheet onClose={() => setPalette(null)} open={Boolean(palette)} title={palette === 'highlight' ? copyText("배경색") : copyText("글자색")}><View style={styles.palette}>{(palette === 'highlight' ? ['transparent', '#fef08a', '#bbf7d0', '#bfdbfe', '#fecdd3'] : ['#111827', '#ef4444', '#3b82f6', '#16a34a', '#a855f7']).map((color) => <Pressable accessibilityLabel={color === 'transparent' ? copyText("배경색 제거") : copyText("{0} 색상", [color])} key={color} onPress={() => { command(palette === 'highlight' ? 'highlight' : 'foreColor', color); setPalette(null); }} style={[styles.swatch, { backgroundColor: color === 'transparent' ? theme.surface : color, borderColor: theme.border }]}>{color === 'transparent' ? <Text style={{ color: theme.text, ...fonts.medium, fontSize: 13 }}>{copyText("없음")}</Text> : null}</Pressable>)}</View></BottomSheet>
+      <BottomSheet onClose={closeLink} open={linkOpen} scrollable title={linkMode === 'youtube' ? copyText("YouTube 영상 넣기") : copyText("SNS 게시물 넣기")}><TextInput autoCapitalize="none" autoCorrect={false} onChangeText={setLinkUrl} onSubmitEditing={insertLink} placeholder={linkMode === 'youtube' ? copyText("YouTube URL을 붙여넣으세요") : copyText("Instagram 또는 X URL을 붙여넣으세요")} placeholderTextColor={theme.muted} returnKeyType="done" style={[styles.linkInput, { borderColor: theme.border, color: theme.text, ...fonts.regular }]} value={linkUrl} /><Pressable disabled={!linkUrl.trim()} onPress={insertLink} style={({ pressed }) => [styles.sheetPrimary, { backgroundColor: theme.ink, opacity: !linkUrl.trim() ? 0.4 : pressed ? 0.78 : 1 }]}><Text style={{ color: theme.surface, ...fonts.medium, fontSize: 14 }}>{copyText("넣기")}</Text></Pressable></BottomSheet>
+      <BottomSheet onClose={() => { setPollOpen(false); setPoll(emptyPoll()); }} open={pollOpen} scrollable title={copyText("투표 만들기")}>
+        <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 13, marginBottom: 14 }}>{copyText("질문과 선택지를 입력해 주세요.")}</Text><Text style={[styles.fieldLabel, { color: theme.text, ...fonts.medium }]}>{copyText("질문")}</Text><TextInput maxLength={100} onChangeText={(question) => setPoll((current) => ({ ...current, question }))} placeholder={copyText("무엇을 물어볼까요?")} placeholderTextColor={theme.muted} style={[styles.pollInput, { borderColor: theme.border, color: theme.text, ...fonts.medium }]} value={poll.question} /><Text style={[styles.fieldLabel, { color: theme.text, ...fonts.medium, marginTop: 14 }]}>{copyText("선택지")}</Text>
+        <View style={styles.pollOptions}>{poll.options.map((option, index) => <View key={option.id} style={styles.pollOptionRow}><TextInput maxLength={40} onChangeText={(label) => setPoll((current) => ({ ...current, options: current.options.map((item) => item.id === option.id ? { ...item, label } : item) }))} placeholder={copyText("선택지 {0}", [index + 1])} placeholderTextColor={theme.muted} style={[styles.pollInput, styles.pollOptionInput, { borderColor: theme.border, color: theme.text, ...fonts.medium }]} value={option.label} />{poll.options.length > 2 ? <Pressable accessibilityLabel={copyText("선택지 {0} 삭제", [index + 1])} onPress={() => setPoll((current) => ({ ...current, options: current.options.filter((item) => item.id !== option.id) }))} style={styles.removeOption}><X color={theme.muted} size={17} /></Pressable> : null}</View>)}</View>
+        {poll.options.length < MAX_POLL_OPTIONS ? <Pressable onPress={() => setPoll((current) => ({ ...current, options: [...current.options, { id: newId(), label: '' }] }))} style={[styles.addOption, { backgroundColor: theme.surface, borderColor: theme.border }]}><Plus color={theme.text} size={17} /><Text style={{ color: theme.text, ...fonts.medium, fontSize: 14 }}>{copyText("선택지 추가")}</Text></Pressable> : null}<View style={[styles.pollActions, { borderTopColor: theme.border }]}>{poll.id ? <Pressable onPress={deletePoll} style={styles.deletePoll}><Text style={{ color: '#ef4444', ...fonts.medium, fontSize: 14 }}>{copyText("투표 삭제")}</Text></Pressable> : <View style={styles.deletePoll} />}<Pressable onPress={savePoll} style={[styles.savePoll, { backgroundColor: theme.ink }]}><Text style={{ color: theme.surface, ...fonts.medium, fontSize: 14 }}>{poll.id ? copyText("수정") : copyText("추가")}</Text></Pressable></View>
       </BottomSheet>
     </View>
   );
 });
 
 function Tool({ active = false, children, compact = false, disabled, label, onPress }: { active?: boolean; children: React.ReactNode; compact?: boolean; disabled?: boolean; label: string; onPress: () => void }) {
+  const copyText = useCopy();
   const { theme } = useMinionTheme();
-  return <Pressable accessibilityLabel={label} accessibilityState={{ selected: active }} disabled={disabled} onPress={onPress} style={({ pressed }) => [compact ? styles.formatTool : styles.tool, active ? { backgroundColor: `${theme.accent}1f` } : pressed ? { backgroundColor: theme.surfaceMuted } : null, disabled ? styles.disabled : null]}>{children}</Pressable>;
+  return <Pressable accessibilityLabel={copyText(label)} accessibilityState={{ selected: active }} disabled={disabled} onPress={onPress} style={({ pressed }) => [compact ? styles.formatTool : styles.tool, active ? { backgroundColor: `${theme.accent}1f` } : pressed ? { backgroundColor: theme.surfaceMuted } : null, disabled ? styles.disabled : null]}>{children}</Pressable>;
 }
 
 function FormatColorTool({ children, color, label, onPress }: { children: React.ReactNode; color: string; label: string; onPress: () => void }) {
+  const copyText = useCopy();
   const { theme } = useMinionTheme();
-  return <Pressable accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [styles.formatColorTool, pressed ? { backgroundColor: theme.surfaceMuted } : null]}>{children}<View style={[styles.formatColorBar, { backgroundColor: color, borderColor: theme.border }]} /></Pressable>;
+  return <Pressable accessibilityLabel={copyText(label)} onPress={onPress} style={({ pressed }) => [styles.formatColorTool, pressed ? { backgroundColor: theme.surfaceMuted } : null]}>{children}<View style={[styles.formatColorBar, { backgroundColor: color, borderColor: theme.border }]} /></Pressable>;
 }
 
-function editorHtml(content: string, colors: { accent: string; background: string; border: string; color: string; ink: string; muted: string; mutedSurface: string }) {
+function editorHtml(copyText: ReturnType<typeof useCopy>, content: string, colors: { accent: string; background: string; border: string; color: string; ink: string; muted: string; mutedSurface: string }) {
   const safeContent = content.replace(/<script/gi, '&lt;script');
   return `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><style>
 @font-face{font-family:Pretendard;src:url('${EDITOR_FONT_URIS.regular}');font-weight:400}@font-face{font-family:Pretendard;src:url('${EDITOR_FONT_URIS.medium}');font-weight:500}@font-face{font-family:Pretendard;src:url('${EDITOR_FONT_URIS.bold}');font-weight:700}*{box-sizing:border-box}html,body{margin:0;background:${colors.background};color:${colors.color};font-family:Pretendard,-apple-system,sans-serif;font-size:16px;line-height:1.75}body{overflow-x:hidden}button,input{font:inherit}#editor{min-height:100vh;padding:16px 0 80px;outline:none;overflow-wrap:anywhere;position:relative}#editor.is-empty:before{content:attr(data-placeholder);color:${colors.muted};left:0;opacity:.72;pointer-events:none;position:absolute;top:16px}p{margin:0 0 8px}h1,h2,h3{margin:12px 0 7px}blockquote{border-left:3px solid ${colors.border};margin:10px 0;padding-left:12px}pre{background:${colors.mutedSurface};border-radius:8px;padding:10px;white-space:pre-wrap}ul,ol{padding-left:24px}hr{border:0;border-top:1px solid ${colors.border}}
@@ -359,7 +363,7 @@ function editorHtml(content: string, colors: { accent: string; background: strin
 .media-block{border:1px solid ${colors.border};border-radius:12px;margin:12px 0;overflow:hidden}.youtube-block{aspect-ratio:16/9;background:#000;position:relative}.video-block{background:#000}.video-block video{display:block;max-height:640px;width:100%}.youtube-block iframe{border:0;height:100%;pointer-events:none;width:100%}.youtube-block p{background:rgba(0,0,0,.68);bottom:8px;color:#fff;font-size:13px;left:8px;margin:0;padding:4px 8px;position:absolute}.sns-block{background:${colors.mutedSurface};display:flex;flex-direction:column;gap:4px;padding:14px}.sns-block b{color:${colors.ink};font-size:14px}.sns-block span{color:${colors.muted};font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .poll-block{background:${colors.background};border:1px solid ${colors.border};border-radius:8px;display:flex;flex-direction:column;gap:8px;margin:14px 0;padding:12px}.poll-heading{margin-bottom:2px}.poll-heading b{color:${colors.ink};font-size:16px;line-height:24px}.poll-option{align-items:center;border:1px solid ${colors.border};border-radius:8px;color:${colors.ink};display:flex;min-height:48px;padding:0 12px}.poll-block small{color:${colors.muted};font-size:13px;line-height:19px;text-align:right}
 ${mediaUploadPlaceholderStyle(colors)}
-</style></head><body><div id="editor" contenteditable="true" data-placeholder="내용을 입력하세요">${safeContent}</div><script>
+</style></head><body><div id="editor" contenteditable="true" data-placeholder="${escapeHtml(copyText('내용을 입력하세요'))}">${safeContent}</div><script>
 const editor=document.getElementById('editor');const fontMap={'1':'13px','2':'14px','3':'16px','4':'18px','5':'24px','6':'32px','7':'40px'};
 function syncEmpty(){editor.classList.toggle('is-empty',!(editor.innerText||'').trim()&&!editor.querySelector('img,.media-block,.poll-block,[data-upload-placeholder]'))}
 function textNode(node){const marks=[];let p=node.parentElement;while(p&&p!==editor){const tag=p.tagName;if(tag==='STRONG'||tag==='B')marks.push({type:'bold'});if(tag==='EM'||tag==='I')marks.push({type:'italic'});if(tag==='S'||tag==='STRIKE')marks.push({type:'strike'});if(tag==='U')marks.push({type:'underline'});if(tag==='CODE')marks.push({type:'code'});if(tag==='A')marks.push({type:'link',attrs:{href:p.getAttribute('href')||''}});const color=p.style.color||(tag==='FONT'?p.getAttribute('color'):'');const fontSize=p.style.fontSize||(tag==='FONT'?fontMap[p.getAttribute('size')||'']:'');if(color||fontSize)marks.push({type:'textStyle',attrs:{color:color||null,fontSize:fontSize||null}});if(p.style.backgroundColor)marks.push({type:'highlight',attrs:{color:p.style.backgroundColor}});p=p.parentElement}return {type:'text',text:node.nodeValue||'',...(marks.length?{marks}:{})}}
@@ -426,9 +430,9 @@ function finishUpload(el){
   uploadBlock=null;
 }
 function imageBlock(data){const shell=document.createElement('div');shell.className='image-shell';shell.contentEditable='false';shell.dataset.imageShell='true';shell.dataset.align='left';shell.dataset.aspectRatio=Number(data.aspectRatio)>0?String(data.aspectRatio):'';shell.innerHTML='<div class="image-frame"><div class="image-toolbar">${IMAGE_ALIGNMENT_BUTTONS}</div><img><i class="resize-handle"></i></div>';const img=shell.querySelector('img');img.src=data.src;img.alt=data.alt||'';img.style.width=Math.max(80,Number(data.width)||760)+'px';return shell}
-function youtubeBlock(src){const el=document.createElement('div');el.className='media-block youtube-block';el.contentEditable='false';el.dataset.youtubeUrl=src;el.innerHTML='<iframe title="YouTube 영상" frameborder="0" allowfullscreen></iframe><p>YOU·TUBE</p>';el.querySelector('iframe').src=src;return el}
-function videoBlock(src){const el=document.createElement('div');el.className='media-block video-block';el.contentEditable='false';el.dataset.videoSrc=src;const video=document.createElement('video');video.src=src;video.controls=true;video.playsInline=true;video.preload='metadata';el.appendChild(video);return el}function embedBlock(data){const el=document.createElement('div');el.className='media-block sns-block';el.contentEditable='false';el.dataset.embedUrl=data.url;el.dataset.embedType=data.type||'generic';const b=document.createElement('b');b.textContent=data.type==='instagram'?'Instagram':data.type==='twitter'?'X 게시물':'SNS 게시물';const span=document.createElement('span');span.textContent=data.url;el.append(b,span);return el}
-function pollBlock(data){const el=document.createElement('div');el.className='poll-block';el.contentEditable='false';el.dataset.pollId=data.pollId;el.dataset.pollQuestion=data.question;el.dataset.pollOptions=JSON.stringify(data.options);el.innerHTML='<div class="poll-heading"><b></b></div>';el.querySelector('.poll-heading b').textContent=data.question;data.options.forEach(option=>{const row=document.createElement('div');row.className='poll-option';const label=document.createElement('span');label.textContent=option.label;row.append(label);el.append(row)});const small=document.createElement('small');small.textContent='선택지는 최대 ${MAX_POLL_OPTIONS}개까지 추가할 수 있어요.';el.append(small);return el}
+function youtubeBlock(src){const el=document.createElement('div');el.className='media-block youtube-block';el.contentEditable='false';el.dataset.youtubeUrl=src;el.innerHTML='<iframe title="${escapeHtml(copyText('YouTube 영상'))}" frameborder="0" allowfullscreen></iframe><p>YOU·TUBE</p>';el.querySelector('iframe').src=src;return el}
+function videoBlock(src){const el=document.createElement('div');el.className='media-block video-block';el.contentEditable='false';el.dataset.videoSrc=src;const video=document.createElement('video');video.src=src;video.controls=true;video.playsInline=true;video.preload='metadata';el.appendChild(video);return el}function embedBlock(data){const el=document.createElement('div');el.className='media-block sns-block';el.contentEditable='false';el.dataset.embedUrl=data.url;el.dataset.embedType=data.type||'generic';const b=document.createElement('b');b.textContent=data.type==='instagram'?'Instagram':data.type==='twitter'?${JSON.stringify(copyText('X 게시물'))}:${JSON.stringify(copyText('SNS 게시물'))};const span=document.createElement('span');span.textContent=data.url;el.append(b,span);return el}
+function pollBlock(data){const el=document.createElement('div');el.className='poll-block';el.contentEditable='false';el.dataset.pollId=data.pollId;el.dataset.pollQuestion=data.question;el.dataset.pollOptions=JSON.stringify(data.options);el.innerHTML='<div class="poll-heading"><b></b></div>';el.querySelector('.poll-heading b').textContent=data.question;data.options.forEach(option=>{const row=document.createElement('div');row.className='poll-option';const label=document.createElement('span');label.textContent=option.label;row.append(label);el.append(row)});const small=document.createElement('small');small.textContent=${JSON.stringify(copyText('선택지는 최대 {0}개까지 추가할 수 있어요.', [MAX_POLL_OPTIONS]))};el.append(small);return el}
 function syncImageToolbar(shell){shell.querySelectorAll('[data-image-align]').forEach(button=>button.classList.toggle('active',button.dataset.imageAlign===shell.dataset.align))}editor.addEventListener('click',event=>{const target=event.target;const shell=target.closest&&target.closest('.image-shell');document.querySelectorAll('.image-shell.selected').forEach(el=>{if(el!==shell)el.classList.remove('selected')});if(shell){shell.classList.add('selected');const alignButton=target.closest('[data-image-align]');if(alignButton)shell.dataset.align=alignButton.dataset.imageAlign;syncImageToolbar(shell);if(alignButton)emit();return}const poll=target.closest&&target.closest('.poll-block');if(poll){let options=[];try{options=JSON.parse(poll.dataset.pollOptions||'[]')}catch{}window.ReactNativeWebView.postMessage(JSON.stringify({type:'poll-edit',id:poll.dataset.pollId,question:poll.dataset.pollQuestion,options}))}});
 editor.addEventListener('pointerdown',event=>{const handle=event.target.closest&&event.target.closest('.resize-handle');if(!handle)return;event.preventDefault();const shell=handle.closest('.image-shell');const img=shell.querySelector('img');const startX=event.clientX,startWidth=img.getBoundingClientRect().width;handle.setPointerCapture(event.pointerId);const move=e=>{img.style.width=Math.max(80,Math.min(editor.clientWidth,startWidth+(e.clientX-startX)))+'px'};const end=e=>{handle.releasePointerCapture(e.pointerId);handle.removeEventListener('pointermove',move);handle.removeEventListener('pointerup',end);emit()};handle.addEventListener('pointermove',move);handle.addEventListener('pointerup',end)});
 let timer;editor.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(emit,80)});
@@ -438,7 +442,7 @@ window.minionCommand=(name,arg)=>{
   if(name==='uploadProgress'){
     if(uploadPlaceholder){
       uploadPlaceholder.dataset.progress=arg+'%';
-      uploadPlaceholder.setAttribute('aria-label','업로드 '+arg+'%');
+      uploadPlaceholder.setAttribute('aria-label',${JSON.stringify(copyText('업로드')+' ')}+arg+'%');
     }
     return;
   }

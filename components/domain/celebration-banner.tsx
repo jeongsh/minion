@@ -1,3 +1,5 @@
+import { calendarEventTitle } from "@/components/domain/calendar-event-title";
+import { useCopy } from "@/components/use-copy";
 import Link from "next/link";
 import type { ReactElement } from "react";
 import { CelebrationSlides } from "@/components/domain/celebration-slides";
@@ -21,28 +23,30 @@ const TYPE_EMOJI: Record<CalendarEvent["type"], string> = {
 export type CelebrationAction = "board" | "write";
 
 /** 윗줄 — 무슨 날인지. */
-function eyebrow(event: CalendarEvent) {
+function eyebrow(event: CalendarEvent, t: ReturnType<typeof useCopy>) {
   if (event.key.split(":")[1] === "a8fb5123-271d-4dd8-8297-0b214a6f356f") {
-    return "데마시아컵 우승";
+    return t("데마시아컵 우승");
   }
   if (event.type === "birthday") {
-    const nth = event.yearsCount ? `${event.yearsCount}번째 ` : "";
-    return `오늘은 ${event.subjectName} 선수의 ${nth}생일!`;
+    return event.yearsCount
+      ? t("오늘은 {0} 선수의 {1}번째 생일!", [event.subjectName, event.yearsCount])
+      : t("오늘은 {0} 선수의 생일!", [event.subjectName]);
   }
   if (event.type === "championship" && event.teamFanSlug === "fox") {
-    return "피어엑스 우승을 축하합니다!";
+    return t("피어엑스 우승을 축하합니다!");
   }
-  return `오늘은 ${event.title}!`;
+  return t("오늘은 {0}!", [calendarEventTitle(event, t)]);
 }
 
 /** 아랫줄 — 어디서 뭘 하면 되는지. */
-function headline(event: CalendarEvent, action: CelebrationAction) {
-  if (action === "write") return "축하 글을 남겨주세요";
+function headline(event: CalendarEvent, action: CelebrationAction, t: ReturnType<typeof useCopy>) {
+  if (action === "write") return t("축하 글을 남겨주세요");
   const where = event.teamShort ?? event.teamName;
-  return where ? `${where} 커뮤니티에서 함께 축하해요` : "커뮤니티에서 함께 축하해요";
+  return where ? t("{0} 커뮤니티에서 함께 축하해요", [t(where)]) : t("커뮤니티에서 함께 축하해요");
 }
 
 function CelebrationCard({ event, action }: { event: CalendarEvent; action: CelebrationAction }) {
+  const t = useCopy();
   const href = action === "write" ? celebrationWriteHref(event) : celebrationBoardHref(event);
   const ctaLabel = action === "write" ? "축하글 쓰기" : "축하하러 가기";
   const isFearxChampionship = event.type === "championship" && event.teamFanSlug === "fox";
@@ -83,10 +87,10 @@ function CelebrationCard({ event, action }: { event: CalendarEvent; action: Cele
           className="block truncate text-[13px] leading-4 sm:text-sm sm:leading-5"
           style={{ color: theme.accent }}
         >
-          {eyebrow(event)}
+          {eyebrow(event, t)}
         </span>
         <span className="block truncate font-paperozi text-sm sm:text-base" style={{ color: theme.foreground }}>
-          {headline(event, action)}
+          {headline(event, action, t)}
         </span>
       </span>
 
@@ -94,7 +98,7 @@ function CelebrationCard({ event, action }: { event: CalendarEvent; action: Cele
         className="flex shrink-0 items-center gap-0.5 rounded-lg bg-white px-2.5 py-2 text-[13px] font-medium sm:px-3.5"
         style={{ color: isFearxChampionship ? theme.foreground : theme.background }}
       >
-        <span className="hidden sm:inline">{ctaLabel}</span>
+        <span className="hidden sm:inline">{t(ctaLabel)}</span>
         <ChevronRight size={14} strokeWidth={2.5} />
       </span>
     </Link>

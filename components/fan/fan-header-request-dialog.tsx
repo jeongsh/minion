@@ -1,5 +1,6 @@
 "use client";
 
+import { Copy, useCopy } from "@/components/i18n";
 import { ImagePlus, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
@@ -35,7 +36,7 @@ function PreviewFrame({
 }) {
   return (
     <div className={`flex min-w-0 flex-col gap-1.5 ${className}`}>
-      <span className="text-[13px] font-medium uppercase tracking-[0.1em] text-[var(--ui-muted)]">{label}</span>
+      <span className="text-[13px] font-medium uppercase tracking-[0.1em] text-[var(--ui-muted)]"><Copy source={label} /></span>
       <div className={`relative w-full overflow-hidden rounded-xl border border-[var(--ui-border)] ${aspect}`}>
         <img src={src} alt="" className="h-full w-full object-cover" style={{ objectPosition }} />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.18)_0%,rgba(0,0,0,0.34)_48%,rgba(0,0,0,0.68)_100%)]" />
@@ -64,6 +65,7 @@ export function FanHeaderRequestDialog({
   trigger: React.ReactNode;
   blockedReason: FanHeaderUploadBlockedReason | null;
 }) {
+  const copyText = useCopy();
   const router = useRouter();
   const { showToast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -76,7 +78,7 @@ export function FanHeaderRequestDialog({
   const blockedMessage = blockedReason ? fanHeaderUploadBlockedMessage(blockedReason) : null;
   const warnings = picked
     ? [
-        picked.width < FAN_HEADER_MIN_WIDTH ? `가로 ${picked.width}px로 권장 ${FAN_HEADER_MIN_WIDTH}px보다 작아요.` : null,
+        picked.width < FAN_HEADER_MIN_WIDTH ? copyText("가로 {0}px로 권장 {1}px보다 작아요.", [picked.width, FAN_HEADER_MIN_WIDTH]) : null,
         picked.width / picked.height < FAN_HEADER_MIN_ASPECT ? "세로 비율이 높아 헤더에서 많이 잘릴 수 있어요." : null,
       ].filter((value): value is string => Boolean(value))
     : [];
@@ -133,7 +135,7 @@ export function FanHeaderRequestDialog({
   }
 
   return (
-    <AdaptiveDialog title={`${teamName} 대문 변경 요청`} trigger={trigger} triggerClassName={triggerClassName} triggerAriaLabel={triggerAriaLabel}>
+    <AdaptiveDialog title={copyText("{0} 대문 변경 요청", [teamName])} trigger={trigger} triggerClassName={triggerClassName} triggerAriaLabel={triggerAriaLabel}>
       <div className="flex flex-col gap-4">
         {blockedMessage ? (
           <p className="rounded-xl border border-[var(--ui-border)] bg-[var(--ui-surface-muted)] px-3.5 py-3 text-[13px] font-semibold text-[var(--ui-text)]">
@@ -142,7 +144,7 @@ export function FanHeaderRequestDialog({
         ) : (
           <>
             <p className="text-[13px] font-medium leading-[1.6] text-[var(--ui-muted)]">
-              올린 이미지는 바로 반영되지 않고 운영진 확인 뒤 투표 공지로 올라갑니다.
+              {copyText("올린 이미지는 바로 반영되지 않고 운영진 확인 뒤 투표 공지로 올라갑니다.")}
             </p>
 
             <input
@@ -163,13 +165,13 @@ export function FanHeaderRequestDialog({
                     <span className="text-sm font-medium leading-none" style={{ color: teamColor }}>
                       {teamName}
                     </span>
-                    <span className="text-[13px] font-medium text-white/85">팬 채널 대문 미리보기</span>
+                    <span className="text-[13px] font-medium text-white/85">{copyText("팬 채널 대문 미리보기")}</span>
                   </PreviewFrame>
                   <PreviewFrame label="mobile" src={picked.url} aspect="aspect-[179/100]" objectPosition="center 34%" className="w-full max-w-[320px]">
                     <span className="text-[15px] font-black leading-none" style={{ color: teamColor }}>
                       {teamName}
                     </span>
-                    <span className="text-[13px] font-medium text-white">모바일 헤더 미리보기</span>
+                    <span className="text-[13px] font-medium text-white">{copyText("모바일 헤더 미리보기")}</span>
                   </PreviewFrame>
                 </div>
 
@@ -184,11 +186,11 @@ export function FanHeaderRequestDialog({
                 ) : null}
 
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-[12px] font-medium text-[var(--ui-text)]">한 줄 설명 (선택)</span>
+                  <span className="text-[12px] font-medium text-[var(--ui-text)]">{copyText("한 줄 설명 (선택)")}</span>
                   <input
                     value={caption}
                     onChange={(event) => setCaption(event.target.value.slice(0, CAPTION_MAX_LENGTH))}
-                    placeholder="어떤 장면인지 짧게 적어주세요."
+                    placeholder={copyText("어떤 장면인지 짧게 적어주세요.")}
                     className="rounded-xl border border-[var(--ui-border)] bg-[var(--ui-surface)] px-3 py-2.5 text-[13px] font-medium text-[var(--ui-ink)] outline-none focus:border-[var(--ui-muted)]"
                   />
                 </label>
@@ -202,7 +204,7 @@ export function FanHeaderRequestDialog({
                     style={{ background: teamColor }}
                   >
                     {pending ? <Loader2 size={15} className="animate-spin" /> : null}
-                    이 이미지로 요청하기
+                    {copyText("이 이미지로 요청하기")}
                   </button>
                   <button
                     type="button"
@@ -210,7 +212,7 @@ export function FanHeaderRequestDialog({
                     disabled={uploading || pending}
                     className="rounded-full border border-[var(--ui-border)] px-4 py-2.5 text-[13px] font-black text-[var(--ui-text)] transition hover:text-[var(--ui-ink)] disabled:opacity-50"
                   >
-                    다시 고르기
+                    {copyText("다시 고르기")}
                   </button>
                 </div>
               </>
@@ -222,14 +224,14 @@ export function FanHeaderRequestDialog({
                 className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-[var(--ui-border)] bg-[var(--ui-surface-muted)] px-6 py-10 transition hover:border-[var(--ui-muted)] disabled:opacity-60"
               >
                 {uploading ? <Loader2 size={20} className="animate-spin text-[var(--ui-muted)]" /> : <ImagePlus size={20} className="text-[var(--ui-muted)]" />}
-                <span className="text-[13px] font-black text-[var(--ui-text)]">{uploading ? "올리는 중..." : "이미지 고르기"}</span>
-                <span className="text-[12px] font-medium text-[var(--ui-muted)]">가로로 긴 이미지가 잘 어울려요.</span>
+                <span className="text-[13px] font-black text-[var(--ui-text)]">{uploading ? copyText("올리는 중...") : copyText("이미지 고르기")}</span>
+                <span className="text-[12px] font-medium text-[var(--ui-muted)]">{copyText("가로로 긴 이미지가 잘 어울려요.")}</span>
               </button>
             )}
 
             {done ? (
               <p className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-[13px] font-semibold text-emerald-600 dark:text-emerald-400">
-                요청이 접수됐어요. 운영진 확인 뒤 투표 공지로 올라갑니다.
+                {copyText("요청이 접수됐어요. 운영진 확인 뒤 투표 공지로 올라갑니다.")}
               </p>
             ) : null}
           </>
@@ -237,7 +239,7 @@ export function FanHeaderRequestDialog({
 
         {error ? (
           <p className="rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-[13px] font-semibold text-red-500">
-            {error}
+            <Copy source={error} />
           </p>
         ) : null}
       </div>

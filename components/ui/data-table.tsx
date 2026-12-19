@@ -1,3 +1,5 @@
+import { useCopy } from "@/components/use-copy";
+import { Copy } from "@/components/i18n";
 import Link from "next/link";
 import { KitschEmptyState } from "@/components/ui/kitsch-empty-state";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
@@ -44,6 +46,7 @@ export function DataTable<T>({
   framed?: boolean;
   className?: string;
 }) {
+  const copyText = useCopy();
   if (rows.length === 0) {
     return (
       <KitschEmptyState
@@ -66,7 +69,7 @@ export function DataTable<T>({
         <TableRow>
           {columns.map((column) => (
             <TableHead key={column.key} scope="col" className={[column.align && alignClasses[column.align], column.headerClassName].filter(Boolean).join(" ")}>
-              {column.label}
+              <Copy source={column.label} />
             </TableHead>
           ))}
         </TableRow>
@@ -79,8 +82,8 @@ export function DataTable<T>({
               {columns.map((column, columnIndex) => (
                 <TableCell key={column.key} className={[column.align && alignClasses[column.align], column.cellClassName].filter(Boolean).join(" ")}>
                   {href && columnIndex === 0 ? (
-                    <Link href={href} className="absolute inset-0 z-10" aria-label="상세 보기">
-                      <span className="sr-only">상세 보기</span>
+                    <Link href={href} className="absolute inset-0 z-10" aria-label={copyText("상세 보기")}>
+                      <span className="sr-only"><Copy source={"상세 보기"} /></span>
                     </Link>
                   ) : null}
                   {column.render(row)}

@@ -1,3 +1,4 @@
+import { useCopy } from "@/components/use-copy";
 import { getPlayerSocialLinks } from "@/lib/player-social";
 import type { Player } from "@/lib/types";
 
@@ -57,6 +58,7 @@ export function PlayerSocialLinks({
   /** "overlay" — 어두운 포트레잇 스크림 위에 올리는 흰색 반투명 아이콘 */
   variant?: "default" | "overlay";
 }) {
+  const copyText = useCopy();
   const links = getPlayerSocialLinks(player);
   if (links.length === 0) return null;
 
@@ -73,8 +75,8 @@ export function PlayerSocialLinks({
           href={link.url}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={link.label}
-          title={link.label}
+          aria-label={copyText(link.label)}
+          title={copyText(link.label)}
           className={itemClass}
         >
           <SocialIcon id={link.id} />

@@ -88,10 +88,10 @@ export function buildFanVideoItems({
   return items.sort((first, second) => videoTime(second.publishedAt) - videoTime(first.publishedAt));
 }
 
-export function fanVideoDateLabel(value: string) {
+export function fanVideoDateLabel(value: string, locale: string) {
   if (!value) return "게시일 미확인";
 
-  return new Intl.DateTimeFormat("ko-KR", {
+  return new Intl.DateTimeFormat(locale, {
     year: "numeric",
     month: "long",
     day: "numeric",
@@ -99,9 +99,9 @@ export function fanVideoDateLabel(value: string) {
   }).format(new Date(value));
 }
 
-export function fanVideoMetaLabel(video: Pick<FanVideoItem, "publishedAt" | "viewCount">) {
+export function fanVideoMetaLabel(video: Pick<FanVideoItem, "publishedAt" | "viewCount">, locale: string, copyText: (source: string, values?: string[]) => string) {
   const parts: string[] = [];
-  if (video.viewCount > 0) parts.push(`조회수 ${video.viewCount.toLocaleString("ko-KR")}회`);
-  parts.push(fanVideoDateLabel(video.publishedAt));
+  if (video.viewCount > 0) parts.push(copyText("조회수 {0}회", [video.viewCount.toLocaleString(locale)]));
+  parts.push(copyText(fanVideoDateLabel(video.publishedAt, locale)));
   return parts.join(" · ");
 }

@@ -1,5 +1,8 @@
 "use client";
 
+import { useLocale } from "next-intl";
+
+import { useCopy } from "@/components/i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 const DAY_SECTION_PREFIX = "schedule-day";
@@ -50,6 +53,9 @@ export function ScheduleWeekScroller({
   todayKey: string;
   availableDateKeys: string[];
 }) {
+  const copyText = useCopy();
+  const locale = useLocale();
+  const weekday = new Intl.DateTimeFormat(locale, { timeZone: "UTC", weekday: "short" });
   const initialActiveDateKey = useMemo(
     () => targetForDate(todayKey, availableDateKeys) ?? dates[0]?.key,
     [availableDateKeys, dates, todayKey],
@@ -123,7 +129,7 @@ export function ScheduleWeekScroller({
   return (
     <div
       ref={scrollerRef}
-      aria-label="날짜 이동"
+      aria-label={copyText("날짜 이동")}
       className="flex touch-pan-x gap-1 overflow-x-auto rounded-xl border border-[var(--ui-border)] bg-[var(--ui-card-bg)] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
       {dates.map((date) => {
@@ -141,7 +147,7 @@ export function ScheduleWeekScroller({
             href={targetKey ? `#${DAY_SECTION_PREFIX}-${targetKey}` : undefined}
             data-navigation-ignore
             aria-current={isActive ? "date" : undefined}
-            aria-label={`${date.day}일 ${date.weekday}요일${isToday ? ", 오늘" : ""}`}
+            aria-label={[new Date(date.key).toLocaleDateString(locale, { timeZone: "UTC", dateStyle: "full" }), isToday && copyText("오늘")].filter(Boolean).join(", ")}
             style={{ width: viewportWidth > 0 ? (viewportWidth - 34) / 7 : 44 }}
             className={`flex min-h-11 shrink-0 flex-col items-center justify-center rounded-lg text-[13px] font-medium transition-colors ${
               isActive
@@ -160,7 +166,7 @@ export function ScheduleWeekScroller({
               smoothScrollToElement(target);
             }}
           >
-            <span>{date.weekday}</span>
+            <span>{weekday.format(new Date(date.key))}</span>
             <span className="text-[14px] font-medium">{date.day}</span>
           </a>
         );

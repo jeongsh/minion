@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { useRouter } from 'expo-router';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -16,6 +17,7 @@ const FOOTER_LINKS = [
 ];
 
 export function MinionFooter({ accentColor }: { accentColor?: string }) {
+  const copyText = useCopy();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { fonts, theme } = useMinionTheme();
@@ -27,7 +29,7 @@ export function MinionFooter({ accentColor }: { accentColor?: string }) {
         <View style={styles.footerNav}>
           {FOOTER_LINKS.map((link) => (
             <Pressable key={link.path} onPress={() => router.push(link.path as never)}>
-              <Text style={[styles.footerLink, { color: theme.footerNav, ...fonts.bold }]}>{link.label}</Text>
+              <Text style={[styles.footerLink, { color: theme.footerNav, ...fonts.bold }]}>{copyText(link.label)}</Text>
             </Pressable>
           ))}
           <AdsPrivacyOptions />

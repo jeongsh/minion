@@ -1,3 +1,5 @@
+import { localizedMetadata } from "@/i18n/server";
+import { Copy } from "@/components/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -9,10 +11,14 @@ import { getNewsFeed } from "@/lib/data/naver-news";
 import { scheduleNewsThumbnailWarmup } from "@/lib/data/news-thumbnail-warmup";
 import { teams } from "@/lib/team-themes";
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: "LCK 뉴스 | MINION",
   description: "LCK 전체 소식과 팀별 최신 뉴스를 한곳에서 확인하세요.",
 };
+
+export function generateMetadata() {
+  return localizedMetadata(metadata);
+}
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -73,11 +79,11 @@ export default async function NewsPage({ searchParams }: { searchParams: SearchP
         <div className="mb-1 flex items-end justify-between gap-3">
           <div className="flex items-baseline gap-2">
             <h2 id="latest-news" className="home-section-title text-[length:var(--ui-title-size)] text-[var(--ui-ink)]">
-              {query ? "검색 결과" : selectedTeamData ? `${selectedTeamData.shortName} 뉴스` : "최신 뉴스"}
+              {query ? <Copy source={"검색 결과"} /> : selectedTeamData ? <Copy source="{0} 뉴스" values={[selectedTeamData.shortName]} /> : <Copy source={"최신 뉴스"} />}
             </h2>
-            <span className="text-[13px] font-medium text-[var(--ui-muted)]">현재 {pageArticles.length}건</span>
+            <span className="text-[13px] font-medium text-[var(--ui-muted)]"><Copy source={"현재"} /> {pageArticles.length}<Copy source={"건"} /></span>
           </div>
-          {(selectedTeam || query) ? <Link href="/news" className="flex min-h-10 items-center text-[13px] font-medium text-[var(--ui-muted)] hover:text-[var(--ui-ink)]">필터 초기화</Link> : null}
+          {(selectedTeam || query) ? <Link href="/news" className="flex min-h-10 items-center text-[13px] font-medium text-[var(--ui-muted)] hover:text-[var(--ui-ink)]"><Copy source={"필터 초기화"} /></Link> : null}
         </div>
 
         {pageArticles.length > 0 ? (
@@ -85,8 +91,8 @@ export default async function NewsPage({ searchParams }: { searchParams: SearchP
         ) : (
           <div className="rounded-xl bg-[var(--ui-card-bg)] px-5 py-12 text-center">
             <Search className="mx-auto text-[var(--ui-muted)]" size={28} />
-            <p className="mt-3 text-[16px] font-bold leading-6">조건에 맞는 뉴스가 없어요.</p>
-            <p className="mt-1 text-[16px] leading-6 text-[var(--ui-muted)]">다른 팀이나 검색어로 다시 찾아보세요.</p>
+            <p className="mt-3 text-[16px] font-bold leading-6"><Copy source={"조건에 맞는 뉴스가 없어요."} /></p>
+            <p className="mt-1 text-[16px] leading-6 text-[var(--ui-muted)]"><Copy source={"다른 팀이나 검색어로 다시 찾아보세요."} /></p>
           </div>
         )}
       </section>
@@ -102,8 +108,8 @@ export default async function NewsPage({ searchParams }: { searchParams: SearchP
 
         <p className="mt-6 text-[13px] leading-5 text-[var(--ui-muted)]">
         {newsFeed.isFallback
-          ? "뉴스를 불러오지 못해 임시 데이터를 표시하고 있습니다."
-          : "기사 제목을 선택하면 해당 언론사의 원문으로 이동합니다."}
+          ? <Copy source={"뉴스를 불러오지 못해 임시 데이터를 표시하고 있습니다."} />
+          : <Copy source={"기사 제목을 선택하면 해당 언론사의 원문으로 이동합니다."} />}
       </p>
     </main>
   );

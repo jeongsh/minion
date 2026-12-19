@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { BottomSheet } from '@/components/bottom-sheet';
@@ -25,6 +26,7 @@ type PredictionBetSheetProps = {
 };
 
 export function PredictionBetSheet({ balance, dialog, error, onCancelBet, onClose, onStakeChange, onSubmit, pending, stake }: PredictionBetSheetProps) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   const amount = Number(stake);
   const maxStake = predictionMaxStake(balance);
@@ -35,26 +37,26 @@ export function PredictionBetSheet({ balance, dialog, error, onCancelBet, onClos
   }
 
   return (
-    <BottomSheet onClose={pending ? () => undefined : onClose} open={Boolean(dialog)} title="승부예측">
+    <BottomSheet onClose={pending ? () => undefined : onClose} open={Boolean(dialog)} title={copyText("승부예측")}>
       {dialog ? (
         <View style={styles.content}>
           {dialog.existingBet ? (
             <View style={[styles.existing, { backgroundColor: theme.card }]}>
-              <Text style={[styles.existingTitle, { color: theme.ink, ...fonts.bold }]}>이미 이 경기에 {dialog.existingBet.stake.toLocaleString('ko-KR')} LP를 사용했습니다.</Text>
-              <Text style={[styles.help, { color: theme.muted, ...fonts.regular }]}>팀이나 금액을 바꾸려면 기존 예측을 취소한 뒤 다시 참여해 주세요.</Text>
+              <Text style={[styles.existingTitle, { color: theme.ink, ...fonts.bold }]}>{copyText("이미 이 경기에")} {dialog.existingBet.stake.toLocaleString('ko-KR')} {copyText("LP를 사용했습니다.")}</Text>
+              <Text style={[styles.help, { color: theme.muted, ...fonts.regular }]}>{copyText("팀이나 금액을 바꾸려면 기존 예측을 취소한 뒤 다시 참여해 주세요.")}</Text>
               <Pressable disabled={pending} onPress={onCancelBet} style={({ pressed }) => [styles.cancelButton, { opacity: pending || pressed ? 0.65 : 1 }]}>
-                {pending ? <ActivityIndicator color="#ffffff" /> : <Text style={[styles.primaryText, { ...fonts.black }]}>예측 취소하고 LP 환불</Text>}
+                {pending ? <ActivityIndicator color="#ffffff" /> : <Text style={[styles.primaryText, { ...fonts.black }]}>{copyText("예측 취소하고 LP 환불")}</Text>}
               </Pressable>
             </View>
           ) : (
             <>
               <View style={styles.labelRow}>
-                <Text style={[styles.label, { color: theme.ink, ...fonts.bold }]}>사용할 LP</Text>
-                <Text style={[styles.limit, { color: theme.muted, ...fonts.medium }]}>1회 한도 {maxStake.toLocaleString('ko-KR')} LP</Text>
+                <Text style={[styles.label, { color: theme.ink, ...fonts.bold }]}>{copyText("사용할 LP")}</Text>
+                <Text style={[styles.limit, { color: theme.muted, ...fonts.medium }]}>{copyText("1회 한도")} {maxStake.toLocaleString('ko-KR')} LP</Text>
               </View>
               <View style={[styles.inputWrap, { borderColor: error ? '#ef4444' : theme.border }]}>
                 <TextInput
-                  accessibilityLabel="사용할 LP"
+                  accessibilityLabel={copyText("사용할 LP")}
                   editable={!pending}
                   keyboardType="number-pad"
                   maxLength={7}
@@ -68,21 +70,21 @@ export function PredictionBetSheet({ balance, dialog, error, onCancelBet, onClos
               <View style={styles.ratios}>
                 {[0.25, 0.5, 0.75, 1].map((ratio) => (
                   <Pressable disabled={pending} key={ratio} onPress={() => setRatio(ratio)} style={({ pressed }) => [styles.ratioButton, { backgroundColor: theme.card, opacity: pressed ? 0.7 : 1 }]}>
-                    <Text style={[styles.ratioText, { color: theme.text, ...fonts.medium }]}>{ratio === 1 ? '최대' : `${ratio * 100}%`}</Text>
+                    <Text style={[styles.ratioText, { color: theme.text, ...fonts.medium }]}>{ratio === 1 ? copyText("최대") : `${ratio * 100}%`}</Text>
                   </Pressable>
                 ))}
               </View>
               <Text style={[styles.help, { color: valid ? theme.muted : '#ef4444', ...fonts.medium }]}>
                 {valid
-                  ? `보유 ${balance.toLocaleString('ko-KR')} LP · 경기당 최대 20%, 상한 5,000 LP`
-                  : `100 LP 이상 ${Math.min(maxStake, balance).toLocaleString('ko-KR')} LP 이하로 입력해 주세요.`}
+                  ? copyText("보유 {0} LP · 경기당 최대 20%, 상한 5,000 LP", [balance.toLocaleString('ko-KR')])
+                  : copyText("100 LP 이상 {0} LP 이하로 입력해 주세요.", [Math.min(maxStake, balance).toLocaleString('ko-KR')])}
               </Text>
               <Pressable disabled={!valid || pending} onPress={onSubmit} style={({ pressed }) => [styles.submitButton, { backgroundColor: theme.ink, opacity: !valid || pending ? 0.4 : pressed ? 0.8 : 1 }]}>
-                {pending ? <ActivityIndicator color={theme.surface} /> : <Text style={[styles.submitText, { color: theme.surface, ...fonts.black }]}>{amount.toLocaleString('ko-KR')} LP로 확정</Text>}
+                {pending ? <ActivityIndicator color={theme.surface} /> : <Text style={[styles.submitText, { color: theme.surface, ...fonts.black }]}>{amount.toLocaleString('ko-KR')} {copyText("LP로 확정")}</Text>}
               </Pressable>
             </>
           )}
-          {error ? <Text accessibilityLiveRegion="polite" style={[styles.error, { ...fonts.medium }]}>{error}</Text> : null}
+          {error ? <Text accessibilityLiveRegion="polite" style={[styles.error, { ...fonts.medium }]}>{copyText(error)}</Text> : null}
         </View>
       ) : null}
     </BottomSheet>

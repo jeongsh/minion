@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { Image } from 'expo-image';
 import Inbox from 'lucide-react-native/icons/inbox';
 import LoaderCircle from 'lucide-react-native/icons/loader-circle';
@@ -8,36 +9,39 @@ import { minionType } from '@/constants/minion-design';
 import { useMinionTheme } from '@/hooks/use-minion-theme';
 
 export function LoadingState({ label = '불러오는 중' }: { label?: string }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   return (
     <View accessibilityRole="progressbar" style={styles.state}>
       <ActivityIndicator color={theme.accent} size="small" />
-      <Text style={[styles.body, minionType('body', fonts, 'compact'), { color: theme.muted }]}>{label}</Text>
+      <Text style={[styles.body, minionType('body', fonts, 'compact'), { color: theme.muted }]}>{copyText(label)}</Text>
     </View>
   );
 }
 
 export function EmptyState({ description = '표시할 내용이 아직 없습니다.', title = '비어 있어요' }: { description?: string; title?: string }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   return (
     <View style={styles.state}>
       <Inbox color={theme.muted} size={30} strokeWidth={1.8} />
-      <Text style={[styles.title, { color: theme.ink, ...fonts.bold }]}>{title}</Text>
-      <Text style={[styles.body, minionType('body', fonts, 'compact'), { color: theme.muted }]}>{description}</Text>
+      <Text style={[styles.title, { color: theme.ink, ...fonts.bold }]}>{copyText(title)}</Text>
+      <Text style={[styles.body, minionType('body', fonts, 'compact'), { color: theme.muted }]}>{copyText(description)}</Text>
     </View>
   );
 }
 
 export function ErrorState({ onRetry, title = '내용을 불러오지 못했습니다.' }: { onRetry?: () => void; title?: string }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   return (
     <View accessibilityRole="alert" style={styles.state}>
       <Image contentFit="contain" source={require('@/assets/characters/megapon-1.png')} style={styles.errorCharacter} />
-      <Text style={[styles.title, { color: theme.ink, ...fonts.bold }]}>{title}</Text>
+      <Text style={[styles.title, { color: theme.ink, ...fonts.bold }]}>{copyText(title)}</Text>
       {onRetry ? (
         <Pressable onPress={onRetry} style={[styles.retry, { borderColor: theme.border }]}>
           <RotateCcw color={theme.text} size={17} />
-          <Text style={{ color: theme.text, ...fonts.bold, fontSize: 14 }}>다시 시도</Text>
+          <Text style={{ color: theme.text, ...fonts.bold, fontSize: 14 }}>{copyText("다시 시도")}</Text>
         </Pressable>
       ) : null}
     </View>
@@ -45,9 +49,10 @@ export function ErrorState({ onRetry, title = '내용을 불러오지 못했습�
 }
 
 export function LoadingSkeleton() {
+  const copyText = useCopy();
   const { theme } = useMinionTheme();
   return (
-    <View accessibilityLabel="콘텐츠 불러오는 중" style={styles.skeletonWrap}>
+    <View accessibilityLabel={copyText("콘텐츠 불러오는 중")} style={styles.skeletonWrap}>
       <LoaderCircle color={theme.accent} size={20} />
       <View style={[styles.skeletonLine, { backgroundColor: theme.surfaceMuted, width: '62%' }]} />
       <View style={[styles.skeletonLine, { backgroundColor: theme.surfaceMuted, width: '88%' }]} />

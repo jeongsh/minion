@@ -1,5 +1,6 @@
 "use client";
 
+import { Copy, useCopy } from "@/components/i18n";
 import { useActionState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -7,12 +8,13 @@ import { INITIAL_AUTH_STATE } from "@/lib/auth/action-state";
 import { resetPasswordAction } from "@/lib/auth/actions";
 
 export function ResetPasswordForm() {
+  const copyText = useCopy();
   const [state, formAction, pending] = useActionState(resetPasswordAction, INITIAL_AUTH_STATE);
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
       <label className="flex flex-col gap-1.5 text-sm font-semibold">
-        새 비밀번호
+        {copyText("새 비밀번호")}
         <input
           name="password"
           type="password"
@@ -23,7 +25,7 @@ export function ResetPasswordForm() {
         />
       </label>
       <label className="flex flex-col gap-1.5 text-sm font-semibold">
-        새 비밀번호 확인
+        {copyText("새 비밀번호 확인")}
         <input
           name="confirmPassword"
           type="password"
@@ -35,11 +37,11 @@ export function ResetPasswordForm() {
       </label>
       {state.error ? (
         <p role="alert" className="text-sm text-red-600">
-          {state.error}
+          <Copy source={state.error} />
         </p>
       ) : null}
       <Button type="submit" disabled={pending}>
-        {pending ? "저장 중..." : "새 비밀번호 저장"}
+        {pending ? copyText("저장 중...") : copyText("새 비밀번호 저장")}
       </Button>
     </form>
   );

@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 
@@ -20,6 +21,7 @@ function SectionTitleSkeleton() {
 }
 
 export function HomeLoadingSkeleton() {
+  const copyText = useCopy();
   const { width } = useWindowDimensions();
   const { theme } = useMinionTheme();
   const opacity = useRef(new Animated.Value(0.5)).current;
@@ -42,7 +44,7 @@ export function HomeLoadingSkeleton() {
   }, [opacity]);
 
   return (
-    <Animated.View accessibilityLabel="메인 콘텐츠 불러오는 중" accessibilityRole="progressbar" style={[styles.root, { opacity }]}>
+    <Animated.View accessibilityLabel={copyText("메인 콘텐츠 불러오는 중")} accessibilityRole="progressbar" style={[styles.root, { opacity }]}>
       <View style={[styles.matchCard, { backgroundColor: theme.card, width: matchWidth }]}>
         <View style={styles.between}>
           <Bone style={styles.matchMeta} />

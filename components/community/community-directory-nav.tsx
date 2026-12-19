@@ -1,3 +1,4 @@
+import { useCopy } from "@/components/use-copy";
 import Image from "next/image";
 
 import { TeamLogo } from "@/components/ui/team-logo";
@@ -18,18 +19,19 @@ export function CommunityDirectoryNav({
   teamSlug?: string;
   teams: Team[];
 }) {
+  const copyText = useCopy();
   const orderedTeams = orderCommunityTeams(teams, favoriteTeamId, followedTeamIds);
 
   return (
     <nav
-      aria-label="다른 커뮤니티로 이동"
+      aria-label={copyText("다른 커뮤니티로 이동")}
       className="mobile-full-bleed flex min-w-0 overflow-hidden bg-[var(--ui-surface)] px-3 py-2.5 sm:mx-0 sm:w-full sm:rounded-[var(--ui-card-radius)] sm:px-4 sm:py-3"
     >
       <div className="-mr-3 flex min-w-0 flex-1 gap-1 overflow-x-auto pr-3 [scrollbar-width:none] sm:mr-0 sm:flex-wrap sm:overflow-visible sm:pr-0 [&::-webkit-scrollbar]:hidden">
         <TeamDirectoryItem
           href="/community"
           label="LCK"
-          ariaLabel="LCK 커뮤니티로 이동"
+          ariaLabel={copyText("LCK 커뮤니티로 이동")}
           active={scope === "hub"}
           icon={
             <Image
@@ -52,7 +54,7 @@ export function CommunityDirectoryNav({
               key={team.id}
               href={`/fan/${team.fanSiteHost}/community`}
               label={team.shortName}
-              ariaLabel={`${team.name} 팬 커뮤니티로 이동`}
+              ariaLabel={copyText("{0} 팬 커뮤니티로 이동", [copyText(team.name)])}
               active={active}
               icon={<TeamLogo team={team} size="h-5 w-5" plain themeAware />}
             />

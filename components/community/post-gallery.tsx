@@ -1,3 +1,5 @@
+import { useCopy } from "@/components/use-copy";
+import { Copy } from "@/components/i18n";
 import Link from "next/link";
 
 import { RelativeDate } from "@/components/community/relative-date";
@@ -15,6 +17,7 @@ export function PostGallery({
   scope: BoardScope;
   teamSlug?: string;
 }) {
+  const copyText = useCopy();
   const detailHref = (postId: string) =>
     scope === "team" && teamSlug
       ? `/fan/${teamSlug}/community/post/${postId}`
@@ -24,8 +27,8 @@ export function PostGallery({
     return (
       <KitschEmptyState
         character="megapon"
-        title="첫 글 자리 비워뒀어요"
-        body="새 얘기 올라오면 바로 여기서 보여드릴게요."
+        title={copyText("첫 글 자리 비워뒀어요")}
+        body={copyText("새 얘기 올라오면 바로 여기서 보여드릴게요.")}
         compact
       />
     );
@@ -46,7 +49,7 @@ export function PostGallery({
               ) : (
                 <div className="flex h-full w-full items-center justify-center p-2">
                   <p className="line-clamp-3 text-center text-[13px] leading-tight text-[var(--ui-muted)]">
-                    {post.excerpt || "내용 없음"}
+                    {post.excerpt || <Copy source={"내용 없음"} />}
                   </p>
                 </div>
               )}
@@ -55,7 +58,7 @@ export function PostGallery({
             <div className="grid h-[56px] min-w-0 grid-rows-[16px_16px_16px] content-between">
               <div className="flex items-center gap-[5px]">
                 <span className="inline-flex rounded-[4px] bg-[var(--surface-1,#f2f0ec)] px-2 py-[3px] text-[13px] font-semibold leading-none text-[var(--ink-2,#6d6c76)]">
-                  {boardLabel(scope, post.boardType)}
+                  <Copy source={boardLabel(scope, post.boardType)} />
                 </span>
                 {isHotPost(post) && (
                   <span className="inline-flex rounded-[4px] bg-[var(--ink,#16151b)] px-1.5 py-[1px] text-[13px] font-medium leading-none text-[var(--background)]">
@@ -67,11 +70,11 @@ export function PostGallery({
               <div className="flex h-[16px] items-center gap-x-2 overflow-hidden whitespace-nowrap text-[13px] font-semibold leading-[16px] text-[var(--ui-muted)]">
                 <RelativeDate value={post.createdAt} />
                 <span aria-hidden>·</span>
-                <span>명예 {post.likeCount}</span>
+                <span><Copy source={"명예"} /> {post.likeCount}</span>
                 <span aria-hidden>·</span>
-                <span>댓글 {post.commentCount}</span>
+                <span><Copy source={"댓글"} /> {post.commentCount}</span>
                 <span aria-hidden>·</span>
-                <span>조회 {post.viewCount}</span>
+                <span><Copy source={"조회"} /> {post.viewCount}</span>
               </div>
             </div>
           </Link>

@@ -1,9 +1,11 @@
+import { useCopy } from "@/components/use-copy";
 import { AtSign, Globe2, Play } from "lucide-react";
 
 import { FanHeaderTooltip, fanHeaderIconButtonClass } from "@/components/fan/fan-header-control-styles";
 import type { Team } from "@/lib/types";
 
 export function FanOfficialLinks({ team }: { team: Team }) {
+  const copyText = useCopy();
   const links = [
     {
       label: "공식 홈페이지",
@@ -30,19 +32,19 @@ export function FanOfficialLinks({ team }: { team: Team }) {
   if (!links.length) return null;
 
   return (
-    <div className="flex items-center gap-2" aria-label={`${team.shortName} 공식 채널`}>
+    <div className="flex items-center gap-2" aria-label={copyText("{0} 공식 채널", [team.shortName])}>
       {links.map((link, index) => (
         <a
           key={link.label}
           href={link.href}
           target="_blank"
           rel="noreferrer"
-          aria-label={`${team.shortName} ${link.label}`}
-          title={`${team.shortName} ${link.label}`}
+          aria-label={`${team.shortName} ${copyText(link.label)}`}
+          title={`${team.shortName} ${copyText(link.label)}`}
           className={fanHeaderIconButtonClass}
         >
           {link.icon}
-          <FanHeaderTooltip align={index === links.length - 1 ? "right" : "center"}>{link.label}</FanHeaderTooltip>
+          <FanHeaderTooltip align={index === links.length - 1 ? "right" : "center"}>{copyText(link.label)}</FanHeaderTooltip>
         </a>
       ))}
     </div>

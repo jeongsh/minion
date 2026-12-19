@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { useMinionTheme } from '@/hooks/use-minion-theme';
@@ -7,6 +8,7 @@ export type TournamentTabItem = { key: string; label: string };
 
 /** 웹 components/ui/tabs.tsx의 SegmentedControl(회색 트랙 위 흰 알약)을 그대로 옮김. 스플릿/브래킷 스테이지 선택에 쓴다. */
 export function TournamentSegmentedControl({ activeKey, items, onSelect }: { activeKey: string; items: TournamentTabItem[]; onSelect: (key: string) => void }) {
+  const copyText = useCopy();
   const { colorScheme, fonts, theme } = useMinionTheme();
   if (items.length <= 1) return null;
 
@@ -19,7 +21,7 @@ export function TournamentSegmentedControl({ activeKey, items, onSelect }: { act
             key={item.key}
             onPress={() => onSelect(item.key)}
             style={[styles.pill, active && { backgroundColor: colorScheme === 'dark' ? theme.border : theme.surface, borderColor: theme.border, borderWidth: 1 }]}>
-            <Text style={[styles.pillText, { color: active ? theme.ink : theme.muted, ...fonts.medium }]}>{item.label}</Text>
+            <Text style={[styles.pillText, { color: active ? theme.ink : theme.muted, ...fonts.medium }]}>{copyText(item.label)}</Text>
           </Pressable>
         );
       })}
@@ -29,6 +31,7 @@ export function TournamentSegmentedControl({ activeKey, items, onSelect }: { act
 
 /** 웹 UnderlineNav. POM/순위표/브래킷 같은 1차 뷰 전환에 쓴다. */
 export function TournamentUnderlineNav({ activeKey, bordered = true, items, onSelect }: { activeKey: string; bordered?: boolean; items: TournamentTabItem[]; onSelect: (key: string) => void }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   if (items.length === 0) return null;
 
@@ -38,7 +41,7 @@ export function TournamentUnderlineNav({ activeKey, bordered = true, items, onSe
         const active = item.key === activeKey;
         return (
           <Pressable key={item.key} onPress={() => onSelect(item.key)} style={[styles.underlineItem, { borderBottomColor: active ? theme.accent : 'transparent' }]}>
-            <Text style={[styles.underlineText, { color: active ? theme.ink : theme.muted, ...fonts.medium }]}>{item.label}</Text>
+            <Text style={[styles.underlineText, { color: active ? theme.ink : theme.muted, ...fonts.medium }]}>{copyText(item.label)}</Text>
           </Pressable>
         );
       })}

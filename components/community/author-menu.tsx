@@ -1,5 +1,6 @@
 "use client";
 
+import { Copy, useCopy } from "@/components/i18n";
 import { Ban, FileText, Flag, Mail, MessageSquareText, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
@@ -38,6 +39,7 @@ type AuthorMenuProps = {
 };
 
 function TeamBadge({ team, size }: { team: CommunityAuthorTeam; size: "detail" | "profile" | "comment" }) {
+  const copyText = useCopy();
   const paddingClass = size === "profile" ? "px-2" : "px-1.5";
   // 배경을 테마색과 섞지 않고 팀색 그대로 칠해서, 라이트/다크 어느 배경 위에서도
   // 항상 같은 대비를 유지한다. 글씨색은 배경 밝기에 맞춰 검정/흰색으로 고정.
@@ -47,7 +49,7 @@ function TeamBadge({ team, size }: { team: CommunityAuthorTeam; size: "detail" |
   };
   return (
     <span
-      title={`${team.name} 팬`}
+      title={copyText("{0} 팬", [copyText(team.name)])}
       style={style}
       className={`inline-flex shrink-0 items-center rounded-full py-0.5 text-xs font-medium leading-none ${paddingClass}`}
     >
@@ -80,6 +82,7 @@ export function AuthorMenu({
   hideAvatar = false,
   customTrigger,
 }: AuthorMenuProps) {
+  const copyText = useCopy();
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -88,7 +91,7 @@ export function AuthorMenu({
   const [menuStyle, setMenuStyle] = useState<React.CSSProperties>({ position: "fixed" });
   const router = useRouter();
   const { showToast } = useToast();
-  const name = authorName ?? "알 수 없음";
+  const name = authorName ?? copyText("알 수 없음");
   const isSelf = Boolean(authorId && authorId === viewerId);
   const isGuest = Boolean(!authorId && guestKey);
 
@@ -144,7 +147,7 @@ export function AuthorMenu({
   const blockUser = () => {
     if (!authorId && !guestKey) return;
     const targetLabel = name;
-    if (!window.confirm(`${targetLabel} 작성자의 글과 댓글을 내 화면에서 숨길까요?`)) return;
+    if (!window.confirm(copyText("{0} 작성자의 글과 댓글을 내 화면에서 숨길까요?", [targetLabel]))) return;
     setOpen(false);
     startTransition(async () => {
       const result = isGuest
@@ -166,7 +169,7 @@ export function AuthorMenu({
 
   const reportUser = () => {
     if (!authorId && !guestKey) return;
-    const reason = window.prompt("신고 사유를 입력해주세요. 운영자가 관련 활동과 함께 확인합니다.");
+    const reason = window.prompt(copyText("신고 사유를 입력해주세요. 운영자가 관련 활동과 함께 확인합니다."));
     if (reason === null) return;
     if (!reason.trim()) {
       showToast({ title: "신고 사유를 입력해주세요.", tone: "error" });
@@ -258,7 +261,7 @@ export function AuthorMenu({
         className="min-w-0 inline-flex items-center rounded-lg text-left outline-none hover:opacity-75"
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={customTrigger ? `${name} 사용자 메뉴` : undefined}
+        aria-label={customTrigger ? copyText("{0} 사용자 메뉴", [name]) : undefined}
       >
         {customTrigger ?? trigger}
       </button>
@@ -267,18 +270,18 @@ export function AuthorMenu({
           ref={menuRef}
           style={menuStyle}
           role="menu"
-          aria-label={`${name} 사용자 메뉴`}
+          aria-label={copyText("{0} 사용자 메뉴", [name])}
           className="z-50 w-52 max-w-[calc(100vw-24px)] overflow-y-auto rounded-xl border border-[var(--ui-border)] bg-[var(--ui-surface)] p-1.5 shadow-xl shadow-black/10"
         >
-          {authorId && variant !== "profile" ? <MenuLink href={`/community/user/${authorId}`} icon={<UserRound size={16} />} label="프로필 보기" onSelect={() => setOpen(false)} /> : null}
-          {authorId ? <MenuLink href={`/community/user/${authorId}?tab=posts`} icon={<FileText size={16} />} label="작성글 보기" onSelect={() => setOpen(false)} /> : null}
-          {authorId ? <MenuLink href={`/community/user/${authorId}?tab=comments`} icon={<MessageSquareText size={16} />} label="작성 댓글 보기" onSelect={() => setOpen(false)} /> : null}
-          {authorId && !isSelf ? <MenuLink href={`/me/messages?to=${authorId}`} icon={<Mail size={16} />} label="쪽지 보내기" onSelect={() => setOpen(false)} /> : null}
+          {authorId && variant !== "profile" ? <MenuLink href={`/community/user/${authorId}`} icon={<UserRound size={16} />} label={copyText("프로필 보기")} onSelect={() => setOpen(false)} /> : null}
+          {authorId ? <MenuLink href={`/community/user/${authorId}?tab=posts`} icon={<FileText size={16} />} label={copyText("작성글 보기")} onSelect={() => setOpen(false)} /> : null}
+          {authorId ? <MenuLink href={`/community/user/${authorId}?tab=comments`} icon={<MessageSquareText size={16} />} label={copyText("작성 댓글 보기")} onSelect={() => setOpen(false)} /> : null}
+          {authorId && !isSelf ? <MenuLink href={`/me/messages?to=${authorId}`} icon={<Mail size={16} />} label={copyText("쪽지 보내기")} onSelect={() => setOpen(false)} /> : null}
           {!isSelf ? (
             <>
               {authorId ? <div className="my-1 border-t border-[var(--ui-border)]" /> : null}
-              <MenuButton icon={<Ban size={16} />} label={isGuest ? "이 비회원 차단" : "이 사용자 차단"} onClick={blockUser} disabled={pending} />
-              <MenuButton icon={<Flag size={16} />} label="신고하기" onClick={reportUser} disabled={pending} danger />
+              <MenuButton icon={<Ban size={16} />} label={isGuest ? copyText("이 비회원 차단") : copyText("이 사용자 차단")} onClick={blockUser} disabled={pending} />
+              <MenuButton icon={<Flag size={16} />} label={copyText("신고하기")} onClick={reportUser} disabled={pending} danger />
             </>
           ) : null}
         </div>, document.body
@@ -290,7 +293,7 @@ export function AuthorMenu({
 function MenuLink({ href, icon, label, onSelect }: { href: string; icon: React.ReactNode; label: string; onSelect: () => void }) {
   return (
     <Link href={href} onClick={onSelect} role="menuitem" className="flex h-10 items-center gap-2.5 rounded-lg px-3 text-sm font-medium text-[var(--ui-text)] hover:bg-[var(--ui-surface-muted)]">
-      {icon}{label}
+      {icon}<Copy source={label} />
     </Link>
   );
 }
@@ -298,7 +301,7 @@ function MenuLink({ href, icon, label, onSelect }: { href: string; icon: React.R
 function MenuButton({ icon, label, onClick, disabled, danger = false }: { icon: React.ReactNode; label: string; onClick: () => void; disabled: boolean; danger?: boolean }) {
   return (
     <button type="button" role="menuitem" onClick={onClick} disabled={disabled} className={`flex h-10 w-full items-center gap-2.5 rounded-lg px-3 text-sm font-medium hover:bg-[var(--ui-surface-muted)] disabled:opacity-50 ${danger ? "text-red-600" : "text-[var(--ui-text)]"}`}>
-      {icon}{label}
+      {icon}<Copy source={label} />
     </button>
   );
 }

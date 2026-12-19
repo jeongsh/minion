@@ -12,7 +12,7 @@ export function EventFilterField({ label, selected, options, onSelect, disabled,
 }) {
   return (
     <FilterDropdown
-      ariaLabel={`${label} 선택`}
+      ariaLabel={label}
       appearance="plain"
       selected={selected}
       options={options}

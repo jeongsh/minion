@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { Image } from 'expo-image';
 import * as Linking from 'expo-linking';
 import Play from 'lucide-react-native/icons/play';
@@ -37,6 +38,7 @@ function videoThumbnailUrl(value: string, thumbnailUrl?: string | null) {
 }
 
 function SetVodPlayer({ matchName, onOpen, vods }: { matchName: string; onOpen: (url: string) => Promise<void>; vods: MobileVideoItem[] }) {
+  const copyText = useCopy();
   const { colorScheme, fonts, theme } = useMinionTheme();
   const [activeIndex, setActiveIndex] = useState(0);
   const active = vods[activeIndex] ?? vods[0];
@@ -50,7 +52,7 @@ function SetVodPlayer({ matchName, onOpen, vods }: { matchName: string; onOpen: 
       {embedUrl ? (
         <InlineVideoPlayer title={`${matchName} ${active.title}`} url={embedUrl} />
       ) : (
-        <Pressable accessibilityRole="link" accessibilityLabel={`${matchName} ${active.title} 원본 영상 열기`} onPress={() => void onOpen(active.url)} style={[styles.previewBox, { backgroundColor: '#000000' }]}>
+        <Pressable accessibilityRole="link" accessibilityLabel={copyText("{0} {1} 원본 영상 열기", [matchName, active.title])} onPress={() => void onOpen(active.url)} style={[styles.previewBox, { backgroundColor: '#000000' }]}>
           {thumbnailUrl ? <Image contentFit="cover" source={{ uri: thumbnailUrl }} style={styles.previewImage} /> : null}
           <View style={styles.previewPlayOverlay}>
             <Play color="#ffffff" fill="#ffffff" size={56} />
@@ -59,7 +61,7 @@ function SetVodPlayer({ matchName, onOpen, vods }: { matchName: string; onOpen: 
       )}
       <Text style={[styles.previewCaption, { color: theme.text, ...fonts.bold }]}>{active.title.replace('다시보기', '').trim()}</Text>
 
-      <Text style={[styles.asideHeading, { color: theme.text, ...fonts.bold }]}>세트별 다시보기</Text>
+      <Text style={[styles.asideHeading, { color: theme.text, ...fonts.bold }]}>{copyText("세트별 다시보기")}</Text>
       <View style={styles.vodList}>
         {vods.map((vod, index) => {
           const selected = index === activeIndex;
@@ -92,6 +94,7 @@ function SetVodPlayer({ matchName, onOpen, vods }: { matchName: string; onOpen: 
 }
 
 export function MatchVideoTab({ matchName, matchVodUrl, vods }: { matchName: string; matchVodUrl: string | null; vods: MobileVideoItem[] }) {
+  const copyText = useCopy();
   const { fonts, showToast, theme } = useMinionTheme();
   const hasContent = Boolean(matchVodUrl) || vods.length > 0;
   const matchThumbnailUrl = matchVodUrl ? videoThumbnailUrl(matchVodUrl) : null;
@@ -100,13 +103,13 @@ export function MatchVideoTab({ matchName, matchVodUrl, vods }: { matchName: str
     try {
       await Linking.openURL(url);
     } catch {
-      showToast('영상을 열지 못했습니다.', 'error');
+      showToast(copyText('영상을 열지 못했습니다.'), 'error');
     }
   }
 
   return (
     <View style={styles.section}>
-      <Text style={[styles.heading, { color: theme.ink, ...fonts.display }]}>영상</Text>
+      <Text style={[styles.heading, { color: theme.ink, ...fonts.display }]}>{copyText("영상")}</Text>
       {hasContent ? (
         <View style={styles.contentWrap}>
           {matchVodUrl ? (
@@ -119,14 +122,14 @@ export function MatchVideoTab({ matchName, matchVodUrl, vods }: { matchName: str
                   </View>
                 </View>
               ) : null}
-              <Text style={[styles.originalLink, { color: theme.accent, ...fonts.bold }]}>원본 영상 열기</Text>
+              <Text style={[styles.originalLink, { color: theme.accent, ...fonts.bold }]}>{copyText("원본 영상 열기")}</Text>
             </Pressable>
           ) : null}
           {vods.length > 0 ? <SetVodPlayer matchName={matchName} onOpen={openVideo} vods={vods} /> : null}
         </View>
       ) : (
         <View style={[styles.emptyBox, { borderColor: theme.border }]}>
-          <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 14 }}>아직 연결된 영상 URL이 없습니다.</Text>
+          <Text style={{ color: theme.muted, ...fonts.medium, fontSize: 14 }}>{copyText("아직 연결된 영상 URL이 없습니다.")}</Text>
         </View>
       )}
     </View>

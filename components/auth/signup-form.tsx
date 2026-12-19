@@ -1,5 +1,6 @@
 "use client";
 
+import { Copy, useCopy } from "@/components/i18n";
 import Link from "next/link";
 import { Mail } from "lucide-react";
 import { useActionState, useState } from "react";
@@ -10,6 +11,7 @@ import { INITIAL_AUTH_STATE } from "@/lib/auth/action-state";
 import { signUpAction } from "@/lib/auth/actions";
 
 export function SignupForm({ initialError }: { initialError?: string }) {
+  const copyText = useCopy();
   const [state, formAction, pending] = useActionState(
     signUpAction,
     initialError ? { error: initialError } : INITIAL_AUTH_STATE,
@@ -18,12 +20,12 @@ export function SignupForm({ initialError }: { initialError?: string }) {
   if (state.message) {
     return (
       <div className="flex flex-col items-center gap-3 rounded-2xl border border-[var(--ui-border)] bg-[var(--ui-surface)] p-6 text-center">
-        <p className="text-base font-bold">메일함을 확인해주세요</p>
+        <p className="text-base font-bold">{copyText("메일함을 확인해주세요")}</p>
         <p className="text-sm" style={{ color: "var(--muted)" }}>
-          {state.message}
+          <Copy source={state.message} />
         </p>
         <Link href="/login" className="mt-2 text-sm font-medium underline">
-          로그인 화면으로
+          {copyText("로그인 화면으로")}
         </Link>
       </div>
     );
@@ -33,7 +35,7 @@ export function SignupForm({ initialError }: { initialError?: string }) {
     <div className="flex flex-col gap-5">
       {state.error ? (
         <p role="alert" className="text-sm text-red-600">
-          {state.error}
+          <Copy source={state.error} />
         </p>
       ) : null}
 
@@ -44,12 +46,12 @@ export function SignupForm({ initialError }: { initialError?: string }) {
             onClick={() => setShowEmailForm(false)}
             className="self-start text-[13px] font-medium text-[var(--ui-muted)] underline underline-offset-2"
           >
-            ← 이메일 가입 접기
+            {copyText("← 이메일 가입 접기")}
           </button>
           <form action={formAction} className="flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
           <label htmlFor="signup-email" className="text-sm font-medium">
-            이메일
+            {copyText("이메일")}
           </label>
           <input
             id="signup-email"
@@ -64,7 +66,7 @@ export function SignupForm({ initialError }: { initialError?: string }) {
 
         <div className="flex flex-col gap-1.5">
           <label htmlFor="signup-password" className="text-sm font-medium">
-            비밀번호
+            {copyText("비밀번호")}
           </label>
           <input
             id="signup-password"
@@ -77,12 +79,12 @@ export function SignupForm({ initialError }: { initialError?: string }) {
             style={{ borderColor: "var(--border)" }}
           />
           <p className="text-[13px]" style={{ color: "var(--muted)" }}>
-            6자 이상 입력해주세요.
+            {copyText("6자 이상 입력해주세요.")}
           </p>
         </div>
 
         <fieldset className="grid grid-cols-1 gap-2 rounded-xl border border-[var(--ui-border)] bg-[var(--ui-surface-muted)] p-3 sm:grid-cols-2">
-          <legend className="sr-only">가입 동의</legend>
+          <legend className="sr-only">{copyText("가입 동의")}</legend>
           <label className="flex items-center gap-2 text-sm leading-5">
             <input
               name="ageConfirmed"
@@ -91,7 +93,7 @@ export function SignupForm({ initialError }: { initialError?: string }) {
               className="h-4 w-4 shrink-0 accent-[var(--ui-ink)]"
             />
             <span>
-              만 14세 이상 <b className="font-medium text-red-500">(필수)</b>
+              {copyText("만 14세 이상")} <b className="font-medium text-red-500">{copyText("(필수)")}</b>
             </span>
           </label>
           <div className="flex items-center gap-2 text-sm leading-5">
@@ -103,10 +105,10 @@ export function SignupForm({ initialError }: { initialError?: string }) {
               className="h-4 w-4 shrink-0 accent-[var(--ui-ink)]"
             />
             <label htmlFor="signup-terms">
-              이용약관 동의 <b className="font-medium text-red-500">(필수)</b>
+              {copyText("이용약관 동의")} <b className="font-medium text-red-500">{copyText("(필수)")}</b>
             </label>
             <Link href="/terms" target="_blank" rel="noreferrer" className="ml-auto shrink-0 text-[13px] font-medium underline underline-offset-2">
-              보기
+              {copyText("보기")}
             </Link>
           </div>
           <div className="flex items-center gap-2 text-sm leading-5 sm:col-span-2">
@@ -118,16 +120,16 @@ export function SignupForm({ initialError }: { initialError?: string }) {
               className="h-4 w-4 shrink-0 accent-[var(--ui-ink)]"
             />
             <label htmlFor="signup-privacy">
-              개인정보 수집·이용 동의 <b className="font-medium text-red-500">(필수)</b>
+              {copyText("개인정보 수집·이용 동의")} <b className="font-medium text-red-500">{copyText("(필수)")}</b>
             </label>
             <Link href="/privacy" target="_blank" rel="noreferrer" className="ml-auto shrink-0 text-[13px] font-medium underline underline-offset-2">
-              보기
+              {copyText("보기")}
             </Link>
           </div>
         </fieldset>
 
             <Button type="submit" disabled={pending}>
-              {pending ? "가입 중…" : "회원가입"}
+              {pending ? copyText("가입 중…") : copyText("회원가입")}
             </Button>
           </form>
         </div>
@@ -139,14 +141,14 @@ export function SignupForm({ initialError }: { initialError?: string }) {
           className="h-12 w-full gap-2 rounded-xl text-[13px] font-medium"
         >
           <Mail size={16} aria-hidden="true" />
-          이메일로 가입하기
+          {copyText("이메일로 가입하기")}
         </Button>
       )}
 
       <p className="text-sm" style={{ color: "var(--muted)" }}>
-        이미 계정이 있으신가요?{" "}
+        {copyText("이미 계정이 있으신가요?")}{" "}
         <Link href="/login" className="font-medium underline">
-          로그인
+          {copyText("로그인")}
         </Link>
       </p>
 
@@ -154,7 +156,7 @@ export function SignupForm({ initialError }: { initialError?: string }) {
         <>
           <div className="flex items-center gap-3 text-[13px] font-medium text-[var(--ui-muted)]">
             <span className="h-px flex-1 bg-[var(--ui-border)]" />
-            또는
+            {copyText("또는")}
             <span className="h-px flex-1 bg-[var(--ui-border)]" />
           </div>
 

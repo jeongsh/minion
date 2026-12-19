@@ -1,7 +1,9 @@
+import { useCopy } from "@/components/use-copy";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function TransfersLoading() {
-  return <main className="layout-wide pb-16 pt-5 sm:pt-7" data-route-loading="true" aria-busy="true" aria-label="이적시장 불러오는 중">
+  const copyText = useCopy();
+  return <main className="layout-wide pb-16 pt-5 sm:pt-7" data-route-loading="true" aria-busy="true" aria-label={copyText("이적시장 불러오는 중")}>
     <Skeleton className="mb-3 h-7 w-24 sm:h-[42px] sm:w-32" />
     <div className="mb-4 flex gap-2 overflow-hidden">{[264, 168, 195, 180, 172].map((width, i) => <div key={i} style={{ width }} className="shrink-0 rounded-lg bg-[var(--ui-card-bg)] px-2 py-1 md:px-2.5 md:py-1.5"><Skeleton className="h-7 w-full" /></div>)}</div>
     <div className="mb-4 flex flex-wrap items-center gap-2">

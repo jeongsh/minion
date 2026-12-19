@@ -1,5 +1,7 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
+
 import { Children, useRef, type ReactNode } from "react";
 import type { Swiper as SwiperInstance } from "swiper";
 import { A11y, Autoplay, Keyboard } from "swiper/modules";
@@ -10,6 +12,7 @@ import { SwipeNavigationGuard } from "@/components/ui/swipe-navigation-guard";
 import { useSwiperResize } from "@/components/ui/use-swiper-resize";
 
 export function CelebrationSlides({ children, label = "축하 배너" }: { children: ReactNode; label?: string }) {
+  const copyText = useCopy();
   const swiperRef = useRef<SwiperInstance | null>(null);
   const setSwiper = useSwiperResize();
   const suppressClickRef = useRef(false);
@@ -18,8 +21,8 @@ export function CelebrationSlides({ children, label = "축하 배너" }: { child
     <div
       className="min-w-0"
       role="region"
-      aria-label={label}
-      aria-roledescription="슬라이드"
+      aria-label={copyText(label)}
+      aria-roledescription={copyText("슬라이드")}
       onFocusCapture={() => swiperRef.current?.autoplay.stop()}
       onBlurCapture={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) swiperRef.current?.autoplay.start();
@@ -40,7 +43,7 @@ export function CelebrationSlides({ children, label = "축하 배너" }: { child
           loop
           autoplay={{ delay: 5000, disableOnInteraction: false, pauseOnMouseEnter: true }}
           keyboard={{ enabled: true, onlyInViewport: true }}
-          a11y={{ slideLabelMessage: "{{slidesLength}}개 중 {{index}}번째 배너" }}
+          a11y={{ slideLabelMessage: copyText("{{slidesLength}}개 중 {{index}}번째 배너") }}
           className="rounded-2xl"
         >
           {Children.toArray(children).map((child) => (

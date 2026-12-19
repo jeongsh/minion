@@ -1,3 +1,5 @@
+import { localizedMetadata } from "@/i18n/server";
+import { Copy } from "@/components/i18n";
 import { after } from "next/server";
 import { getCurrentIpKey } from "@/lib/community/guest-identity";
 import { hasAdPostContent } from "@/lib/ads-policy";
@@ -22,7 +24,11 @@ import { getUserMiniconPacks } from "@/lib/data/minicons";
 import { getTeamById } from "@/lib/data/lck";
 
 // 사용자 생성 게시글이라 검색 색인 대상에서 제외한다.
-export const metadata: Metadata = { title: "게시글", robots: { index: false } };
+const metadata: Metadata = { title: "게시글", robots: { index: false } };
+
+export function generateMetadata() {
+  return localizedMetadata(metadata);
+}
 
 export default async function HubPostDetailPage({
   params,
@@ -61,7 +67,7 @@ export default async function HubPostDetailPage({
   return (
     <main className="subpage min-h-screen">
       <div className="layout-wide flex flex-col gap-0 py-0 sm:gap-5 sm:py-8">
-        <h1 className="sr-only">게시글</h1>
+        <h1 className="sr-only"><Copy source={"게시글"} /></h1>
         <CommunityContentLayout adsEnabled={!post.blindedAt && !post.deletedAt && hasAdPostContent(post.content)} currentPostId={post.id}>
           <PostView
             post={post}

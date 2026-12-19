@@ -1,3 +1,4 @@
+import { Copy } from "@/components/i18n";
 export function NavigationLoadingOverlay({
   label = "페이지 데이터를 불러오는 중입니다",
 }: {
@@ -20,7 +21,7 @@ export function NavigationLoadingOverlay({
           className="h-5 w-5 animate-spin rounded-full border-2 border-[var(--ui-border)] border-t-[var(--accent)]"
           aria-hidden="true"
         />
-        <span className="min-w-0 truncate">{label}</span>
+        <span className="min-w-0 truncate"><Copy source={label} /></span>
       </div>
     </div>
   );

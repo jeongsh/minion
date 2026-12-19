@@ -1,5 +1,7 @@
 "use client";
 
+import { Copy, useCopy } from "@/components/i18n";
+
 import { X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
@@ -30,13 +32,14 @@ export function DialogSheetHeader({
   titleClassName?: string;
   titleId?: string;
 }) {
+  const copyText = useCopy();
   return (
     <>
       <DialogSheetHandle className={handleClassName} />
       <header className={`flex shrink-0 items-center gap-1 px-4 sm:min-h-12 sm:px-5 ${headerClassName}`}>
-        <h2 id={titleId} className={`font-paperozi min-w-0 flex-1 truncate text-[14px] sm:text-[16px] tracking-[-0.02em] text-[var(--ui-ink)] ${titleClassName}`}>{title}</h2>
+        <h2 id={titleId} className={`font-paperozi min-w-0 flex-1 truncate text-[14px] sm:text-[16px] tracking-[-0.02em] text-[var(--ui-ink)] ${titleClassName}`}><Copy source={title} /></h2>
         {actions}
-        <button type="button" onClick={onClose} className="grid size-8 shrink-0 place-items-center rounded-lg text-[var(--ui-muted)] outline-none hover:bg-[var(--ui-surface-muted)] focus-visible:text-[var(--ui-ink)] sm:hover:bg-transparent sm:hover:text-[var(--ui-ink)]" aria-label={closeLabel}><X size={18} className="sm:size-4" /></button>
+        <button type="button" onClick={onClose} className="grid size-8 shrink-0 place-items-center rounded-lg text-[var(--ui-muted)] outline-none hover:bg-[var(--ui-surface-muted)] focus-visible:text-[var(--ui-ink)] sm:hover:bg-transparent sm:hover:text-[var(--ui-ink)]" aria-label={copyText(closeLabel)}><X size={18} className="sm:size-4" /></button>
       </header>
     </>
   );
@@ -60,13 +63,14 @@ export function AdaptiveDialog({
   /** 데스크탑 패널 폭 등 패널 자체 스타일. 기본은 본문형 680px. */
   panelClassName?: string;
 }) {
+  const copyText = useCopy();
   const [open, setOpen] = useState(false);
   const titleId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
 
   return (
     <>
-      <button ref={triggerRef} type="button" onClick={() => setOpen(true)} className={triggerClassName} aria-label={triggerAriaLabel} aria-current={triggerAriaCurrent} aria-haspopup="dialog" aria-expanded={open}>
+      <button ref={triggerRef} type="button" onClick={() => setOpen(true)} className={triggerClassName} aria-label={triggerAriaLabel && copyText(triggerAriaLabel)} aria-current={triggerAriaCurrent} aria-haspopup="dialog" aria-expanded={open}>
         {trigger}
       </button>
       <ControlledDialog open={open} onClose={() => setOpen(false)} labelledBy={titleId} panelClassName={panelClassName}>
@@ -84,6 +88,7 @@ export function ControlledDialog({open,onClose,labelledBy,ariaLabel,children,pan
   open:boolean;onClose:()=>void;labelledBy?:string;ariaLabel?:string;children:React.ReactNode;panelClassName?:string;
   panelStyle?:CSSProperties;backdropClassName?:string;portal?:boolean;dismissible?:boolean;desktopPopover?:boolean;
 }) {
+  const copyText = useCopy();
   const dialogRef=useRef<HTMLElement>(null);
   const rootRef=useRef<HTMLDivElement>(null);
   const closeRef=useRef(onClose);
@@ -127,7 +132,7 @@ export function ControlledDialog({open,onClose,labelledBy,ariaLabel,children,pan
   },[open,popoverDesktop]);
   if(!open || typeof document==="undefined")return null;
   const content=<div ref={rootRef} popover={portal ? "manual" : undefined} className={`dialog-root modal-backdrop fixed inset-0 z-[1000] m-0 flex h-auto w-auto items-end justify-center border-0 bg-black/45 p-0 text-inherit [--modal-backdrop-dark-mobile:0.65] sm:items-center sm:p-6 ${desktopPopover ? "dialog-desktop-popover" : ""} ${backdropClassName}`} role="presentation" onPointerDown={event=>{if(dismissible && event.currentTarget===event.target)onClose();}}>
-    <section ref={dialogRef} tabIndex={-1} role="dialog" aria-modal={!popoverDesktop} aria-labelledby={labelledBy} aria-label={ariaLabel} style={panelStyle} className={`adaptive-dialog-panel flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[24px] bg-[var(--ui-surface)] shadow-2xl outline-none sm:rounded-[24px] ${panelClassName}`}>{children}</section>
+    <section ref={dialogRef} tabIndex={-1} role="dialog" aria-modal={!popoverDesktop} aria-labelledby={labelledBy} aria-label={ariaLabel && copyText(ariaLabel)} style={panelStyle} className={`adaptive-dialog-panel flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[24px] bg-[var(--ui-surface)] shadow-2xl outline-none sm:rounded-[24px] ${panelClassName}`}>{children}</section>
   </div>;
   return portal ? createPortal(content,document.body) : content;
 }

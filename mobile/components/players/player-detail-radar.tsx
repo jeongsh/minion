@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { StatRadar } from '@/components/charts/stat-radar';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -9,11 +10,12 @@ function statValue(value: number | null | undefined, decimals: number) {
 }
 
 export function PlayerDetailRadar({ accent, axes }: { accent: string; axes: MobilePlayerDetailAxis[] }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   return (
     <View style={styles.root}>
       <View style={styles.chartWrap}>
-        <StatRadar axes={axes} label="선수 지표 레이더 차트" series={[
+        <StatRadar axes={axes} label={copyText("선수 지표 레이더 차트")} series={[
           { label: '선수', color: accent, scores: axes.map((axis) => axis.score), values: axes.map((axis) => statValue(axis.raw, axis.decimals)) },
           ...(axes.some((axis) => axis.averageScore != null) ? [{ label: '평균', color: theme.muted, scores: axes.map((axis) => axis.averageScore), values: axes.map((axis) => statValue(axis.averageRaw, axis.decimals)) }] : []),
         ]} />
@@ -22,7 +24,7 @@ export function PlayerDetailRadar({ accent, axes }: { accent: string; axes: Mobi
       <View style={styles.axisList}>
         {axes.map((axis) => (
           <View key={axis.label} style={styles.axisRow}>
-            <Text style={[styles.axisLabel, { color: theme.ink, ...fonts.medium }]}>{axis.label}</Text>
+            <Text style={[styles.axisLabel, { color: theme.ink, ...fonts.medium }]}>{copyText(axis.label)}</Text>
             <View style={[styles.barTrack, { backgroundColor: theme.surfaceMuted }]}>
               <View style={[styles.barFill, { backgroundColor: accent, width: `${Math.max(0, Math.min(100, axis.score))}%` }]} />
             </View>

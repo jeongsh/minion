@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/components/i18n";
 import { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -31,6 +32,7 @@ interface Props {
 }
 
 export function ColorPicker({ value, onChange, onBeforeCustomPick, icon, quickSetLabel, quickSetValue }: Props) {
+  const copyText = useCopy();
   const [open, setOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -86,7 +88,7 @@ export function ColorPicker({ value, onChange, onBeforeCustomPick, icon, quickSe
           setOpen((prev) => !prev);
         }}
         className="flex flex-col items-center gap-0.5 rounded p-1.5 hover:bg-surface-muted"
-        title="색상 선택"
+        title={copyText("색상 선택")}
       >
         {icon}
         <span
@@ -142,7 +144,7 @@ export function ColorPicker({ value, onChange, onBeforeCustomPick, icon, quickSe
                 customInputRef.current?.click();
               }}
             >
-              다른 색상 선택
+              {copyText("다른 색상 선택")}
             </button>
             <input
               ref={customInputRef}

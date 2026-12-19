@@ -1,5 +1,6 @@
 "use client";
 
+import { Copy, useCopy } from "@/components/i18n";
 import { ThumbsDown, ThumbsUp } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
 
@@ -8,6 +9,7 @@ import type { BoardScope } from "@/lib/community/boards";
 import type { ReactionKind, ReactionState, ReactionTarget } from "@/lib/community/types";
 
 export function ReactionButtons({ target, targetId, postId, scope, teamSlug, initialState, initialHonorCount, initialDislikeCount, size = "md" }: { target: ReactionTarget; targetId: string; postId: string; scope: BoardScope; teamSlug?: string; initialState: ReactionState; initialHonorCount: number; initialDislikeCount: number; size?: "md" | "sm" }) {
+  const copyText = useCopy();
   const [state, setState] = useState<ReactionState>(initialState);
   const [honorCount, setHonorCount] = useState(initialHonorCount);
   const [dislikeCount, setDislikeCount] = useState(initialDislikeCount);
@@ -60,14 +62,14 @@ export function ReactionButtons({ target, targetId, postId, scope, teamSlug, ini
   return (
     <div className={compact ? "flex flex-col items-end gap-1" : "flex flex-col items-center gap-2"}>
       <div className={compact ? "flex items-center gap-1" : "flex items-center gap-2"}>
-        <button type="button" onClick={() => press("honor")} disabled={pending} aria-label={`명예 ${honorCount}`} aria-pressed={state === "honor"} className={`${buttonClass} ${state === "honor" ? "text-[var(--tp)]" : compact ? "text-[var(--ui-muted)]" : "text-[var(--ui-text)]"}`}>
-          <ThumbsUp className={compact ? "h-4 w-4" : "h-4 w-4 md:h-[18px] md:w-[18px]"} strokeWidth={1.8} />{compact ? <span>{honorCount}</span> : <span>명예 {honorCount}</span>}
+        <button type="button" onClick={() => press("honor")} disabled={pending} aria-label={copyText("명예 {0}", [honorCount])} aria-pressed={state === "honor"} className={`${buttonClass} ${state === "honor" ? "text-[var(--tp)]" : compact ? "text-[var(--ui-muted)]" : "text-[var(--ui-text)]"}`}>
+          <ThumbsUp className={compact ? "h-4 w-4" : "h-4 w-4 md:h-[18px] md:w-[18px]"} strokeWidth={1.8} />{compact ? <span>{honorCount}</span> : <span>{copyText("명예")} {honorCount}</span>}
         </button>
-        <button type="button" onClick={() => press("dislike")} disabled={pending} aria-label={`트롤 ${dislikeCount}`} aria-pressed={state === "dislike"} className={`${buttonClass} ${state === "dislike" ? "text-[var(--tp)]" : compact ? "text-[var(--ui-muted)]" : "text-[var(--ui-text)]"}`}>
-          <ThumbsDown className={compact ? "h-4 w-4" : "h-4 w-4 md:h-[18px] md:w-[18px]"} strokeWidth={1.8} />{compact ? <span>{dislikeCount}</span> : <span>트롤 {dislikeCount}</span>}
+        <button type="button" onClick={() => press("dislike")} disabled={pending} aria-label={copyText("트롤 {0}", [dislikeCount])} aria-pressed={state === "dislike"} className={`${buttonClass} ${state === "dislike" ? "text-[var(--tp)]" : compact ? "text-[var(--ui-muted)]" : "text-[var(--ui-text)]"}`}>
+          <ThumbsDown className={compact ? "h-4 w-4" : "h-4 w-4 md:h-[18px] md:w-[18px]"} strokeWidth={1.8} />{compact ? <span>{dislikeCount}</span> : <span>{copyText("트롤")} {dislikeCount}</span>}
         </button>
       </div>
-      {message ? <p className="text-[13px] text-[var(--ui-muted)]">{message}</p> : null}
+      {message ? <p className="text-[13px] text-[var(--ui-muted)]"><Copy source={message} /></p> : null}
     </div>
   );
 }

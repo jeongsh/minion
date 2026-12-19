@@ -1,3 +1,4 @@
+import { Copy } from "@/components/i18n";
 import Link from "next/link";
 
 import { TeamLogo } from "@/components/ui/team-logo";
@@ -5,7 +6,7 @@ import { predictionMarketForMatch, type PredictionBet } from "@/lib/predictions"
 import type { Match, Team } from "@/lib/types";
 
 function oddsLabel(value: number | null) {
-  return value === null ? "—" : `${value.toFixed(2)}배`;
+  return value === null ? "—" : <Copy source="{0}배" values={[value.toFixed(2)]} />;
 }
 
 export function PredictionMarketLine({ match, teams, bets, compact = false }: { match: Match; teams: Team[] | Map<string, Team>; bets: PredictionBet[]; compact?: boolean }) {

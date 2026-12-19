@@ -1,3 +1,4 @@
+import { useCopy } from "@/components/use-copy";
 import { SegmentedControl } from "@/components/ui/tabs";
 
 import type { PlayerPosition } from "@/lib/types";
@@ -33,9 +34,10 @@ export function ChampionPositionNav({
   activePosition: PlayerPosition;
   counts: Record<PlayerPosition, number>;
 }) {
+  const copyText = useCopy();
   const positions: PlayerPosition[] = ["TOP", "JGL", "MID", "BOT", "SUP"];
 
-  return <SegmentedControl ariaLabel="챔피언 포지션" activeKey={activePosition} items={positions.map(position=>({
+  return <SegmentedControl ariaLabel={copyText("챔피언 포지션")} activeKey={activePosition} items={positions.map(position=>({
     key:position, label:<><span>{POSITION_LABEL[position]}</span><span className="text-[13px] font-normal tabular-nums opacity-65">{counts[position] ?? 0}</span></>,
     disabled:!counts[position], scroll:false,
     href:hrefWith(basePath,params,{position,tab:params.get("tab")==="duos" && position!=="BOT" && position!=="SUP" ? "overview" : params.get("tab"),page:null}),
@@ -53,6 +55,7 @@ export function ChampionTabNav({
   activeTab: ChampionDetailTab;
   position: PlayerPosition;
 }) {
+  const copyText = useCopy();
   const tabs: Array<{ key: ChampionDetailTab; label: string }> = [
     { key: "overview", label: "빌드" },
     { key: "matchups", label: "상대 전적" },
@@ -63,7 +66,7 @@ export function ChampionTabNav({
   ];
 
   return <div className="champion-mobile-sticky-tabs sticky z-20 -mx-[var(--layout-gutter)] bg-[var(--page-background)] px-[var(--layout-gutter)] py-2 md:static md:mx-0 md:px-0">
-    <SegmentedControl stretch activeKey={activeTab} ariaLabel="챔피언 통계 분류" className="overflow-x-auto" items={tabs.map(tab=>({
+    <SegmentedControl stretch activeKey={activeTab} ariaLabel={copyText("챔피언 통계 분류")} className="overflow-x-auto" items={tabs.map(tab=>({
       ...tab,scroll:false,href:hrefWith(basePath,params,{tab:tab.key==="overview" ? null : tab.key,page:null}),
     }))} />
   </div>;

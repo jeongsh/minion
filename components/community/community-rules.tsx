@@ -1,6 +1,7 @@
 // 커뮤니티 이용 규칙 본문(허브/팀 공용).
 // 제재·블라인드 로직과 함께 운영 원칙의 단일 소스 역할을 한다 — 규칙을 바꾸면 여기만 고친다.
 
+import { Copy } from "@/components/i18n";
 import { AI_MODERATOR_NAME } from "@/lib/community/moderation-labels";
 
 const SECTIONS: { title: string; items: string[] }[] = [
@@ -55,16 +56,16 @@ export function CommunityRules() {
     <div className="flex flex-col gap-6">
       {SECTIONS.map((section) => (
         <section key={section.title} className="rounded-[var(--ui-card-radius)] border border-[var(--ui-border)] bg-[var(--ui-surface)] p-5 sm:p-6">
-          <h2 className="text-base font-bold text-[var(--ui-ink)] md:text-[17px] lg:text-lg">{section.title}</h2>
+          <h2 className="text-base font-bold text-[var(--ui-ink)] md:text-[17px] lg:text-lg"><Copy source={section.title} /></h2>
           <ul className="mt-3 flex list-disc flex-col gap-2 pl-5 type-reading-body text-[var(--ui-text)]">
             {section.items.map((item) => (
-              <li key={item}>{item}</li>
+              <li key={item}><Copy source={item} /></li>
             ))}
           </ul>
         </section>
       ))}
       <p className="text-[11px] text-[var(--ui-muted)] md:text-xs lg:text-[13px]">
-        규칙은 커뮤니티 상황에 따라 업데이트될 수 있습니다. 문의는 프로필의 문의 채널을 이용해 주세요.
+        <Copy source={"규칙은 커뮤니티 상황에 따라 업데이트될 수 있습니다. 문의는 프로필의 문의 채널을 이용해 주세요."} />
       </p>
     </div>
   );

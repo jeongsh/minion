@@ -1,5 +1,7 @@
 "use client";
 
+import { Copy, useCopy } from "@/components/i18n";
+
 export type FanOwnerTab = { key: string; label: string; count: number };
 
 /**
@@ -45,6 +47,7 @@ export function FanFeedTabs({
   onChange: (key: string) => void;
   isPending?: boolean;
 }) {
+  const copyText = useCopy();
   // 전체 + 소유자 1명뿐이면 필터가 의미 없으므로 숨긴다.
   if (tabs.length <= 2) return null;
 
@@ -69,7 +72,7 @@ export function FanFeedTabs({
             }`}
           >
             <span className="inline-flex items-baseline gap-1 leading-5 sm:gap-1.5">
-              {tab.label}
+              <Copy source={tab.label} />
               <span className={`text-[13px] leading-5 ${isActive ? "opacity-70" : "text-[var(--ui-muted)]"}`}>
                 {tab.count}
               </span>
@@ -80,7 +83,7 @@ export function FanFeedTabs({
       {isPending ? (
         <span className="inline-flex shrink-0 items-center gap-2 px-2 text-[13px] font-medium text-[var(--ui-muted)]" role="status">
           <span className="h-4 w-4 animate-spin rounded-full border-2 border-[var(--ui-border)] border-t-[var(--ui-ink)]" />
-          전환 중
+          {copyText("전환 중")}
         </span>
       ) : null}
     </div>

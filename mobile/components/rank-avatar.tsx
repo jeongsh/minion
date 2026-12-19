@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Defs, LinearGradient as SvgLinearGradient, Path, Stop } from 'react-native-svg';
 import { useId } from 'react';
@@ -39,6 +40,7 @@ function normalizeTier(value: string | null | undefined): Tier {
 }
 
 export function RankAvatar({ fallback = 'MY', profileImageUrl, reserveMedalSpace = false, size = 'compact', tier }: { fallback?: string; profileImageUrl?: string | null; reserveMedalSpace?: boolean; size?: 'reply' | 'compact' | 'comment' | 'detail' | 'mobile' | 'profile' | 'large'; tier?: string | null }) {
+  const copyText = useCopy();
   const { fonts, theme } = useMinionTheme();
   const gradientId = useId().replace(/:/g, '');
   const normalizedTier = normalizeTier(tier);
@@ -59,7 +61,7 @@ export function RankAvatar({ fallback = 'MY', profileImageUrl, reserveMedalSpace
         : { avatar: 32, frameInset: 2.5, frameRadius: 13.5, medal: 10, medalBottom: -2, medalLeft: 11, ringRadius: 16 };
   const medalOverlap = Math.max(2, Math.round(dimensions.medal * 0.18));
   return (
-    <View accessibilityLabel={`${TIER_LABELS[normalizedTier]} 티어 프로필`} accessibilityRole="image" style={{ alignItems: 'center', height: dimensions.avatar + (reserveMedalSpace ? medalOverlap : 0), justifyContent: reserveMedalSpace ? 'flex-start' : 'center', overflow: 'visible', width: dimensions.avatar }}>
+    <View accessibilityLabel={copyText("{0} 티어 프로필", [copyText(TIER_LABELS[normalizedTier])])} accessibilityRole="image" style={{ alignItems: 'center', height: dimensions.avatar + (reserveMedalSpace ? medalOverlap : 0), justifyContent: reserveMedalSpace ? 'flex-start' : 'center', overflow: 'visible', width: dimensions.avatar }}>
       <View style={[styles.avatar, { borderRadius: dimensions.ringRadius, height: dimensions.avatar, shadowColor: finish.shadow, transform: scaled ? [{ scale: 0.875 }] : undefined, width: dimensions.avatar }]}> 
         <LinearGradient colors={finish.ring} end={{ x: 1, y: 1 }} locations={[0, 0.42, 0.72, 1]} start={{ x: 0, y: 0 }} style={[StyleSheet.absoluteFill, { borderRadius: dimensions.ringRadius }]} />
         <View pointerEvents="none" style={[styles.outerStroke, { borderRadius: dimensions.ringRadius + 1 }]} />

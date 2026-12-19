@@ -1,4 +1,5 @@
 "use client";
+import { useCopy } from "@/components/i18n";
 import { SegmentedToggle } from "@/components/ui/tabs";
 
 import Link from "next/link";
@@ -44,6 +45,7 @@ export function MiniconPickerPanel({
   placement?: "comment" | "editor";
   showDoubleMode?: boolean;
 }) {
+  const copyText = useCopy();
   const [recentIds, setRecentIds] = useState<string[]>([]);
   const [activeTab, setActiveTab] = useState(packs[0]?.id ?? "recent");
   const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -82,7 +84,7 @@ export function MiniconPickerPanel({
     <div
       className={`${placement === "editor" ? "fixed inset-x-2 bottom-[calc(4rem+env(safe-area-inset-bottom))] md:absolute md:inset-x-auto md:bottom-auto md:left-0 md:top-[calc(100%+0.5rem)]" : mobile ? "fixed inset-x-2 bottom-[calc(4rem+env(safe-area-inset-bottom))]" : "absolute bottom-11 left-0"} z-30 flex max-h-[min(62vh,430px)] w-auto flex-col overflow-hidden rounded-[18px] border border-[var(--ui-border)] bg-[var(--ui-surface)] shadow-xl md:w-[372px]`}
       role="dialog"
-      aria-label="미니콘 선택"
+      aria-label={copyText("미니콘 선택")}
     >
       <div className="flex items-center justify-between border-b border-[var(--ui-border)] px-2 py-1.5">
         {showDoubleMode ? (
@@ -95,34 +97,34 @@ export function MiniconPickerPanel({
             <span className={`grid h-4 w-4 place-items-center border ${doubleMode ? "border-[var(--tp)] bg-[var(--tp)] text-white" : "border-[var(--ui-border)]"}`} aria-hidden="true">
               {doubleMode ? <Check size={12} strokeWidth={2.5} /> : null}
             </span>
-            더블콘
+            {copyText("더블콘")}
           </button>
         ) : <span />}
         <div className="flex items-center gap-0.5">
           <Link
             href="/minicons"
             className="grid h-8 w-8 place-items-center rounded-full text-[var(--ui-muted)] hover:bg-[var(--ui-surface-muted)] hover:text-[var(--ui-ink)]"
-            aria-label="전체 미니콘 보기"
-            title="전체 미니콘"
+            aria-label={copyText("전체 미니콘 보기")}
+            title={copyText("전체 미니콘")}
           >
             <Grid2X2 size={18} strokeWidth={1.7} />
           </Link>
           <Link
             href="/me/minicons"
             className="grid h-8 w-8 place-items-center rounded-full text-[var(--ui-muted)] hover:bg-[var(--ui-surface-muted)] hover:text-[var(--ui-ink)]"
-            aria-label="내 미니콘 설정"
-            title="내 미니콘 설정"
+            aria-label={copyText("내 미니콘 설정")}
+            title={copyText("내 미니콘 설정")}
           >
             <Settings size={19} strokeWidth={1.7} />
           </Link>
         </div>
       </div>
       <div className="shrink-0 overflow-x-auto border-b border-[var(--ui-border)] px-2 py-2">
-        <SegmentedToggle items={[...(recentItems.length ? [{key:"recent",label:"최근"}] : []),...packs.map(pack=>({key:pack.id,label:pack.name}))]} activeKey={activeTab} ariaLabel="미니콘 패키지" onSelect={setActiveTab} />
+        <SegmentedToggle items={[...(recentItems.length ? [{key:"recent",label:"최근"}] : []),...packs.map(pack=>({key:pack.id,label:pack.name}))]} activeKey={activeTab} ariaLabel={copyText("미니콘 패키지")} onSelect={setActiveTab} />
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto p-2.5">
         {visibleItems.length > 0 ? (
-          <div className="grid grid-cols-5 gap-1.5" role="region" aria-label="미니콘">
+          <div className="grid grid-cols-5 gap-1.5" role="region" aria-label={copyText("미니콘")}>
             {visibleItems.map((item) => (
               <button
                 key={item.id}
@@ -145,7 +147,7 @@ export function MiniconPickerPanel({
                 onPointerCancel={mobile ? clearLongPress : undefined}
                 onPointerLeave={mobile ? clearLongPress : undefined}
                 className={`group relative aspect-square overflow-hidden bg-[var(--ui-surface-muted)] outline-none transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-[var(--tp)] motion-reduce:transition-none ${selectedIds.includes(item.id) ? "ring-2 ring-inset ring-[var(--tp)]" : ""}`}
-                aria-label={`${item.packName} ${item.name} 선택`}
+                aria-label={copyText("{0} {1} 선택", [item.packName, item.name])}
                 title={item.name}
               >
                 {/* 미니콘 URL은 공개 버킷의 사용자 콘텐츠라 Next 이미지 호스트를 사전 열거할 수 없다. */}
@@ -155,7 +157,7 @@ export function MiniconPickerPanel({
             ))}
           </div>
         ) : (
-          <p className="py-8 text-center text-[14px] font-normal text-[var(--ui-muted)]">최근 사용한 미니콘이 없습니다.</p>
+          <p className="py-8 text-center text-[14px] font-normal text-[var(--ui-muted)]">{copyText("최근 사용한 미니콘이 없습니다.")}</p>
         )}
       </div>
     </div>

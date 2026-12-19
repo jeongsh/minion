@@ -1,3 +1,6 @@
+import { localizedMetadata } from "@/i18n/server";
+import { MatchDateTime } from "@/components/domain/match-time";
+import { Copy } from "@/components/i18n";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -12,12 +15,15 @@ import {
 } from "@/lib/data/lck";
 import { formatFanRating } from "@/lib/fan-rating-display";
 import type { PlayerPosition, Team } from "@/lib/types";
-import { formatDateTime } from "@/lib/view-data";
 
 import { SnapshotActions } from "../sets/[setId]/snapshot/snapshot-actions";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "경기 평가 스냅샷", robots: { index: false } };
+const metadata: Metadata = { title: "경기 평가 스냅샷", robots: { index: false } };
+
+export function generateMetadata() {
+  return localizedMetadata(metadata);
+}
 
 const POSITIONS: PlayerPosition[] = ["TOP", "JGL", "MID", "BOT", "SUP"];
 const POSITION_ICON_SRC: Record<PlayerPosition, string> = {
@@ -34,11 +40,11 @@ function TeamLogo({ team }: { team?: Team }) {
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={logo} alt="" className="h-14 w-14 object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,0.45)]" />;
   }
-  return <span className="grid h-14 w-14 place-items-center rounded-full border border-white/25 text-[13px] font-medium text-white/60">팀</span>;
+  return <span className="grid h-14 w-14 place-items-center rounded-full border border-white/25 text-[13px] font-medium text-white/60"><Copy source={"팀"} /></span>;
 }
 
 function TeamBlock({ team, winner }: { team?: Team; winner: boolean }) {
-  return <div className={`flex flex-col items-center ${winner ? "opacity-100" : "opacity-55"}`}><div className={winner ? "" : "grayscale"}><TeamLogo team={team} /></div><strong className={`text-base font-black ${winner ? "text-white" : "text-white/60"}`}>{team?.shortName ?? "미정"}</strong></div>;
+  return <div className={`flex flex-col items-center ${winner ? "opacity-100" : "opacity-55"}`}><div className={winner ? "" : "grayscale"}><TeamLogo team={team} /></div><strong className={`text-base font-black ${winner ? "text-white" : "text-white/60"}`}>{team?.shortName ?? <Copy source={"미정"} />}</strong></div>;
 }
 
 function RatingPill({ value, opponentValue, isWinner }: { value: number | null; opponentValue: number | null; isWinner: boolean }) {
@@ -96,10 +102,10 @@ export default async function MatchRatingSnapshotPage({ params }: { params: Prom
       <div className="absolute inset-0 -z-20 bg-[linear-gradient(180deg,rgba(4,11,23,0.44)_0%,rgba(4,10,20,0.7)_42%,rgba(5,11,20,0.88)_100%)]" />
       <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_50%_25%,rgba(65,135,255,0.2),transparent_38%)]" />
       <div className="flex h-full flex-col px-4 pb-4 pt-4">
-        <header className="flex items-start justify-between gap-4"><p className="text-[13px] font-medium text-white/55">{formatDateTime(match.matchDate)}</p><p className="max-w-[220px] text-right text-[13px] font-medium leading-5 text-white/60">{tournamentName ?? match.name}</p></header>
-        <section className="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-4 text-center"><TeamBlock team={blueTeam} winner={blueScore > redScore} /><div><p className="text-[13px] font-medium text-white/45">세트 스코어</p><p className="mt-0.5 text-[28px] font-black tabular-nums"><span className={blueScore >= redScore ? "text-white" : "text-white/38"}>{blueScore}</span><span className="mx-2 text-white/25">:</span><span className={redScore >= blueScore ? "text-white" : "text-white/38"}>{redScore}</span></p></div><TeamBlock team={redTeam} winner={redScore > blueScore} /></section>
+        <header className="flex items-start justify-between gap-4"><p className="text-[13px] font-medium text-white/55"><MatchDateTime value={match.matchDate} /></p><p className="max-w-[220px] text-right text-[13px] font-medium leading-5 text-white/60">{tournamentName ?? match.name}</p></header>
+        <section className="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-4 text-center"><TeamBlock team={blueTeam} winner={blueScore > redScore} /><div><p className="text-[13px] font-medium text-white/45"><Copy source={"세트 스코어"} /></p><p className="mt-0.5 text-[28px] font-black tabular-nums"><span className={blueScore >= redScore ? "text-white" : "text-white/38"}>{blueScore}</span><span className="mx-2 text-white/25">:</span><span className={redScore >= blueScore ? "text-white" : "text-white/38"}>{redScore}</span></p></div><TeamBlock team={redTeam} winner={redScore > blueScore} /></section>
         <section className="mt-2 shrink-0 overflow-hidden">
-          <div className="grid grid-cols-[1fr_auto_1fr] items-center px-2 py-3 text-[13px] font-medium text-white/45"><span>{blueTeam?.name ?? "블루 팀"}</span><span className="whitespace-nowrap">세트 평균</span><span className="text-right">{redTeam?.name ?? "레드 팀"}</span></div>
+          <div className="grid grid-cols-[1fr_auto_1fr] items-center px-2 py-3 text-[13px] font-medium text-white/45"><span>{blueTeam?.name ?? <Copy source={"블루 팀"} />}</span><span className="whitespace-nowrap"><Copy source={"세트 평균"} /></span><span className="text-right">{redTeam?.name ?? <Copy source={"레드 팀"} />}</span></div>
           {ratingRows.map(({ position, left, right }) => {
             const leftPlayer = left ? players.find((item) => item.id === left.playerId) : undefined;
             const rightPlayer = right ? players.find((item) => item.id === right.playerId) : undefined;

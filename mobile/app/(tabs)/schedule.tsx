@@ -1,3 +1,5 @@
+import { useLocale } from 'use-intl';
+import { useCopy } from "@/lib/i18n";
 import CalendarDays from 'lucide-react-native/icons/calendar-days';
 import { useFocusEffect } from 'expo-router';
 import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
@@ -18,7 +20,7 @@ import { useScreenQuery } from '@/hooks/use-screen-query';
 import { useCachedQuery } from '@/hooks/use-cached-query';
 import { useMinionTheme } from '@/hooks/use-minion-theme';
 import type { MobileScheduleDto, MobileTeamsDto } from '@/lib/api-client';
-import { currentKSTMonthYear, dateKeyKST, monthDatesKST } from '@/lib/schedule-dates';
+import { calendarMonth, currentKSTMonthYear, dateKeyKST, monthDatesKST } from '@/lib/schedule-dates';
 
 function segmentMessageLabel(segment: ScheduleFilterState['segment'], year: number) {
   if (segment === 'all') return `${year} 전체`;
@@ -35,6 +37,8 @@ function buildQuery(filter: ScheduleFilterState) {
 }
 
 export default function ScheduleScreen() {
+  const locale = useLocale();
+  const copyText = useCopy();
   const { theme } = useMinionTheme();
   const insets = useSafeAreaInsets();
   const defaults = useMemo(() => currentKSTMonthYear(), []);
@@ -63,7 +67,7 @@ export default function ScheduleScreen() {
     staleTimeMs: 6 * 60 * 60_000,
   });
 
-  const activeMonthDates = useMemo(() => monthDatesKST(filter.year, filter.month), [filter.month, filter.year]);
+  const activeMonthDates = useMemo(() => monthDatesKST(filter.year, filter.month, locale), [filter.month, filter.year, locale]);
   const activeMonthDateKeys = useMemo(() => new Set(activeMonthDates.map((date) => date.key)), [activeMonthDates]);
   const availableDateKeys = useMemo(
     () => Array.from(new Set((data?.matches ?? []).map((match) => dateKeyKST(match.startsAt))))
@@ -221,7 +225,11 @@ export default function ScheduleScreen() {
 
   if (!data) return null;
 
-  const emptyMessage = `${filter.year}년 ${filter.month}월 · ${segmentMessageLabel(filter.segment, filter.year)} 조건에 해당하는 경기가 없습니다.`;
+  const monthLabel = calendarMonth(locale, filter.year, filter.month);
+  const event = filter.segment === 'all' ? '' : segmentMessageLabel(filter.segment, filter.year);
+  const emptyMessage = locale === 'en' ? `No ${event ? event + ' ' : ''}matches in ${monthLabel}.`
+    : locale === 'zh' ? `${monthLabel}暂无${event}比赛。`
+    : `${monthLabel} ${segmentMessageLabel(filter.segment, filter.year)} 조건에 해당하는 경기가 없습니다.`;
 
   return (
     <>
@@ -249,13 +257,13 @@ export default function ScheduleScreen() {
       <View pointerEvents="box-none" style={StyleSheet.absoluteFillObject}>
         <View pointerEvents="box-none" style={[styles.fabRow, { bottom: theme.size.footerDockClearance + insets.bottom }]}>
           <Pressable
-            accessibilityLabel="캘린더 열기"
+            accessibilityLabel={copyText("캘린더 열기")}
             onPress={() => setCalendarOpen(true)}
             style={[styles.fab, { backgroundColor: theme.surface, borderColor: theme.border }]}>
             <CalendarDays color={theme.ink} size={20} />
           </Pressable>
           <Pressable
-            accessibilityLabel="필터 열기"
+            accessibilityLabel={copyText("필터 열기")}
             onPress={() => setFilterOpen(true)}
             style={[styles.fab, { backgroundColor: theme.ink, borderColor: theme.border }]}>
             <SlidersHorizontal color={theme.surface} size={20} />

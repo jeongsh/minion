@@ -1,3 +1,7 @@
+import { getServerCopy } from "@/i18n/server";
+import { createCopy, useCopy } from "@/components/use-copy";
+import { getTranslations } from "next-intl/server";
+import { Copy } from "@/components/i18n";
 import { TournamentContentCache } from "@/components/navigation/tournament-content-cache";
 import { SWISS_GROUP_POSITIONS, SWISS_RESULT_POSITIONS } from "@/packages/contracts/src/tournament-bracket-layout";
 import Link from "next/link";
@@ -72,14 +76,15 @@ function GroupStandingsTable({
   title: string;
   rows: ReturnType<typeof buildTeamStandingRows>;
 }) {
-  const recordLabel = (row: (typeof rows)[number]) => `${row.matchWins}승 ${row.matchLosses}패`;
+  const copyText = useCopy();
+  const recordLabel = (row: (typeof rows)[number]) => copyText("{0}승 {1}패", [row.matchWins, row.matchLosses]);
   const setDiffLabel = (row: (typeof rows)[number]) => (row.setDiff >= 0 ? `+${row.setDiff}` : `${row.setDiff}`);
 
   return (
     <div className="flex flex-col gap-2.5">
       <div className="flex items-center gap-2">
         <span aria-hidden="true" className="h-[14px] w-[3px] rounded-full bg-[var(--accent)]" />
-        <span className="font-paperozi text-[15px] leading-none text-[var(--ui-ink)]">{title}</span>
+        <span className="font-paperozi text-[15px] leading-none text-[var(--ui-ink)]"><Copy source={title} /></span>
       </div>
       <DataTable
         rows={rows}
@@ -119,10 +124,11 @@ function GroupStandingsTable({
 }
 
 function RegularStandingsTable({ rows }: { rows: ReturnType<typeof buildTeamStandingRows> }) {
+  const copyText = useCopy();
   return (
     <DataTable
       rows={rows}
-      emptyText="아직 등록된 경기가 없습니다."
+      emptyText={copyText("아직 등록된 경기가 없습니다.")}
       columns={[
         rankColumn(),
         {
@@ -176,10 +182,11 @@ function RegularStandingsTable({ rows }: { rows: ReturnType<typeof buildTeamStan
 }
 
 function PomRankingTable({ rows }: { rows: PomRow[] }) {
+  const copyText = useCopy();
   return (
     <DataTable
       rows={rows}
-      emptyText="아직 선정된 POM이 없습니다."
+      emptyText={copyText("아직 선정된 POM이 없습니다.")}
       getRowHref={(row) => `/players/${row.player.slug}`}
       columns={[
         rankColumn(),
@@ -245,7 +252,7 @@ function TeamRow({
           isWinner ? "font-medium text-foreground" : "font-medium text-muted"
         }`}
       >
-        {team?.name ?? placeholder ?? "TBD"}
+        <Copy source={team?.name ?? placeholder ?? "TBD"} />
       </span>
       <span
         className={`shrink-0 text-[13px] tabular-nums ${
@@ -259,6 +266,7 @@ function TeamRow({
 }
 
 function InlineMatchTeams({ match, teamA, teamB, accent }: { match?: Match; teamA?: Team; teamB?: Team; accent: string }) {
+  const copyText = useCopy();
   const hasScore = match?.teamAScore !== null && match?.teamAScore !== undefined && match?.teamBScore !== null && match?.teamBScore !== undefined;
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-0.5 px-2 py-2">
@@ -266,10 +274,10 @@ function InlineMatchTeams({ match, teamA, teamB, accent }: { match?: Match; team
         const winner = match?.status === "completed" && match.winnerTeamId === team?.id;
         return <Fragment key={index}>
           {index === 1 ? <span className="text-center text-[13px] font-medium tabular-nums text-foreground">{hasScore ? `${match.teamAScore} : ${match.teamBScore}` : "vs"}</span> : null}
-          <span className={`flex min-w-0 items-center gap-0.5 ${index === 1 ? "flex-row-reverse" : ""}`} aria-label={team?.name ?? "미정 팀"}>
+          <span className={`flex min-w-0 items-center gap-0.5 ${index === 1 ? "flex-row-reverse" : ""}`} aria-label={copyText(team?.name ?? "미정 팀")}>
             <span className="h-5 w-1 shrink-0 rounded-full" style={{ backgroundColor: team ? team.primaryColor ?? accent : "var(--ui-muted)" }} aria-hidden="true" />
             <TeamLogo team={team} size="h-6 w-6" plain themeAware />
-            <span className={`min-w-0 truncate text-[14px] font-medium ${match?.status === "completed" && !winner ? "text-muted" : "text-foreground"}`}>{team?.shortName || "미정"}</span>
+            <span className={`min-w-0 truncate text-[14px] font-medium ${match?.status === "completed" && !winner ? "text-muted" : "text-foreground"}`}>{team?.shortName || <Copy source={"미정"} />}</span>
           </span>
         </Fragment>;
       })}
@@ -311,7 +319,7 @@ function MatchCard({
   return (
     <div className="flex flex-col gap-1.5">
       {!grouped ? <div className={showFormat ? "flex items-center justify-between gap-2 px-0.5 text-[13px] font-medium text-muted" : "truncate px-0.5 text-[12px] font-medium text-muted"}>
-        <span>{match ? formatBracketDateTime(match.matchDate) : "대진 미정"}</span>
+        <span>{match ? formatBracketDateTime(match.matchDate) : <Copy source={"대진 미정"} />}</span>
         {showFormat ? <span className="shrink-0 text-foreground">{seriesFormatLabel(format)}</span> : null}
       </div> : null}
       {match ? <Link href={matchHref(match)} data-match-id={match.id} className={cardClassName}>{rows}</Link> : <div className={cardClassName}>{rows}</div>}
@@ -388,6 +396,7 @@ function ViewTabs<T extends string>({
   extraParams?: Record<string, string>;
   className?: string;
 }) {
+  const copyText = useCopy();
   const tabs = Object.keys(labels) as T[];
   const items = tabs.map((tab) => {
     const query = new URLSearchParams({ year: String(activeSeason), ...extraParams, [paramName]: tab });
@@ -395,7 +404,7 @@ function ViewTabs<T extends string>({
   });
 
   return (
-    <UnderlineNav items={items} activeKey={activeTab} ariaLabel="대회 상세 탭" bordered={false} className={className} compact />
+    <UnderlineNav items={items} activeKey={activeTab} ariaLabel={copyText("대회 상세 탭")} bordered={false} className={className} compact />
   );
 }
 
@@ -407,7 +416,7 @@ function ColumnHeader({ label, localize = false }: { label: string; localize?: b
   const text = localize ? formatWorldsStageLabel(label) : label;
   return (
     <span className={`inline-block w-fit whitespace-nowrap font-medium text-muted ${/[가-힣]/.test(text) ? "text-[13px]" : "text-[12px] uppercase tracking-[0.08em]"}`}>
-      {text}
+      <Copy source={text} />
     </span>
   );
 }
@@ -478,6 +487,7 @@ function buildPositionedGroups(regularColumns: StageColumn[]) {
 }
 
 function SwissBracket({ columns, teamMap, accent }: { columns: StageColumn[]; teamMap: Map<string, Team>; accent: string }) {
+  const copyText = useCopy();
   const knownTeamIds = new Set([...teamMap.values()].filter((team) => !/^(tbd|미정)$/i.test(team.name.trim())).map((team) => team.id));
   const rounds = buildSwissRounds(columns, knownTeamIds);
   const groups = rounds.flatMap((round) => round.groups.map((group) => ({ ...group, round })));
@@ -498,12 +508,12 @@ function SwissBracket({ columns, teamMap, accent }: { columns: StageColumn[]; te
           const label = group.wins === 2 && group.losses === 2 ? "최종 진출전" : group.wins === 2 ? "진출 결정전" : group.losses === 2 ? "탈락 결정전" : "";
           const pending = group.round.unclassified.length === 0 ? Math.max(0, group.expectedMatches - group.matches.length) : 0;
           return (
-            <section key={key} className="flex snap-start flex-col gap-2 self-center" style={nodeStyle(SWISS_GROUP_POSITIONS[key])} aria-label={`${swissRecordLabel(group)} 대진`}>
-              <div className="flex items-baseline justify-between gap-2 px-0.5"><h3 className="text-[14px] font-medium text-foreground">{swissRecordLabel(group)}</h3>{label ? <span className="text-[13px] font-medium text-muted">{label}</span> : null}</div>
+            <section key={key} className="flex snap-start flex-col gap-2 self-center" style={nodeStyle(SWISS_GROUP_POSITIONS[key])} aria-label={copyText("{0} 대진", [swissRecordLabel(group)])}>
+              <div className="flex items-baseline justify-between gap-2 px-0.5"><h3 className="text-[14px] font-medium text-foreground">{swissRecordLabel(group)}</h3>{label ? <span className="text-[13px] font-medium text-muted"><Copy source={label} /></span> : null}</div>
               <div data-match-id={`swiss-${key}`} data-swiss-group={key} className="overflow-hidden rounded-md border border-border bg-surface">
                 <div className="flex flex-col gap-2 bg-[var(--ui-card-bg)] p-2">
                   {group.matches.map((match) => <MatchCard key={match.id} match={match} teamMap={teamMap} accent={accent} grouped showFormat />)}
-                  {Array.from({ length: pending }, (_, index) => <MatchCard key={index} teamMap={teamMap} accent={accent} grouped showFormat placeholder="미정" />)}
+                  {Array.from({ length: pending }, (_, index) => <MatchCard key={index} teamMap={teamMap} accent={accent} grouped showFormat placeholder={copyText("미정")} />)}
                 </div>
                 <div className="flex items-center justify-between gap-2 border-t border-border px-3 py-2 text-[13px] font-medium"><span className="text-foreground">{seriesFormatLabel(group.bestOf)}</span><span className="text-muted">{roundDates(group.round.matches)}</span></div>
               </div>
@@ -520,11 +530,11 @@ function SwissBracket({ columns, teamMap, accent }: { columns: StageColumn[]; te
           }) ?? [];
           return (
             <section key={key} className="flex snap-start flex-col gap-2 self-center" style={nodeStyle(result)} aria-label={`${swissRecordLabel(result)} ${qualified ? "8강 진출" : "탈락"}`}>
-              <div className="flex items-baseline justify-between gap-2 px-0.5"><h3 className="text-[14px] font-medium text-foreground">{swissRecordLabel(result)}</h3><span className="text-[13px] font-medium text-muted">{qualified ? "8강 진출" : "탈락"}</span></div>
+              <div className="flex items-baseline justify-between gap-2 px-0.5"><h3 className="text-[14px] font-medium text-foreground">{swissRecordLabel(result)}</h3><span className="text-[13px] font-medium text-muted">{qualified ? <Copy source={"8강 진출"} /> : <Copy source={"탈락"} />}</span></div>
               <div data-match-id={`swiss-${key}`} data-swiss-result={key} className="flex min-h-12 items-center justify-around gap-2 rounded-md border border-border bg-surface px-2 py-2" style={qualified ? { borderColor: accent } : undefined}>
                 {Array.from({ length: result.count }, (_, index) => {
                   const team = ids[index] ? teamMap.get(ids[index]) : undefined;
-                  return <span key={index} className="flex min-w-0 items-center gap-1.5" aria-label={team?.name ?? "미정 팀"}><TeamLogo team={team} size="h-5 w-5" plain themeAware /><span className="min-w-0 truncate text-[13px] font-medium text-foreground">{team?.shortName ?? "–"}</span></span>;
+                  return <span key={index} className="flex min-w-0 items-center gap-1.5" aria-label={copyText(team?.name ?? "미정 팀")}><TeamLogo team={team} size="h-5 w-5" plain themeAware /><span className="min-w-0 truncate text-[13px] font-medium text-foreground">{team?.shortName ?? "–"}</span></span>;
                 })}
               </div>
             </section>
@@ -703,9 +713,10 @@ export async function generateMetadata({
   params: Promise<{ segment: string }>;
   searchParams: Promise<{ year?: string }>;
 }): Promise<Metadata> {
+  const translateMeta = await getServerCopy();
   const { segment: segmentKey } = await params;
   const segmentTheme = segmentThemeByKey(segmentKey);
-  if (!segmentTheme) return { title: "대회를 찾을 수 없습니다 | MINION" };
+  if (!segmentTheme) return { title: translateMeta("대회를 찾을 수 없습니다 | MINION") };
 
   const search = await searchParams;
   const tournaments = await getTournaments();
@@ -714,7 +725,7 @@ export async function generateMetadata({
   const requestedSeason = search.year ? Number(search.year) : Number.NaN;
   const activeSeason = seasons.includes(requestedSeason) ? requestedSeason : seasons[0];
 
-  const title = `${segmentTheme.name}${activeSeason ? ` ${activeSeason}` : ""} 대진표·순위 | MINION`;
+  const title = translateMeta("{0} 대진표·순위 | MINION", [[translateMeta(segmentTheme.name), activeSeason].filter(Boolean).join(" ")]);
   const description = `${segmentTheme.name}${activeSeason ? ` ${activeSeason} 시즌` : ""} 대진표, 순위표, 경기 결과를 확인하세요.`;
 
   return {
@@ -738,6 +749,7 @@ export default async function TournamentBracketPage({
     phase?: string;
   }>;
 }) {
+  const copyText = createCopy(await getTranslations());
   const { segment: segmentKey } = await params;
   const segmentTheme = segmentThemeByKey(segmentKey);
 
@@ -831,17 +843,17 @@ export default async function TournamentBracketPage({
     }).format(new Date(value));
     contentSection = (
       <section className="rounded-2xl border border-[var(--ui-border)] bg-[var(--ui-surface)] p-6 sm:p-8">
-        <h2 className="font-paperozi text-[20px] text-[var(--ui-ink)]">경기 일정 등록 전</h2>
+        <h2 className="font-paperozi text-[20px] text-[var(--ui-ink)]"><Copy source={"경기 일정 등록 전"} /></h2>
         <p className="mt-3 text-[16px] font-normal leading-7 text-[var(--ui-muted)]">
-          MINION에 등록된 {activeSeason}년 {segmentTheme.name} 경기 일정과 결과가 없습니다.
+          <Copy source={"MINION에 등록된"} /> {activeSeason}<Copy source={"년"} /> {segmentTheme.name} <Copy source={"경기 일정과 결과가 없습니다."} />
         </p>
         {registeredDates.length > 0 ? (
           <p className="mt-3 text-[13px] font-normal leading-5 text-[var(--ui-muted)]">
-            등록된 대회 기간: {dateLabel(registeredDates[0])}
+            <Copy source={"등록된 대회 기간:"} /> {dateLabel(registeredDates[0])}
             {registeredDates.at(-1) !== registeredDates[0] ? ` ~ ${dateLabel(registeredDates.at(-1)!)}` : ""}
           </p>
         ) : null}
-        <Link href="/schedule" className="mt-5 inline-flex min-h-11 items-center text-[14px] font-medium underline underline-offset-4">전체 경기 일정 보기</Link>
+        <Link href="/schedule" className="mt-5 inline-flex min-h-11 items-center text-[14px] font-medium underline underline-offset-4"><Copy source={"전체 경기 일정 보기"} /></Link>
       </section>
     );
   } else if (isLck) {
@@ -879,13 +891,13 @@ export default async function TournamentBracketPage({
     );
 
     const splitTitle = activeSplit === "1" ? LCK_SPLIT_LABELS[activeSplit] : `${segmentTheme.name} ${LCK_SPLIT_LABELS[activeSplit]}`;
-    const phaseTitle = activeView === "pom" ? "POM 순위" : activeView === "standings" ? `${activeSplit === "3" ? "그룹 배틀" : viewLabels.standings} 순위표` : `${activeSplit === "2" ? viewLabels.bracket : activePhase === "playin" ? "플레이인" : "플레이오프"} 대진표`;
-    contentTitle = `${splitTitle} ${phaseTitle}`;
+    const phaseTitle = activeView === "pom" ? copyText("POM 순위") : activeView === "standings" ? copyText("{0} 순위표", [copyText(activeSplit === "3" ? "그룹 배틀" : viewLabels.standings)]) : copyText("{0} 대진표", [copyText(activeSplit === "2" ? viewLabels.bracket : activePhase === "playin" ? "플레이인" : "플레이오프")]);
+    contentTitle = `${copyText(splitTitle)} ${phaseTitle}`;
 
     const bracketOrEmpty = (columns: StageColumn[]) =>
       columns.length === 0 ? (
         <p className="rounded-lg border border-border bg-surface px-5 py-10 text-center text-sm text-muted">
-          아직 공개된 일정이 없습니다.
+          <Copy source={"아직 공개된 일정이 없습니다."} />
         </p>
       ) : (
         <div className="rounded-lg border border-border bg-surface p-4 md:p-6">
@@ -911,7 +923,7 @@ export default async function TournamentBracketPage({
 
     let split1Standings: React.ReactNode = (
       <p className="rounded-lg border border-border bg-surface px-5 py-10 text-center text-sm text-muted">
-        아직 등록된 순위가 없습니다.
+        <Copy source={"아직 등록된 순위가 없습니다."} />
       </p>
     );
     if (cupWeekStages.length > 0) {
@@ -927,8 +939,8 @@ export default async function TournamentBracketPage({
 
         split1Standings = (
           <div className="grid gap-4 sm:grid-cols-2">
-            <GroupStandingsTable title="바론 그룹" rows={buildTeamStandingRows(groupATeams, cupWeekMatches, [])} />
-            <GroupStandingsTable title="장로 그룹" rows={buildTeamStandingRows(groupBTeams, cupWeekMatches, [])} />
+            <GroupStandingsTable title={copyText("바론 그룹")} rows={buildTeamStandingRows(groupATeams, cupWeekMatches, [])} />
+            <GroupStandingsTable title={copyText("장로 그룹")} rows={buildTeamStandingRows(groupBTeams, cupWeekMatches, [])} />
           </div>
         );
       }
@@ -940,7 +952,7 @@ export default async function TournamentBracketPage({
     );
     const lckTeams = teams.filter((team) => team.isLckTeam);
     const split2Standings = (
-      <GroupStandingsTable title="정규 시즌" rows={buildTeamStandingRows(lckTeams, rounds12Matches, [])} />
+      <GroupStandingsTable title={copyText("정규 시즌")} rows={buildTeamStandingRows(lckTeams, rounds12Matches, [])} />
     );
 
     const roadToMsiTournamentIds = new Set(
@@ -975,8 +987,8 @@ export default async function TournamentBracketPage({
 
       split3Standings = (
         <div className="grid gap-4 sm:grid-cols-2">
-          <GroupStandingsTable title="레전드 그룹" rows={buildTeamStandingRows(legendTeams, regularSeasonMatches, [])} />
-          <GroupStandingsTable title="라이즈 그룹" rows={buildTeamStandingRows(riseTeams, regularSeasonMatches, [])} />
+          <GroupStandingsTable title={copyText("레전드 그룹")} rows={buildTeamStandingRows(legendTeams, regularSeasonMatches, [])} />
+          <GroupStandingsTable title={copyText("라이즈 그룹")} rows={buildTeamStandingRows(riseTeams, regularSeasonMatches, [])} />
         </div>
       );
     }
@@ -1116,7 +1128,7 @@ export default async function TournamentBracketPage({
     const requestedGroupView: "standings" | "bracket" = search.view === "bracket" ? "bracket" : "standings";
     const isGroupStageBracket = supportsGroupToggle && requestedGroupView === "standings";
     const activeStageName = worldsPhase ? WORLDS_PHASE_LABELS[worldsPhase] : activeBracketStage?.name;
-    contentTitle = [segmentTheme.name, activeStageName, isGroupStageBracket ? "순위표" : "대진표"].filter(Boolean).join(" ");
+    contentTitle = [segmentTheme.name, activeStageName, isGroupStageBracket ? "순위표" : "대진표"].filter(Boolean).map((part) => copyText(part ?? "")).join(" ");
     if (supportsGroupToggle) filters.push({ label: "보기", selected: requestedGroupView, options: [
       { value: "standings", label: "순위표", href: `/tournaments/${segmentTheme.key}?year=${activeSeason}&bracketStage=${activeBracketStage?.id}&view=standings` },
       { value: "bracket", label: "대진표", href: `/tournaments/${segmentTheme.key}?year=${activeSeason}&bracketStage=${activeBracketStage?.id}&view=bracket` },
@@ -1154,7 +1166,7 @@ export default async function TournamentBracketPage({
           <RegularStandingsTable rows={buildTeamStandingRows(groupStageTeams, groupStageMatches, [])} />
         ) : columns.length === 0 ? (
           <p className="rounded-lg border border-border bg-surface px-5 py-10 text-center text-sm text-muted">
-            아직 공개된 대진표가 없습니다.
+            <Copy source={"아직 공개된 대진표가 없습니다."} />
           </p>
         ) : (
           <div className="rounded-lg border border-border bg-surface p-4 md:p-6">
@@ -1179,12 +1191,12 @@ export default async function TournamentBracketPage({
     <TournamentContentCache key={cacheKey} cacheKey={cacheKey}>
     <main data-ads-blocked={!hasAdContent ? "true" : undefined}>
       <RailAdContent enabled={hasAdContent} />
-      <h1 className="sr-only">{segmentTheme.name} 대회</h1>
+      <h1 className="sr-only">{segmentTheme.name} <Copy source={"대회"} /></h1>
       <EventFilterHeader>
         <TournamentFilters filters={filters} />
       </EventFilterHeader>
       <div className="fixed bottom-[calc(3.25rem+env(safe-area-inset-bottom)+18px)] right-4 z-40 md:bottom-6 lg:hidden">
-        <AdaptiveDialog title="대회 필터" trigger={<SlidersHorizontal size={20} />} triggerAriaLabel="필터 열기" triggerClassName="grid h-12 w-12 place-items-center rounded-full border border-[var(--ui-border)] bg-[var(--ui-ink)] text-[var(--ui-surface)] shadow-[0_12px_34px_rgba(15,23,42,0.22)] transition-opacity hover:opacity-90">
+        <AdaptiveDialog title={copyText("대회 필터")} trigger={<SlidersHorizontal size={20} />} triggerAriaLabel={copyText("필터 열기")} triggerClassName="grid h-12 w-12 place-items-center rounded-full border border-[var(--ui-border)] bg-[var(--ui-ink)] text-[var(--ui-surface)] shadow-[0_12px_34px_rgba(15,23,42,0.22)] transition-opacity hover:opacity-90">
           <TournamentFilters filters={filters} layout="sheet" />
         </AdaptiveDialog>
       </div>

@@ -1,5 +1,7 @@
 "use client";
 
+import { useLocale } from "next-intl";
+import { useCopy } from "@/components/i18n";
 import { Play } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -44,6 +46,8 @@ export function FanVideoFeed({
   videos: FanVideoItem[];
   pagination?: MediaPagination;
 }) {
+  const copyText = useCopy();
+  const locale = useLocale();
   const [localActiveKey, setActiveKey] = useState("all");
   const activeKey = pagination?.owner ?? localActiveKey;
   const [visibleCount, setVisibleCount] = useState(INITIAL_LIMIT);
@@ -115,7 +119,7 @@ export function FanVideoFeed({
           <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[#f2f2f2]">
             <Play className="h-6 w-6 text-[#606060]" />
           </span>
-          <p className="mt-4 text-sm text-[#606060]">아직 동기화된 YouTube 영상이 없습니다.</p>
+          <p className="mt-4 text-sm text-[#606060]">{copyText("아직 동기화된 YouTube 영상이 없습니다.")}</p>
         </div>
       </div>
     );
@@ -123,7 +127,7 @@ export function FanVideoFeed({
 
   return (
     <>
-      {pagination?.loading && videos.length === 0 ? <div className="h-64 animate-pulse bg-[var(--ui-surface-muted)]" role="status" aria-label="영상 불러오는 중" /> : null}
+      {pagination?.loading && videos.length === 0 ? <div className="h-64 animate-pulse bg-[var(--ui-surface-muted)]" role="status" aria-label={copyText("영상 불러오는 중")} /> : null}
       {pagination?.error ? <button type="button" onClick={pagination.loadMore} className="min-h-11 text-sm font-medium text-[var(--ui-text)]">{pagination.error}</button> : null}
       <FanFeedTabs
         tabs={tabs}
@@ -171,7 +175,7 @@ export function FanVideoFeed({
               <div className="min-w-0">
                 <h2 className="line-clamp-2 text-[12px] font-medium leading-4 text-[#0f0f0f] sm:text-[15px] sm:leading-5">{video.title}</h2>
                 <p className="mt-1 truncate text-[12px] text-[#606060] sm:text-sm">{video.ownerName}</p>
-                <p className="hidden truncate text-[13px] text-[#606060] sm:block">{fanVideoMetaLabel(video)}</p>
+                <p className="hidden truncate text-[13px] text-[#606060] sm:block">{fanVideoMetaLabel(video, locale, copyText)}</p>
               </div>
             </div>
           </Link>
@@ -183,11 +187,11 @@ export function FanVideoFeed({
           {isBatchLoading ? (
             <span className="h-8 w-8 animate-spin rounded-full border-2 border-[#d9d9d9] border-t-[#0f0f0f]" />
           ) : (
-            <span className="sr-only">다음 영상 준비</span>
+            <span className="sr-only">{copyText("다음 영상 준비")}</span>
           )}
         </div>
       ) : filteredVideos.length > INITIAL_LIMIT ? (
-        <p className="py-10 text-center text-[13px] text-[#606060]">모든 영상을 확인했습니다.</p>
+        <p className="py-10 text-center text-[13px] text-[#606060]">{copyText("모든 영상을 확인했습니다.")}</p>
       ) : null}
     </>
   );

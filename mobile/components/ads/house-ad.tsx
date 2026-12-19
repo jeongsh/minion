@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/i18n";
 import { Image } from 'expo-image';
 import { usePathname, useRouter } from 'expo-router';
 import { useEffect, useState, useSyncExternalStore } from 'react';
@@ -58,9 +59,10 @@ export function useHousePromo(placement: string, active: boolean): HousePromo | 
 }
 
 export function HouseAd({ promo, height }: { promo: HousePromo; height: number }) {
+  const copyText = useCopy();
   const router = useRouter();
   return (
-    <Pressable accessibilityLabel={promo.label} accessibilityRole="link" onPress={() => router.push(promo.href as never)} style={({ pressed }) => [styles.root, { height, opacity: pressed ? 0.85 : 1 }]}>
+    <Pressable accessibilityLabel={copyText(promo.label)} accessibilityRole="link" onPress={() => router.push(promo.href as never)} style={({ pressed }) => [styles.root, { height, opacity: pressed ? 0.85 : 1 }]}>
       <Image contentFit="cover" contentPosition="center" source={promo.image} style={StyleSheet.absoluteFill} />
     </Pressable>
   );

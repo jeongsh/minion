@@ -1,3 +1,4 @@
+import { useCopy } from "@/components/use-copy";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -64,6 +65,7 @@ export function PlayerLoadout({
   showSpellsAndRunes?: boolean;
   position?: PlayerPosition;
 }) {
+  const copyText = useCopy();
   const image = championImage(champion);
   const championSize = size === "sm" ? "h-10 w-10" : "h-12 w-12";
   const championImageSize = size === "sm" ? "40px" : "48px";
@@ -77,10 +79,10 @@ export function PlayerLoadout({
       <span className="flex shrink-0 items-center gap-1">
         <span className={`relative block shrink-0 overflow-hidden rounded-md border border-border bg-surface-muted ${championSize}`}>
           {image && champion?.slug ? (
-            <Link href={`/champions/${champion.slug}`} className="absolute inset-0 z-10" aria-label={`${championLabel(champion)} 챔피언 통계`}>
-              <Image src={image} alt={championLabel(champion)} fill sizes={championImageSize} className="object-cover" />
+            <Link href={`/champions/${champion.slug}`} className="absolute inset-0 z-10" aria-label={copyText("{0} 챔피언 통계", [copyText("champion:" + championLabel(champion))])}>
+              <Image src={image} alt={copyText("champion:" + (championLabel(champion)))} fill sizes={championImageSize} className="object-cover" />
             </Link>
-          ) : image ? <Image src={image} alt={championLabel(champion)} fill sizes={championImageSize} className="object-cover" /> : null}
+          ) : image ? <Image src={image} alt={copyText("champion:" + (championLabel(champion)))} fill sizes={championImageSize} className="object-cover" /> : null}
           {badge ? <span className="pointer-events-none absolute bottom-0 right-0 z-20 rounded-tl bg-background/90 px-0.5 text-xs font-medium leading-4">{badge}</span> : null}
         </span>
 

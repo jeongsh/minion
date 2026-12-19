@@ -1,5 +1,6 @@
 "use client";
 
+import { Copy, useCopy } from "@/components/i18n";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { UnderlineNav } from "@/components/ui/tabs";
@@ -24,6 +25,7 @@ const desktopTabs = [
 ];
 
 export function FanChannelNavigation({ teamSlug }: { teamSlug: string }) {
+  const copyText = useCopy();
   const pathname = usePathname();
   const home = `/fan/${teamSlug}`;
   const focusMode = new RegExp(`^/fan/${teamSlug}/community/(new|[^/]+/new|post/[^/]+/edit)$`).test(pathname);
@@ -38,12 +40,12 @@ export function FanChannelNavigation({ teamSlug }: { teamSlug: string }) {
       <UnderlineNav
         items={mobileTabs.map((tab) => ({ key: tab.segment, label: tab.label, href: hrefFor(tab.segment), prefetch: false }))}
         activeKey={mobileTabs.find((tab) => isActive(tab.segment) || (tab.alsoActive ? isActive(tab.alsoActive) : false))?.segment ?? "__none__"}
-        ariaLabel="팬페이지 로컬 메뉴"
+        ariaLabel={copyText("팬페이지 로컬 메뉴")}
         className="font-paperozi lg:hidden [--accent:var(--team-accent-text)]"
         spread
       />
 
-      <nav aria-label="팬페이지 로컬 메뉴" className="fan-page-container fan-nav-scroll hidden h-full gap-5 overflow-x-auto lg:flex lg:gap-7">
+      <nav aria-label={copyText("팬페이지 로컬 메뉴")} className="fan-page-container fan-nav-scroll hidden h-full gap-5 overflow-x-auto lg:flex lg:gap-7">
         {desktopTabs.map((tab) => {
           const href = hrefFor(tab.segment);
           const active = isActive(tab.segment);
@@ -59,7 +61,7 @@ export function FanChannelNavigation({ teamSlug }: { teamSlug: string }) {
                   : "border-transparent text-[var(--ui-muted)] hover:text-[var(--ui-ink)]"
               }`}
             >
-              {tab.label}
+              <Copy source={tab.label} />
             </Link>
           );
         })}

@@ -1,9 +1,14 @@
+import { localizedMetadata } from "@/i18n/server";
 import type { Metadata } from "next";
 
 import { NewPostPage } from "@/components/community/new-post-page";
 import { celebrationPostTitle, findTodayCelebration } from "@/lib/calendar/events";
 
-export const metadata: Metadata = { title: "글쓰기", robots: { index: false } };
+const metadata: Metadata = { title: "글쓰기", robots: { index: false } };
+
+export function generateMetadata() {
+  return localizedMetadata(metadata);
+}
 
 export default async function HubNewPostPage({
   searchParams,

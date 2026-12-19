@@ -1,3 +1,5 @@
+import { useLocale } from 'use-intl';
+import { useCopy } from "@/lib/i18n";
 import { useIsFocused } from '@react-navigation/native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import Reply from 'lucide-react-native/icons/reply';
@@ -29,7 +31,6 @@ import {
 
 const boxes = [{ key: 'inbox', label: '받은 쪽지' }, { key: 'sent', label: '보낸 쪽지' }] as const;
 const viewabilityConfig = { itemVisiblePercentThreshold: 10 };
-const messageDate = new Intl.DateTimeFormat('ko-KR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Seoul' });
 
 export default function MessagesRoute() {
   const router = useRouter();
@@ -45,6 +46,8 @@ export default function MessagesRoute() {
 }
 
 function Mailbox({ box, page, to, userId }: { box: MessageBox; page: number; to?: string; userId: string }) {
+  const locale = useLocale();
+  const copyText = useCopy();
   const router = useRouter();
   const { colorScheme, fonts, showToast, theme } = useMinionTheme();
   const { width } = useWindowDimensions();
@@ -118,11 +121,11 @@ function Mailbox({ box, page, to, userId }: { box: MessageBox; page: number; to?
       await mutateMobileApi(DIRECT_MESSAGES_API_PATH, 'POST', { recipientId: recipient.id, body });
       setDraft(null);
       setBody('');
-      showToast('쪽지를 보냈습니다.', 'success');
+      showToast(copyText('쪽지를 보냈습니다.'), 'success');
       if (active.current) openBox('sent');
       refresh();
     } catch (caught) {
-      setSendError(caught instanceof MobileApiRequestError ? caught.message : '쪽지를 보내지 못했습니다. 다시 시도해주세요.');
+      setSendError(caught instanceof MobileApiRequestError ? caught.message : copyText('쪽지를 보내지 못했습니다. 다시 시도해주세요.'));
     } finally {
       pendingAction.current = false;
       setPending(false);
@@ -135,9 +138,9 @@ function Mailbox({ box, page, to, userId }: { box: MessageBox; page: number; to?
     try {
       await mutateMobileApi(DIRECT_MESSAGES_API_PATH, 'PATCH', { id, operation: 'delete' });
       refresh();
-      showToast('내 쪽지함에서 삭제했습니다.', 'success');
+      showToast(copyText('내 쪽지함에서 삭제했습니다.'), 'success');
     } catch (caught) {
-      showToast(caught instanceof MobileApiRequestError ? caught.message : '쪽지를 삭제하지 못했습니다.', 'error');
+      showToast(caught instanceof MobileApiRequestError ? caught.message : copyText('쪽지를 삭제하지 못했습니다.'), 'error');
     } finally {
       pendingAction.current = false;
       setPending(false);
@@ -145,12 +148,12 @@ function Mailbox({ box, page, to, userId }: { box: MessageBox; page: number; to?
   };
   const confirmDelete = (id: string) => {
     if (Platform.OS === 'web') {
-      if (window.confirm('내 쪽지함에서 삭제할까요? 상대방의 쪽지는 유지됩니다.')) void remove(id);
+      if (window.confirm(copyText('내 쪽지함에서 삭제할까요? 상대방의 쪽지는 유지됩니다.'))) void remove(id);
       return;
     }
-    Alert.alert('쪽지 삭제', '내 쪽지함에서 삭제할까요? 상대방의 쪽지는 유지됩니다.', [
-      { text: '취소', style: 'cancel' },
-      { text: '삭제', style: 'destructive', onPress: () => void remove(id) },
+    Alert.alert(copyText('쪽지 삭제'), copyText('내 쪽지함에서 삭제할까요? 상대방의 쪽지는 유지됩니다.'), [
+      { text: copyText('취소'), style: 'cancel' },
+      { text: copyText('삭제'), style: 'destructive', onPress: () => void remove(id) },
     ]);
   };
   const messages = data?.messages ?? [];
@@ -171,7 +174,7 @@ function Mailbox({ box, page, to, userId }: { box: MessageBox; page: number; to?
             refreshControl={refreshControl}
             scrollRequest={scrollRequest}
             virtualList={{
-              accessibilityLabel: '쪽지 목록',
+              accessibilityLabel: copyText('쪽지 목록'),
               data: messages,
               keyExtractor: (message) => message.id,
               onViewableItemsChanged: Platform.OS === 'web' ? undefined : onViewableItemsChanged,
@@ -199,25 +202,25 @@ function Mailbox({ box, page, to, userId }: { box: MessageBox; page: number; to?
                           { color: theme.ink },
                           styles.nickname,
                           width >= 640 ? [fonts.bold, styles.wideNickname] : fonts.medium,
-                        ]}>{person?.nickname ?? '알 수 없는 사용자'}</Text>
+                        ]}>{person?.nickname ?? copyText("알 수 없는 사용자")}</Text>
                         <Text style={[fonts.regular, styles.rowMeta, styles.date, { color: dateColor }]}>
-                          {messageDate.format(new Date(item.created_at))}
+                          {new Date(item.created_at).toLocaleString(locale, { dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Seoul' })}
                         </Text>
-                        {isUnread ? <Text style={[fonts.medium, styles.rowMeta, { color: actionColor }]}>안 읽음</Text> : null}
+                        {isUnread ? <Text style={[fonts.medium, styles.rowMeta, { color: actionColor }]}>{copyText("안 읽음")}</Text> : null}
                       </View>
                       <View style={styles.actions}>
-                        <Pressable accessibilityRole="button" accessibilityLabel={box === 'inbox' ? '답장' : '쪽지 보내기'} disabled={pending} onPress={() => {
-                          setDraft({ id: personId, nickname: person?.nickname ?? '사용자' });
+                        <Pressable accessibilityRole="button" accessibilityLabel={box === 'inbox' ? copyText("답장") : copyText("쪽지 보내기")} disabled={pending} onPress={() => {
+                          setDraft({ id: personId, nickname: person?.nickname ?? copyText('사용자') });
                           setBody('');
                           setSendError(null);
                           setScrollRequest({ animated: true, y: 0 });
                         }} style={[styles.iconAction, pending && styles.disabled]}>
                           {box === 'inbox' ? <Reply color={actionColor} size={16} /> : <Send color={actionColor} size={16} />}
                         </Pressable>
-                        <Pressable accessibilityRole="link" accessibilityLabel="프로필 보기" onPress={() => router.push({ pathname: '/community/user/[userId]', params: { userId: personId } })} style={styles.iconAction}>
+                        <Pressable accessibilityRole="link" accessibilityLabel={copyText("프로필 보기")} onPress={() => router.push({ pathname: '/community/user/[userId]', params: { userId: personId } })} style={styles.iconAction}>
                           <UserRound color={theme.muted} size={16} />
                         </Pressable>
-                        <Pressable accessibilityRole="button" accessibilityLabel="쪽지 삭제" disabled={pending} onPress={() => confirmDelete(item.id)} style={[styles.iconAction, pending && styles.disabled]}>
+                        <Pressable accessibilityRole="button" accessibilityLabel={copyText("쪽지 삭제")} disabled={pending} onPress={() => confirmDelete(item.id)} style={[styles.iconAction, pending && styles.disabled]}>
                           <Trash2 color={danger} size={18} />
                         </Pressable>
                       </View>
@@ -228,41 +231,41 @@ function Mailbox({ box, page, to, userId }: { box: MessageBox; page: number; to?
               },
             }}
             listFooter={data && (lastPage > 1 || page > 1) ? (
-              <View role="navigation" accessibilityLabel="쪽지 페이지" style={styles.pagination}>
-                {page > 1 ? <Pressable accessibilityRole="link" disabled={pending} onPress={() => openBox(box, page - 1)} style={styles.paginationLink}><Text style={[styles.controlText, fonts.medium, { color: theme.ink }]}>이전</Text></Pressable> : null}
+              <View role="navigation" accessibilityLabel={copyText("쪽지 페이지")} style={styles.pagination}>
+                {page > 1 ? <Pressable accessibilityRole="link" disabled={pending} onPress={() => openBox(box, page - 1)} style={styles.paginationLink}><Text style={[styles.controlText, fonts.medium, { color: theme.ink }]}>{copyText("이전")}</Text></Pressable> : null}
                 <Text style={[styles.controlText, fonts.medium, { color: theme.muted }]}>{page} / {lastPage}</Text>
-                {page < lastPage ? <Pressable accessibilityRole="link" disabled={pending} onPress={() => openBox(box, page + 1)} style={styles.paginationLink}><Text style={[styles.controlText, fonts.medium, { color: theme.ink }]}>다음</Text></Pressable> : null}
+                {page < lastPage ? <Pressable accessibilityRole="link" disabled={pending} onPress={() => openBox(box, page + 1)} style={styles.paginationLink}><Text style={[styles.controlText, fonts.medium, { color: theme.ink }]}>{copyText("다음")}</Text></Pressable> : null}
               </View>
             ) : null}>
-            <Text accessibilityRole="header" style={{ color: theme.ink, ...minionType('page', fonts) }}>쪽지함</Text>
-            <View accessibilityRole="tablist" accessibilityLabel="쪽지함" style={[styles.tabs, { borderColor: theme.border }]}>
+            <Text accessibilityRole="header" style={{ color: theme.ink, ...minionType('page', fonts) }}>{copyText("쪽지함")}</Text>
+            <View accessibilityRole="tablist" accessibilityLabel={copyText("쪽지함")} style={[styles.tabs, { borderColor: theme.border }]}>
               {boxes.map(({ key, label }) => (
                 <Pressable key={key} accessibilityRole="tab" accessibilityState={{ selected: box === key }} disabled={pending} onPress={() => openBox(key)}
                   style={[styles.tab, { borderBottomColor: box === key ? theme.accent : 'transparent' }]}>
                   <Text style={{ color: box === key ? theme.ink : theme.muted, ...fonts.medium, fontSize: 16, lineHeight: 24 }}>
-                    {label}{key === 'inbox' && data?.unread ? ` (${data.unread})` : ''}
+                    {copyText(label)}{key === 'inbox' && data?.unread ? ` (${data.unread})` : ''}
                   </Text>
                 </Pressable>
               ))}
             </View>
-            {to && data && !data.recipient ? <Text accessibilityRole="alert" style={[text, { color: theme.muted }]}>쪽지를 보낼 수 없는 사용자입니다.</Text> : null}
+            {to && data && !data.recipient ? <Text accessibilityRole="alert" style={[text, { color: theme.muted }]}>{copyText("쪽지를 보낼 수 없는 사용자입니다.")}</Text> : null}
             {recipient ? (
               <View style={[styles.compose, { backgroundColor: theme.card }]}>
-                <Text style={[text, fonts.bold]}>{recipient.nickname}님에게</Text>
+                <Text style={[text, fonts.bold]}>{recipient.nickname}{copyText("님에게")}</Text>
                 <TextInput
-                  accessibilityLabel="쪽지 내용"
+                  accessibilityLabel={copyText("쪽지 내용")}
                   autoFocus
                   editable={!pending}
                   maxLength={DIRECT_MESSAGE_MAX_LENGTH}
                   multiline
                   onChangeText={setBody}
-                  placeholder="쪽지 내용을 입력해주세요."
+                  placeholder={copyText("쪽지 내용을 입력해주세요.")}
                   placeholderTextColor={theme.muted}
                   style={[text, styles.input, { borderColor: theme.border }]}
                   textAlignVertical="top"
                   value={body}
                 />
-                {sendError ? <Text accessibilityRole="alert" style={[text, { color: danger }]}>{sendError}</Text> : null}
+                {sendError ? <Text accessibilityRole="alert" style={[text, { color: danger }]}>{copyText(sendError)}</Text> : null}
                 <View style={styles.composeFooter}>
                   <Text style={meta}>{body.length.toLocaleString('ko-KR')} / {DIRECT_MESSAGE_MAX_LENGTH.toLocaleString('ko-KR')}</Text>
                   <View style={styles.composeActions}>
@@ -272,10 +275,10 @@ function Mailbox({ box, page, to, userId }: { box: MessageBox; page: number; to?
                       setBody('');
                       setSendError(null);
                     }} style={[styles.button, { backgroundColor: theme.surfaceMuted }, pending && styles.disabled]}>
-                      <Text style={[styles.controlText, fonts.medium, { color: theme.ink }]}>취소</Text>
+                      <Text style={[styles.controlText, fonts.medium, { color: theme.ink }]}>{copyText("취소")}</Text>
                     </Pressable>
                     <Pressable accessibilityRole="button" disabled={pending || !body.trim()} onPress={() => void send()} style={[styles.button, { backgroundColor: theme.accent }, (pending || !body.trim()) && styles.disabled]}>
-                      <Text style={[styles.controlText, fonts.medium, { color: theme.accentForeground }]}>{pending ? '보내는 중' : '보내기'}</Text>
+                      <Text style={[styles.controlText, fonts.medium, { color: theme.accentForeground }]}>{pending ? copyText("보내는 중") : copyText("보내기")}</Text>
                     </Pressable>
                   </View>
                 </View>
@@ -284,9 +287,9 @@ function Mailbox({ box, page, to, userId }: { box: MessageBox; page: number; to?
             {loading || error || !messages.length ? (
               <View style={styles.status}>
                 <Text accessibilityRole={error ? 'alert' : undefined} accessibilityLiveRegion="polite" style={[text, { color: theme.muted, textAlign: 'center' }]}>
-                  {loading ? '쪽지를 불러오는 중입니다.' : error ? '쪽지를 불러오지 못했습니다.' : box === 'inbox' ? '받은 쪽지가 없습니다.' : '보낸 쪽지가 없습니다.'}
+                  {loading ? copyText("쪽지를 불러오는 중입니다.") : error ? copyText("쪽지를 불러오지 못했습니다.") : box === 'inbox' ? copyText("받은 쪽지가 없습니다.") : copyText("보낸 쪽지가 없습니다.")}
                 </Text>
-                {error ? <Pressable accessibilityRole="button" onPress={refresh} style={[styles.button, { backgroundColor: theme.accent }]}><Text style={[styles.controlText, fonts.medium, { color: theme.accentForeground }]}>다시 시도</Text></Pressable> : null}
+                {error ? <Pressable accessibilityRole="button" onPress={refresh} style={[styles.button, { backgroundColor: theme.accent }]}><Text style={[styles.controlText, fonts.medium, { color: theme.accentForeground }]}>{copyText("다시 시도")}</Text></Pressable> : null}
               </View>
             ) : null}
           </MinionScreen>

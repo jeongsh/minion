@@ -1,5 +1,8 @@
 "use client";
 
+import { useLocale } from "next-intl";
+
+import { useCopy } from "@/components/i18n";
 import Image from "next/image";
 import Link from "next/link";
 import { useSwiper } from "swiper/react";
@@ -21,12 +24,13 @@ export type HomeMatchItem = {
 };
 
 function MatchTeamLogo({ team }: { team?: Team }) {
+  const copyText = useCopy();
   if (!team?.logoUrl) {
     return (
       <span
         className="h-7 w-7 shrink-0 rounded-md border border-dashed border-[var(--ui-muted)] opacity-60"
         role="img"
-        aria-label={team?.name ?? "미정 팀"}
+        aria-label={copyText(team?.name ?? "미정 팀")}
       />
     );
   }
@@ -49,18 +53,20 @@ export function HomeMatchCard({
   bets,
   markets,
 }: HomeMatchItem) {
+  const copyText = useCopy();
+  const locale = useLocale();
   const swiper = useSwiper();
   const swiperClickState = swiper as typeof swiper & { allowClick?: boolean };
   const { startNavigation } = useNavigationTransition();
   const market = predictionMarketForMatch(bets, match.id, match.teamAId, match.teamBId, false, markets);
   const live = isMatchLive(match);
   const matchDateValue = new Date(match.matchDate);
-  const monthDay = new Intl.DateTimeFormat("ko-KR", {
+  const monthDay = new Intl.DateTimeFormat(locale, {
     timeZone: "Asia/Seoul",
     month: "numeric",
     day: "numeric",
   }).format(matchDateValue);
-  const weekday = new Intl.DateTimeFormat("ko-KR", {
+  const weekday = new Intl.DateTimeFormat(locale, {
     timeZone: "Asia/Seoul",
     weekday: "short",
   }).format(matchDateValue);
@@ -72,7 +78,7 @@ export function HomeMatchCard({
     ? `${match.teamAScore ?? 0} : ${match.teamBScore ?? 0}`
     : formatTimeKST(match.matchDate);
   const href = matchHref(match);
-  const matchLabel = `${teamA?.shortName ?? "TBD"} vs ${teamB?.shortName ?? "TBD"} 경기 상세`;
+  const matchLabel = `${teamA?.shortName ?? "TBD"} vs ${teamB?.shortName ?? "TBD"} ${copyText("경기 상세")}`;
 
   return (
     <article
@@ -111,7 +117,7 @@ export function HomeMatchCard({
               height={18}
               className="h-[18px] w-[18px] shrink-0 object-contain brightness-0 dark:invert"
             /> : null}
-            <span className="min-w-0 truncate">{tournamentName}</span>
+            <span className="min-w-0 truncate">{copyText(tournamentName)}</span>
           </span>
           <span className="ml-auto shrink-0 font-medium opacity-75">{matchDate}</span>
         </div>
@@ -127,7 +133,7 @@ export function HomeMatchCard({
             {live ? (
               <span className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full !bg-[#ff3158]" aria-hidden />
             ) : null}
-            {live ? <span className="sr-only">라이브 경기, </span> : null}
+            {live ? <span className="sr-only">{copyText("라이브 경기,")} </span> : null}
             {centerLabel}
           </span>
           <span className="flex min-w-0 items-center gap-2">
@@ -144,7 +150,7 @@ export function HomeMatchCard({
           <div
             className="flex h-1 overflow-hidden rounded-full bg-[var(--ui-surface)]"
             role="img"
-            aria-label={`승부예측 ${teamA?.shortName ?? "TBD"} ${market.teamAPercent}%, ${teamB?.shortName ?? "TBD"} ${market.teamBPercent}%`}
+            aria-label={copyText("승부예측 {0} {1}%, {2} {3}%", [teamA?.shortName ?? "TBD", market.teamAPercent, teamB?.shortName ?? "TBD", market.teamBPercent])}
           >
             <span
               className={teamA?.slug === "shopify-rebellion" ? "dark:invert" : undefined}
